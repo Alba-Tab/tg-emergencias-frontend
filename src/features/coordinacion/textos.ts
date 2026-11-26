@@ -31,6 +31,8 @@ const POR_QUE: Record<string, string> = {
   EL_TESTIGO_NO_CONTESTO: 'Se le preguntó al testigo y no contestó a tiempo.',
   EL_TESTIGO_NO_SABE: 'El testigo contestó que no sabe.',
   SIN_PREGUNTA_PARA_EL_TESTIGO: 'El protocolo no tiene una pregunta para hacerle al testigo.',
+  EL_AGENTE_NO_LA_CONFIRMA:
+    'El agente concluyó que no se cumple, pero es una condición grave: la decide una persona.',
 }
 
 const RESPUESTA_DEL_TESTIGO: Record<string, string> = { SI: 'sí', NO: 'no', NO_SE: 'no sabe' }
