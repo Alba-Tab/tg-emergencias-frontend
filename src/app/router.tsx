@@ -1,8 +1,10 @@
 import { createRouter } from '@tanstack/react-router'
 import { queryClient } from './queryClient'
+import { rutaAjustes } from './rutas/ajustes'
 import { rutaCentroDeControl } from './rutas/centro-de-control'
 import { rutaCentrosSalud } from './rutas/centros-salud'
 import { rutaCoordinacion } from './rutas/coordinacion'
+import { rutaDecisiones } from './rutas/decisiones'
 import { rutaFlota } from './rutas/flota'
 import { rutaIncidente } from './rutas/incidente'
 import { rutaIncidentes } from './rutas/incidentes'
@@ -33,6 +35,8 @@ const arbolDeRutas = rutaRaiz.addChildren([
     rutaTraslado,
     rutaCentroDeControl,
     rutaCoordinacion,
+    rutaDecisiones,
+    rutaAjustes,
     rutaProtocolo,
     rutaMediciones,
     rutaCentrosSalud,

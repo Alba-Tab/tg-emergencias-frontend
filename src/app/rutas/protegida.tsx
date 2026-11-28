@@ -1,6 +1,10 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { createRoute, Navigate, Outlet, redirect } from '@tanstack/react-router'
 import { Button, Text, XStack, YStack } from 'tamagui'
+import { BarraDeDecision } from '../../features/decisiones/BarraDeDecision'
+import { usePanelDeDecisiones } from '../../features/decisiones/contexto'
+import { ProveedorDeDecisiones } from '../../features/decisiones/ProveedorDeDecisiones'
+import { PanelDeDecisiones } from '../../features/decisiones/PanelDeDecisiones'
 import { cerrarSesion, sesionQuery } from '../../features/sesion/queries'
 import { leerSesion } from '../../shared/sesion/almacen'
 import { MarcaSga } from '../../shared/ui/MarcaSga'
@@ -35,6 +39,14 @@ function LayoutPanel() {
   // Por debajo de 1280 px el menú se pliega a una columna de íconos: con el menú entero, a 1024 px las tablas se
   // quedaban con 700 px y se cortaban. Los nombres de las secciones siguen en el `title` y en el lector de pantalla.
   return (
+    <ProveedorDeDecisiones>
+      <MarcoDelPanel nombre={sesion.nombreCompleto} correo={sesion.correo} onSalir={() => cerrarSesion(queryClient)} />
+    </ProveedorDeDecisiones>
+  )
+}
+
+function MarcoDelPanel({ nombre, correo, onSalir }: { nombre: string; correo: string; onSalir: () => void }) {
+  return (
     <XStack minH="100vh" bg="$fondo">
       <YStack
         render="aside"
@@ -54,30 +66,39 @@ function LayoutPanel() {
         <YStack flex={1} justify="flex-end" gap={8}>
           <YStack px={8} gap={1} $max-xl={{ display: 'none' }}>
             <Text color="$texto" fontSize={13} fontWeight="500" numberOfLines={1}>
-              {sesion.nombreCompleto}
+              {nombre}
             </Text>
             <Text color="$textoSecundario" fontSize={12} numberOfLines={1}>
-              {sesion.correo}
+              {correo}
             </Text>
           </YStack>
-          <Button
-            size="$3"
-            variant="outlined"
-            justify="flex-start"
-            $max-xl={{ justify: 'center', px: 0 }}
-            onPress={() => cerrarSesion(queryClient)}
-          >
+          <Button size="$3" variant="outlined" justify="flex-start" $max-xl={{ justify: 'center', px: 0 }} onPress={onSalir}>
             <Button.Text color="$texto" fontSize={13} fontWeight="500">
               Salir
             </Button.Text>
           </Button>
         </YStack>
       </YStack>
-      {/* El margen se achica con la pantalla: 40 px en monitores grandes, 32 en laptops (con 40, a 1280 px la lista de
-          incidentes quedaba 9 px corta cuando aparecía la barra de scroll) y 24 con el menú plegado. */}
+      <YStack render="main" flex={1} minW={0}>
+        <BarraDeDecision />
+        <ContenidoConDecisiones />
+      </YStack>
+    </XStack>
+  )
+}
+
+/**
+ * La pantalla y, si está abierto, el panel de decisiones a su costado. El panel corre la pantalla a un lado: nunca
+ * la tapa. El margen se achica con la pantalla: 40 px en monitores grandes, 32 en laptops y 24 con el menú plegado.
+ */
+function ContenidoConDecisiones() {
+  const { abierto } = usePanelDeDecisiones()
+  return (
+    <XStack flex={1} flexWrap="wrap" items="stretch">
       <YStack
-        render="main"
-        flex={1}
+        flexGrow={999}
+        flexShrink={1}
+        flexBasis={520}
         minW={0}
         px={40}
         py={32}
@@ -87,6 +108,7 @@ function LayoutPanel() {
       >
         <Outlet />
       </YStack>
+      {abierto ? <PanelDeDecisiones /> : null}
     </XStack>
   )
 }

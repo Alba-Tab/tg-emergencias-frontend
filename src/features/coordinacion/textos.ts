@@ -1,3 +1,4 @@
+import { nombreDeAmbulancia } from '../../shared/formato/ambulancia'
 import type { Derivacion, EstadoDerivacion, MotivoDeDerivacion, OpcionDeDerivacion } from './api'
 
 /** Qué le pide el sistema a la persona, en una frase. */
@@ -52,7 +53,7 @@ export function explicacionDe({ motivo, detalle }: Derivacion): string[] {
     lineas.push('El incidente ya se abrió a todas las unidades de turno.')
     for (const unidad of detalle.unidadesEnCasosMenores ?? []) {
       lineas.push(
-        `La unidad ${unidad.placa} (tipo ${unidad.tipoUnidad}) está en el incidente #${unidad.incidenteId}, que es menos urgente. Moverla lo decides tú.`,
+        `La ${nombreDeAmbulancia(unidad.placa)} (tipo ${unidad.tipoUnidad}) atiende otro caso, menos urgente. Moverla lo decides tú.`,
       )
     }
     return lineas
@@ -68,9 +69,7 @@ export function explicacionDe({ motivo, detalle }: Derivacion): string[] {
     lineas.push(POR_QUE[detalle.porQue])
   }
   const veredicto = detalle.veredicto
-  if (veredicto?.probabilidad != null) {
-    lineas.push(`El modelo le da ${Math.round(veredicto.probabilidad * 100)} % de probabilidad.`)
-  }
+  // La probabilidad del modelo no se muestra: es un dato técnico y la duda ya está dicha en el motivo.
   if (veredicto?.respuestaDelTestigo) {
     lineas.push(`El testigo contestó: ${RESPUESTA_DEL_TESTIGO[veredicto.respuestaDelTestigo] ?? veredicto.respuestaDelTestigo}.`)
   }
