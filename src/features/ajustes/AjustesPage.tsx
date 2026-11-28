@@ -3,7 +3,7 @@ import { H2, Text, YStack } from 'tamagui'
 import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 
 type Ajuste = {
-  to: '/coordinacion' | '/protocolo' | '/mediciones' | '/centros-salud' | '/tarifas'
+  to: '/ajustes/reparto' | '/protocolo' | '/mediciones' | '/centros-salud' | '/tarifas'
   titulo: string
   detalle: string
 }
@@ -12,7 +12,7 @@ const GRUPOS: { titulo: string; ajustes: Ajuste[] }[] = [
   {
     titulo: 'Cómo trabaja el agente',
     ajustes: [
-      { to: '/coordinacion', titulo: 'Reparto de emergencias', detalle: 'A qué ambulancia se le ofrece cada emergencia y cuánto se espera que acepte.' },
+      { to: '/ajustes/reparto', titulo: 'Reparto de emergencias', detalle: 'A qué ambulancia se le ofrece cada emergencia y cuánto se espera que acepte.' },
       { to: '/protocolo', titulo: 'Protocolo de respuesta', detalle: 'Qué se le pregunta a quien avisa y qué se manda en cada tipo de emergencia.' },
       { to: '/mediciones', titulo: 'Qué tan bien decide el agente', detalle: 'Pruebas del agente con casos cuya respuesta ya se conoce.' },
     ],

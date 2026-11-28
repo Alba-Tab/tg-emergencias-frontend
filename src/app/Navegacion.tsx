@@ -61,7 +61,7 @@ const GRUPOS: { titulo: string; secciones: Seccion[] }[] = [
         to: '/ajustes',
         etiqueta: 'Ajustes',
         Icono: IconoAjustes,
-        incluye: ['/ajustes', '/coordinacion', '/protocolo', '/mediciones', '/centros-salud', '/tarifas'],
+        incluye: ['/ajustes', '/protocolo', '/mediciones', '/centros-salud', '/tarifas'],
       },
     ],
   },
