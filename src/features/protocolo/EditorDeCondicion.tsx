@@ -1,10 +1,9 @@
 import { useId, useState, type ReactNode } from 'react'
 import { Button, H3, Label, Paragraph, Text, XStack, YStack } from 'tamagui'
 import { PRIORIDADES } from '../../shared/prioridad/prioridad'
-import { BotonPrimario } from '../../shared/ui/botones'
+import { BotonPrimario, BotonPrincipal } from '../../shared/ui/botones'
 import { OpcionElegible } from '../../shared/ui/OpcionElegible'
 import type { Condicion, TipoUnidad } from './api'
-import { BotonPrincipal } from './botonOscuro'
 import { Campo, Desplegable, TextoBotonPrincipal } from './piezas'
 import {
   codigoDesde,
@@ -12,7 +11,6 @@ import {
   fraseDeLaRegla,
   LIMITES,
   porcentaje,
-  queHaceConCerteza,
   TEXTO_PRIORIDAD,
   TEXTO_TIPO,
   TIPOS_DE_UNIDAD,
@@ -239,32 +237,16 @@ export function EditorDeCondicion({ condicion: inicial, esNueva, codigosHermanos
             Esta regla se decide por la cantidad: el análisis no la decide, así que estos valores no se usan.
           </Paragraph>
         ) : null}
-        <Deslizador
-          etiqueta="Actúa sola desde"
-          valor={condicion.umbralActuar}
-          onCambiar={(umbralActuar) => cambiar({ umbralActuar })}
-        />
-        <Deslizador
-          etiqueta="Pregunta o pide ayuda desde"
-          valor={condicion.umbralPreguntar}
-          onCambiar={(umbralPreguntar) => cambiar({ umbralPreguntar })}
+        <UmbralesDeCerteza
+          actuar={condicion.umbralActuar}
+          preguntar={condicion.umbralPreguntar}
+          conPregunta={Boolean(armada.pregunta)}
+          onCambiar={(umbrales) => cambiar(umbrales)}
         />
         {errores.umbrales ? (
           <Text fontSize={12} color="$primarioTinteTexto">
             {errores.umbrales}
           </Text>
-        ) : null}
-        {modo !== 'cantidad' ? (
-          <YStack gap={6} p={12} rounded={10} bg="$fondo">
-            <Text fontSize={12} fontWeight="600" color="$fueraServicioTexto">
-              Un ejemplo
-            </Text>
-            {[0.3, 0.6, 0.9].map((certeza) => (
-              <Paragraph key={certeza} fontSize={13} lineHeight={19} color="$texto">
-                {`Si el análisis está ${porcentaje(certeza)} seguro: ${queHaceConCerteza(certeza, armada)}`}
-              </Paragraph>
-            ))}
-          </YStack>
         ) : null}
         <Campo
           etiqueta="Código"
@@ -378,8 +360,115 @@ function Contador({ etiqueta, valor, onCambiar, error }: { etiqueta: string; val
   )
 }
 
-/** Un umbral entre 1 % y 100 %. Se guarda como número entre 0,01 y 1, que es lo que acepta el backend. */
-function Deslizador({ etiqueta, valor, onCambiar }: { etiqueta: string; valor: number; onCambiar: (valor: number) => void }) {
+/** Las tres maneras de partir: casi nadie necesita mover los números a mano. */
+const PERFILES = [
+  { nombre: 'Prudente', detalle: 'Actúa sola solo si está muy segura; pregunta más.', actuar: 0.9, preguntar: 0.3 },
+  { nombre: 'Equilibrado', detalle: 'El de fábrica.', actuar: 0.8, preguntar: 0.4 },
+  { nombre: 'Ágil', detalle: 'Actúa antes y pregunta menos.', actuar: 0.65, preguntar: 0.5 },
+] as const
+
+type Umbrales = { umbralActuar: number; umbralPreguntar: number }
+
+/**
+ * Qué tan seguro tiene que estar el análisis, como una barra de tres tramos: no hace nada, duda (pregunta o pide
+ * ayuda) y actúa sola. Los dos cortes no se pueden cruzar: al arrastrar uno contra el otro se detiene, así que nunca
+ * queda el de preguntar por encima del de actuar, que el backend rechaza. Van de 1 % a 100 %.
+ */
+function UmbralesDeCerteza({
+  actuar,
+  preguntar,
+  conPregunta,
+  onCambiar,
+}: {
+  actuar: number
+  preguntar: number
+  conPregunta: boolean
+  onCambiar: (umbrales: Umbrales) => void
+}) {
+  const perfil = PERFILES.find((uno) => uno.actuar === actuar && uno.preguntar === preguntar)
+  const [aMano, setAMano] = useState(!perfil)
+  const a = Math.round(actuar * 100)
+  const p = Math.round(preguntar * 100)
+  const tramos = [
+    { desde: 0, hasta: p, color: '$fueraServicio', texto: 'No cambia nada' },
+    { desde: p, hasta: a, color: '$enAtencion', texto: conPregunta ? 'Pregunta a quien avisa' : 'Lo revisa el agente o una persona' },
+    { desde: a, hasta: 100, color: '$disponible', texto: 'La da por cumplida sola' },
+  ] as const
+
+  return (
+    <YStack gap={12}>
+      <YStack gap={8} role="radiogroup" aria-label="Qué tan seguro tiene que estar">
+        {PERFILES.map((uno) => (
+          <OpcionElegible
+            key={uno.nombre}
+            titulo={uno.nombre}
+            detalle={`${uno.detalle} Actúa desde ${porcentaje(uno.actuar)}, pregunta desde ${porcentaje(uno.preguntar)}.`}
+            elegida={!aMano && perfil?.nombre === uno.nombre}
+            onElegir={() => {
+              setAMano(false)
+              onCambiar({ umbralActuar: uno.actuar, umbralPreguntar: uno.preguntar })
+            }}
+          />
+        ))}
+        <OpcionElegible titulo="A mano" detalle="Mover los dos cortes uno por uno." elegida={aMano} onElegir={() => setAMano(true)} />
+      </YStack>
+
+      <YStack gap={6} aria-label="Qué hace según qué tan seguro esté">
+        <XStack height={14} rounded={999} overflow="hidden" gap={2}>
+          {tramos.map((tramo) =>
+            tramo.hasta > tramo.desde ? <XStack key={tramo.texto} bg={tramo.color} flexGrow={tramo.hasta - tramo.desde} flexBasis={0} /> : null,
+          )}
+        </XStack>
+        {tramos.map((tramo) => (
+          <XStack key={tramo.texto} items="center" gap={8}>
+            <XStack width={8} height={8} rounded={999} bg={tramo.color} />
+            <Text fontSize={13} color="$texto" flex={1}>
+              {tramo.texto}
+            </Text>
+            <Text fontFamily="$mono" fontSize={12} color="$textoSecundario">
+              {tramo.hasta > tramo.desde ? `${tramo.desde === 0 ? 0 : tramo.desde} – ${tramo.hasta} %` : 'nunca'}
+            </Text>
+          </XStack>
+        ))}
+      </YStack>
+
+      {aMano ? (
+        <YStack gap={10}>
+          <Deslizador
+            etiqueta="Actúa sola desde"
+            valor={a}
+            minimo={p}
+            onCambiar={(valor) => onCambiar({ umbralActuar: valor / 100, umbralPreguntar: preguntar })}
+          />
+          <Deslizador
+            etiqueta={conPregunta ? 'Pregunta desde' : 'Pide ayuda desde'}
+            valor={p}
+            maximo={a}
+            onCambiar={(valor) => onCambiar({ umbralActuar: actuar, umbralPreguntar: valor / 100 })}
+          />
+        </YStack>
+      ) : null}
+    </YStack>
+  )
+}
+
+/**
+ * Un corte de 1 a 100. La barra va siempre de 1 a 100 para que los dos se lean en la misma escala, pero el valor se
+ * frena en `minimo` o `maximo`: el otro corte.
+ */
+function Deslizador({
+  etiqueta,
+  valor,
+  minimo = 1,
+  maximo = 100,
+  onCambiar,
+}: {
+  etiqueta: string
+  valor: number
+  minimo?: number
+  maximo?: number
+  onCambiar: (valor: number) => void
+}) {
   const id = useId()
   return (
     <YStack gap={4}>
@@ -388,7 +477,7 @@ function Deslizador({ etiqueta, valor, onCambiar }: { etiqueta: string; valor: n
           {etiqueta}
         </Label>
         <Text fontFamily="$mono" fontSize={13} color="$texto">
-          {porcentaje(valor)}
+          {`${valor} %`}
         </Text>
       </XStack>
       <input
@@ -397,9 +486,10 @@ function Deslizador({ etiqueta, valor, onCambiar }: { etiqueta: string; valor: n
         min={1}
         max={100}
         step={1}
-        value={Math.round(valor * 100)}
-        onChange={(evento) => onCambiar(Number(evento.currentTarget.value) / 100)}
-        style={{ width: '100%', accentColor: 'var(--texto)' }}
+        value={valor}
+        aria-valuetext={`${valor} %`}
+        onChange={(evento) => onCambiar(Math.min(maximo, Math.max(minimo, Number(evento.currentTarget.value))))}
+        style={{ width: '100%', accentColor: 'var(--accion)' }}
       />
     </YStack>
   )

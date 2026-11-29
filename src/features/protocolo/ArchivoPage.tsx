@@ -6,7 +6,7 @@ import { codigoDeError, ErrorApi, mensajeDeError } from '../../shared/api/client
 import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
 import { protocoloApi, type GuardarProtocolo } from './api'
-import { BotonPrincipal } from './botonOscuro'
+import { BotonPrincipal } from '../../shared/ui/botones'
 import { ListaDeCambios, TextoBotonPrincipal, Volver } from './piezas'
 import { borradorDeProtocoloQuery, guardarBorradorMutation, protocoloKeys, protocoloVigenteQuery } from './queries'
 import { cambiosEntre, erroresDelServidor, leerArchivo } from './reglas'

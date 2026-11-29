@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { Button, Paragraph, Text, XStack, YStack } from 'tamagui'
-import { BotonPrimario } from '../../shared/ui/botones'
+import { BotonPrimario, BotonPrincipal } from '../../shared/ui/botones'
 import type { TipoDeSuceso } from './api'
-import { BotonPrincipal } from './botonOscuro'
 import { Campo, Desplegable, TextoBotonPrincipal } from './piezas'
 import { codigoDesde, LIMITES, validarTipo, type ErroresDeTipo } from './reglas'
 

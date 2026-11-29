@@ -5,12 +5,11 @@ import { codigoDeError, mensajeDeError } from '../../shared/api/cliente'
 import { fechaHoraCorta } from '../../shared/formato/fechas'
 import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
-import { BotonPrincipal } from './botonOscuro'
+import { BotonPrincipal, BotonSecundario } from '../../shared/ui/botones'
 import { TextoBotonPrincipal, Volver } from './piezas'
 import { abrirBorradorMutation, borradorDeProtocoloQuery, protocoloVigenteQuery } from './queries'
 import { cambiosEntre } from './reglas'
 import { VistaDelProtocolo } from './VistaDelProtocolo'
-import { BotonSecundario } from '../../shared/ui/botones'
 
 /**
  * El protocolo que rige hoy, para leer. Cambiarlo se hace siempre en un borrador: el vigente no se toca hasta que el

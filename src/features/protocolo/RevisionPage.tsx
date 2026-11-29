@@ -8,7 +8,7 @@ import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
 import { Insignia, type TonoInsignia } from '../../shared/ui/Insignia'
 import type { PropuestaDelAnalista, Protocolo, RevisionDelProtocolo, TipoDePropuesta } from './api'
-import { BotonPrincipal } from './botonOscuro'
+import { BotonPrincipal } from '../../shared/ui/botones'
 import { Desplegable, TextoBotonPrincipal, Volver } from './piezas'
 import { pedirRevisionMutation, protocoloVigenteQuery, revisionesDelProtocoloQuery, revisionSigueCorriendo } from './queries'
 
