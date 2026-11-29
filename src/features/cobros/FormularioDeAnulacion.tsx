@@ -1,6 +1,6 @@
 import { useForm } from '@tanstack/react-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Button, Dialog, Label, Spinner, TextArea, XStack, YStack, useToastController } from 'tamagui'
+import { Button, Label, Paragraph, Spinner, Text, TextArea, XStack, YStack, useToastController } from 'tamagui'
 import { z } from 'zod'
 import { mensajeDeError } from '../../shared/api/cliente'
 import { BotonPrimario } from '../../shared/ui/botones'
@@ -13,8 +13,8 @@ const esquema = z.object({
   motivo: z.string().trim().min(1, 'Escribe por qué se anula.').max(1000, 'El motivo es demasiado largo.'),
 })
 
-/** PB-29: anular un cobro. Es final; queda el importe que tenía, con el motivo. Se monta solo al abrirlo. */
-export function DialogoAnularCobro({ cobro, onCerrar }: { cobro: Cobro; onCerrar: () => void }) {
+/** PB-29: anular un cobro. Es final; queda el importe que tenía, con el motivo. Se abre debajo del cobro. */
+export function FormularioDeAnulacion({ cobro, onCerrar }: { cobro: Cobro; onCerrar: () => void }) {
   const queryClient = useQueryClient()
   const toast = useToastController()
   const anular = useMutation(anularCobroMutation(queryClient))
@@ -34,31 +34,14 @@ export function DialogoAnularCobro({ cobro, onCerrar }: { cobro: Cobro; onCerrar
   })
 
   return (
-    <Dialog modal open onOpenChange={(abierto) => (abierto ? undefined : onCerrar())}>
-      <Dialog.Portal>
-        <Dialog.Overlay key="overlay" bg="$velo" transition="quick" enterStyle={{ opacity: 0 }} exitStyle={{ opacity: 0 }} />
-        <Dialog.Content
-          key="content"
-          width={460}
-          maxW="92%"
-          p={24}
-          gap={18}
-          rounded={14}
-          bg="$superficie"
-          borderWidth={1}
-          borderColor="$borde"
-          elevate
-          transition="quick"
-          enterStyle={{ opacity: 0, y: -12, scale: 0.97 }}
-          exitStyle={{ opacity: 0, y: 8, scale: 0.97 }}
-        >
-          <YStack gap={6}>
-            <Dialog.Title color="$texto" fontSize={18} lineHeight={26} fontWeight="600">
+    <YStack gap={16} p={16} rounded={12} borderWidth={1} borderColor="$primario" bg="$superficie">
+          <YStack gap={4}>
+            <Text color="$texto" fontSize={16} lineHeight={22} fontWeight="600">
               ¿Anular el cobro de {bolivianos(cobro.importe)}?
-            </Dialog.Title>
-            <Dialog.Description color="$textoSecundario" fontSize={14} lineHeight={20}>
+            </Text>
+            <Paragraph color="$textoSecundario" fontSize={13} lineHeight={19}>
               El servicio deja de cobrarse y el cobro ya no se puede modificar. Queda el importe que tenía, con el motivo.
-            </Dialog.Description>
+            </Paragraph>
           </YStack>
 
           <form.Field name="motivo">
@@ -85,10 +68,7 @@ export function DialogoAnularCobro({ cobro, onCerrar }: { cobro: Cobro; onCerrar
 
           <form.Subscribe selector={(estado) => [estado.isSubmitting] as const}>
             {([enviando]) => (
-              <XStack gap={8} justify="flex-end">
-                <Button size="$4" variant="outlined" disabled={enviando} onPress={onCerrar}>
-                  Cancelar
-                </Button>
+              <XStack gap={8} flexWrap="wrap">
                 <BotonPrimario
                   size="$4"
                   disabled={enviando}
@@ -100,11 +80,12 @@ export function DialogoAnularCobro({ cobro, onCerrar }: { cobro: Cobro; onCerrar
                 >
                   <Button.Text color="$primarioTexto">Anular el cobro</Button.Text>
                 </BotonPrimario>
+                <Button size="$4" variant="outlined" disabled={enviando} onPress={onCerrar}>
+                  Volver
+                </Button>
               </XStack>
             )}
           </form.Subscribe>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog>
+    </YStack>
   )
 }

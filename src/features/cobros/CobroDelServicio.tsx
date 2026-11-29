@@ -4,8 +4,8 @@ import { Button, Paragraph, Spinner, Text, XStack, YStack } from 'tamagui'
 import { fechaHoraCorta } from '../../shared/formato/fechas'
 import { Insignia, type TonoInsignia } from '../../shared/ui/Insignia'
 import type { CambioDeCobro, EstadoCobro } from './api'
-import { DialogoAnularCobro } from './DialogoAnularCobro'
-import { DialogoCobro } from './DialogoCobro'
+import { FormularioDeAnulacion } from './FormularioDeAnulacion'
+import { FormularioDeCobro } from './FormularioDeCobro'
 import { cobroDeServicioQuery } from './queries'
 import { bolivianos, TEXTO_ESTADO_COBRO, TEXTO_MODALIDAD } from './textos'
 
@@ -78,11 +78,11 @@ export function CobroDelServicio({ atencionId }: { atencionId: number }) {
         </YStack>
         {servicio.terminado && cobro?.estado !== 'ANULADO' ? (
           <XStack gap={8}>
-            <Button size="$3" variant="outlined" onPress={() => setEditando(true)}>
+            <Button size="$3" variant="outlined" disabled={editando || anulando} onPress={() => { setAnulando(false); setEditando(true) }}>
               {cobro ? 'Ajustar' : 'Registrar cobro'}
             </Button>
             {cobro ? (
-              <Button size="$3" chromeless onPress={() => setAnulando(true)}>
+              <Button size="$3" chromeless disabled={editando || anulando} onPress={() => { setEditando(false); setAnulando(true) }}>
                 <Button.Text fontSize={13} color="$primarioPresionado" fontWeight="600">
                   Anular
                 </Button.Text>
@@ -108,8 +108,8 @@ export function CobroDelServicio({ atencionId }: { atencionId: number }) {
         </YStack>
       ) : null}
 
-      {editando ? <DialogoCobro servicio={servicio} onCerrar={() => setEditando(false)} /> : null}
-      {anulando && cobro ? <DialogoAnularCobro cobro={cobro} onCerrar={() => setAnulando(false)} /> : null}
+      {editando ? <FormularioDeCobro servicio={servicio} onCerrar={() => setEditando(false)} /> : null}
+      {anulando && cobro ? <FormularioDeAnulacion cobro={cobro} onCerrar={() => setAnulando(false)} /> : null}
     </YStack>
   )
 }
