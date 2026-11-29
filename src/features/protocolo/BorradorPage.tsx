@@ -14,6 +14,7 @@ import { Desplegable, ListaDeCambios, ListaDeTipos, TarjetaDeRegla, TextoBotonPr
 import { SinBorrador } from './ProtocoloPage'
 import { borradorDeProtocoloQuery, descartarBorradorMutation, guardarBorradorMutation, protocoloVigenteQuery } from './queries'
 import { cambiosEntre, codigoDesde, condicionNueva, erroresDelServidor, validarProtocolo } from './reglas'
+import { VentanaEmergente } from '../../shared/ui/VentanaEmergente'
 
 type Panel =
   | { clase: 'tipo'; codigo: string | null }
@@ -144,7 +145,7 @@ function EditorDelBorrador({ borrador, vigente }: { borrador: Protocolo; vigente
     }
     if (panel.clase === 'errores') {
       return (
-        <PanelLateral titulo="Hay que corregir algo" descripcion="El borrador no se guardó." onCerrar={() => setPanel(null)}>
+        <VentanaEmergente titulo="Hay que corregir algo" descripcion="El borrador no se guardó." onCerrar={() => setPanel(null)}>
           <YStack render="ul" gap={8} m={0} pl={18}>
             {panel.mensajes.map((mensaje) => (
               <Text key={mensaje} render="li" fontSize={14} lineHeight={20} color="$texto">
@@ -152,12 +153,12 @@ function EditorDelBorrador({ borrador, vigente }: { borrador: Protocolo; vigente
               </Text>
             ))}
           </YStack>
-        </PanelLateral>
+        </VentanaEmergente>
       )
     }
     if (panel.clase === 'descartar') {
       return (
-        <PanelLateral titulo="Descartar el borrador" onCerrar={() => setPanel(null)}>
+        <VentanaEmergente titulo="Descartar el borrador" onCerrar={() => setPanel(null)}>
           <Paragraph fontSize={14} lineHeight={20} color="$texto">
             Se borra el borrador con todos sus cambios. El protocolo vigente no se toca y nadie nota nada.
           </Paragraph>
@@ -187,7 +188,7 @@ function EditorDelBorrador({ borrador, vigente }: { borrador: Protocolo; vigente
               <Button.Text color="$texto">Descargar antes</Button.Text>
             </Button>
           </XStack>
-        </PanelLateral>
+        </VentanaEmergente>
       )
     }
     if (panel.clase === 'tipo') {

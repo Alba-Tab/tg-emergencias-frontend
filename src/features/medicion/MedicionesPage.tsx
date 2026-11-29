@@ -6,7 +6,7 @@ import { fechaHoraCorta } from '../../shared/formato/fechas'
 import { ElegibleCompacto } from '../../shared/ui/ElegibleCompacto'
 import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
-import { ConPanelLateral, PanelLateral } from '../../shared/ui/PanelLateral'
+import { ConPanelLateral } from '../../shared/ui/PanelLateral'
 import { FilaTabla, Tabla, type ColumnaTabla } from '../../shared/ui/Tabla'
 import { BotonPrincipal, BotonSecundario } from '../../shared/ui/botones'
 import { VolverAAjustes } from '../ajustes/VolverAAjustes'
@@ -23,6 +23,7 @@ import {
   sigueCorriendo,
 } from './queries'
 import { enPalabras, resumenDe, veredictoDe, type Veredicto } from './veredicto'
+import { VentanaEmergente } from '../../shared/ui/VentanaEmergente'
 
 const ORIGENES: { valor: OrigenDeLosCasos | null; texto: string }[] = [
   { valor: null, texto: 'Todos' },
@@ -192,7 +193,7 @@ function BorrarSimulados({ onCerrar }: { onCerrar: () => void }) {
   const borrar = useMutation(borrarGeneradosMutation(queryClient))
 
   return (
-    <PanelLateral titulo="Borrar simulados sin usar" onCerrar={onCerrar}>
+    <VentanaEmergente titulo="Borrar simulados sin usar" onCerrar={onCerrar}>
       <YStack gap={4} p={12} rounded={10} bg="$fondo">
         <Text fontSize={12} fontWeight="600" color="$fueraServicioTexto">
           Qué pasa después
@@ -223,7 +224,7 @@ function BorrarSimulados({ onCerrar }: { onCerrar: () => void }) {
           <Button.Text color="$texto">Cancelar</Button.Text>
         </Button>
       </XStack>
-    </PanelLateral>
+    </VentanaEmergente>
   )
 }
 

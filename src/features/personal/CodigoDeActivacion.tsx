@@ -4,7 +4,7 @@ import { Button, Text, XStack, YStack, useToastController } from 'tamagui'
 import { mensajeDeError } from '../../shared/api/cliente'
 import { fechaHoraCorta } from '../../shared/formato/fechas'
 import { IconoCheck, IconoCopiar } from '../../shared/ui/iconos'
-import { PanelLateral } from '../../shared/ui/PanelLateral'
+import { VentanaEmergente } from '../../shared/ui/VentanaEmergente'
 import { BotonPrincipal } from '../../shared/ui/botones'
 import { PanelConfirmacion } from '../flota/PanelConfirmacion'
 import type { Paramedico } from './api'
@@ -70,7 +70,8 @@ export function CodigoDeActivacion({ paramedico, onCerrar }: Props) {
   }
 
   return (
-    <PanelLateral titulo="Código de activación" descripcion={paramedico.nombreCompleto} onCerrar={cerrar}>
+    // Bloqueada: no se vuelve a mostrar, así que solo se cierra con Listo y no con un toque afuera por error.
+    <VentanaEmergente titulo="Código de activación" descripcion={paramedico.nombreCompleto} onCerrar={cerrar} bloqueada>
       <YStack items="center" gap={6} py={20} px={16} rounded={12} bg="$fondo">
         <Text fontFamily="$mono" fontSize={34} lineHeight={42} fontWeight="600" letterSpacing={4} color="$texto" userSelect="all">
           {codigo.codigo}
@@ -97,6 +98,6 @@ export function CodigoDeActivacion({ paramedico, onCerrar }: Props) {
           <Button.Text color="$texto">{copiado ? 'Copiado' : 'Copiar código'}</Button.Text>
         </Button>
       </XStack>
-    </PanelLateral>
+    </VentanaEmergente>
   )
 }

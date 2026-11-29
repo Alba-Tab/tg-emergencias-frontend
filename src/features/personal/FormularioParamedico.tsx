@@ -68,7 +68,11 @@ export function FormularioParamedico({ paramedico, onListo, onCerrar }: Props) {
     },
   })
 
-  if (paramedico && telefonoPorConfirmar) {
+  // La confirmación flota encima del panel, que queda atrás con lo que se estaba cargando.
+  function confirmacion() {
+    if (!(paramedico && telefonoPorConfirmar)) {
+      return null
+    }
     const primerNombre = paramedico.nombreCompleto.split(/\s+/)[0] ?? paramedico.nombreCompleto
     return (
       <PanelConfirmacion
@@ -98,72 +102,75 @@ export function FormularioParamedico({ paramedico, onListo, onCerrar }: Props) {
   }
 
   return (
-    <PanelLateral
-      titulo={paramedico ? 'Corregir nombre y celular' : 'Agregar paramédico'}
-      descripcion={paramedico ? paramedico.nombreCompleto : 'Después le asignas una ambulancia y le generas su código de activación.'}
-      onCerrar={onCerrar}
-    >
-      <Form gap={20} onSubmit={() => form.handleSubmit().catch(() => {})}>
-        <form.Field name="nombreCompleto">
-          {(field) => (
-            <YStack gap={6}>
-              <Label htmlFor="nombreCompleto" color="$texto" fontSize={13} fontWeight="500">
-                Nombre completo
-              </Label>
-              <Input
-                id="nombreCompleto"
-                size="$4"
-                autoFocus
-                value={field.state.value}
-                onChange={(evento) => field.handleChange(evento.currentTarget.value)}
-                onBlur={field.handleBlur}
-                borderColor={field.state.meta.isValid ? '$bordeFuerte' : '$primario'}
-              />
-              <MensajeDeCampo texto={textoDeErrores(field.state.meta.errors)} />
-            </YStack>
-          )}
-        </form.Field>
+    <>
+      <PanelLateral
+        titulo={paramedico ? 'Corregir nombre y celular' : 'Agregar paramédico'}
+        descripcion={paramedico ? paramedico.nombreCompleto : 'Después le asignas una ambulancia y le generas su código de activación.'}
+        onCerrar={onCerrar}
+      >
+        <Form gap={20} onSubmit={() => form.handleSubmit().catch(() => {})}>
+          <form.Field name="nombreCompleto">
+            {(field) => (
+              <YStack gap={6}>
+                <Label htmlFor="nombreCompleto" color="$texto" fontSize={13} fontWeight="500">
+                  Nombre completo
+                </Label>
+                <Input
+                  id="nombreCompleto"
+                  size="$4"
+                  autoFocus
+                  value={field.state.value}
+                  onChange={(evento) => field.handleChange(evento.currentTarget.value)}
+                  onBlur={field.handleBlur}
+                  borderColor={field.state.meta.isValid ? '$bordeFuerte' : '$primario'}
+                />
+                <MensajeDeCampo texto={textoDeErrores(field.state.meta.errors)} />
+              </YStack>
+            )}
+          </form.Field>
 
-        <form.Field name="telefono">
-          {(field) => (
-            <YStack gap={6}>
-              <Label htmlFor="telefono" color="$texto" fontSize={13} fontWeight="500">
-                Celular
-              </Label>
-              <Input
-                id="telefono"
-                size="$4"
-                type="tel"
-                fontFamily="$mono"
-                value={field.state.value}
-                onChange={(evento) => {
-                  setErrorDeTelefono(null)
-                  field.handleChange(evento.currentTarget.value)
-                }}
-                onBlur={field.handleBlur}
-                borderColor={field.state.meta.isValid && !errorDeTelefono ? '$bordeFuerte' : '$primario'}
-              />
-              <Paragraph color="$textoSecundario" fontSize={12} lineHeight={16}>
-                Con este número y su PIN entra a su app. No puede repetir el de otro paramédico activo.
-              </Paragraph>
-              <MensajeDeCampo texto={errorDeTelefono ?? textoDeErrores(field.state.meta.errors)} />
-            </YStack>
-          )}
-        </form.Field>
+          <form.Field name="telefono">
+            {(field) => (
+              <YStack gap={6}>
+                <Label htmlFor="telefono" color="$texto" fontSize={13} fontWeight="500">
+                  Celular
+                </Label>
+                <Input
+                  id="telefono"
+                  size="$4"
+                  type="tel"
+                  fontFamily="$mono"
+                  value={field.state.value}
+                  onChange={(evento) => {
+                    setErrorDeTelefono(null)
+                    field.handleChange(evento.currentTarget.value)
+                  }}
+                  onBlur={field.handleBlur}
+                  borderColor={field.state.meta.isValid && !errorDeTelefono ? '$bordeFuerte' : '$primario'}
+                />
+                <Paragraph color="$textoSecundario" fontSize={12} lineHeight={16}>
+                  Con este número y su PIN entra a su app. No puede repetir el de otro paramédico activo.
+                </Paragraph>
+                <MensajeDeCampo texto={errorDeTelefono ?? textoDeErrores(field.state.meta.errors)} />
+              </YStack>
+            )}
+          </form.Field>
 
-        <form.Subscribe selector={(estado) => [estado.isSubmitting] as const}>
-          {([enviando]) => (
-            <XStack gap={8} flexWrap="wrap">
-              <BotonPrincipal size="$4" type="submit" disabled={enviando} icon={enviando ? <Spinner size="small" color="$accionSobre" /> : undefined}>
-                <Button.Text color="$accionSobre">{paramedico ? 'Guardar' : 'Agregar paramédico'}</Button.Text>
-              </BotonPrincipal>
-              <Button size="$4" variant="outlined" disabled={enviando} onPress={onCerrar}>
-                <Button.Text color="$texto">Cancelar</Button.Text>
-              </Button>
-            </XStack>
-          )}
-        </form.Subscribe>
-      </Form>
-    </PanelLateral>
+          <form.Subscribe selector={(estado) => [estado.isSubmitting] as const}>
+            {([enviando]) => (
+              <XStack gap={8} flexWrap="wrap">
+                <BotonPrincipal size="$4" type="submit" disabled={enviando} icon={enviando ? <Spinner size="small" color="$accionSobre" /> : undefined}>
+                  <Button.Text color="$accionSobre">{paramedico ? 'Guardar' : 'Agregar paramédico'}</Button.Text>
+                </BotonPrincipal>
+                <Button size="$4" variant="outlined" disabled={enviando} onPress={onCerrar}>
+                  <Button.Text color="$texto">Cancelar</Button.Text>
+                </Button>
+              </XStack>
+            )}
+          </form.Subscribe>
+        </Form>
+      </PanelLateral>
+      {confirmacion()}
+    </>
   )
 }

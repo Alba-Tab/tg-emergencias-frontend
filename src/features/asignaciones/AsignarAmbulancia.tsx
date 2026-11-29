@@ -60,7 +60,11 @@ export function AsignarAmbulancia({ paramedico, onListo, onCerrar }: Props) {
     )
   }
 
-  if (porConfirmar) {
+  // La confirmación flota encima del panel, que queda atrás con lo que se estaba cargando.
+  function confirmacion() {
+    if (!(porConfirmar)) {
+      return null
+    }
     const actual = porConfirmar.contexto.asignacionVigente
     return (
       <PanelConfirmacion
@@ -79,78 +83,81 @@ export function AsignarAmbulancia({ paramedico, onListo, onCerrar }: Props) {
   }
 
   return (
-    <PanelLateral
-      titulo={paramedico.asignacionVigente ? 'Cambiar de ambulancia' : 'Asignar a una ambulancia'}
-      descripcion={
-        paramedico.asignacionVigente
-          ? `${paramedico.nombreCompleto} está hoy en la ${nombreDeAmbulancia(paramedico.asignacionVigente.placa)}.`
-          : `${paramedico.nombreCompleto} no tiene ambulancia: sin una no puede abrir turno.`
-      }
-      onCerrar={onCerrar}
-    >
-      {ambulancias.isPending ? (
-        <Cargando texto="Cargando las ambulancias…" />
-      ) : ambulancias.isError ? (
-        <ErrorAlCargar error={ambulancias.error} onReintentar={() => ambulancias.refetch()} />
-      ) : activas.length === 0 ? (
-        <Paragraph color="$textoSecundario" fontSize={14}>
-          No hay ambulancias activas.
-        </Paragraph>
-      ) : (
-        <YStack role="radiogroup" aria-label="Ambulancia" gap={8}>
-          {activas.map((ambulancia) => {
-            const elegida = seleccionada === ambulancia.id
-            const actual = paramedico.asignacionVigente?.ambulanciaId === ambulancia.id
-            return (
-              <XStack
-                key={ambulancia.id}
-                role="radio"
-                aria-checked={elegida}
-                tabIndex={0}
-                items="center"
-                gap={12}
-                px={14}
-                py={12}
-                rounded={10}
-                borderWidth={1}
-                borderColor={elegida ? '$texto' : '$borde'}
-                bg="$superficie"
-                cursor="pointer"
-                hoverStyle={{ borderColor: elegida ? '$texto' : '$bordeFuerte' }}
-                onPress={() => setSeleccionada(ambulancia.id)}
-              >
-                <XStack width={16} height={16} rounded={999} borderWidth={elegida ? 5 : 1.5} borderColor={elegida ? '$texto' : '$bordeFuerte'} />
-                <YStack flex={1} minW={0}>
-                  <Text fontSize={14} fontWeight="500" color="$texto">
-                    {nombreDeAmbulancia(ambulancia.placa)}
-                  </Text>
-                  <Text fontSize={12} color="$textoSecundario">
-                    {TIPO_UNIDAD_CORTO[ambulancia.tipoUnidad]}
-                  </Text>
-                </YStack>
-                {actual ? <Insignia tono="contorno">Ahora</Insignia> : null}
-              </XStack>
-            )
-          })}
-        </YStack>
-      )}
+    <>
+      <PanelLateral
+        titulo={paramedico.asignacionVigente ? 'Cambiar de ambulancia' : 'Asignar a una ambulancia'}
+        descripcion={
+          paramedico.asignacionVigente
+            ? `${paramedico.nombreCompleto} está hoy en la ${nombreDeAmbulancia(paramedico.asignacionVigente.placa)}.`
+            : `${paramedico.nombreCompleto} no tiene ambulancia: sin una no puede abrir turno.`
+        }
+        onCerrar={onCerrar}
+      >
+        {ambulancias.isPending ? (
+          <Cargando texto="Cargando las ambulancias…" />
+        ) : ambulancias.isError ? (
+          <ErrorAlCargar error={ambulancias.error} onReintentar={() => ambulancias.refetch()} />
+        ) : activas.length === 0 ? (
+          <Paragraph color="$textoSecundario" fontSize={14}>
+            No hay ambulancias activas.
+          </Paragraph>
+        ) : (
+          <YStack role="radiogroup" aria-label="Ambulancia" gap={8}>
+            {activas.map((ambulancia) => {
+              const elegida = seleccionada === ambulancia.id
+              const actual = paramedico.asignacionVigente?.ambulanciaId === ambulancia.id
+              return (
+                <XStack
+                  key={ambulancia.id}
+                  role="radio"
+                  aria-checked={elegida}
+                  tabIndex={0}
+                  items="center"
+                  gap={12}
+                  px={14}
+                  py={12}
+                  rounded={10}
+                  borderWidth={1}
+                  borderColor={elegida ? '$texto' : '$borde'}
+                  bg="$superficie"
+                  cursor="pointer"
+                  hoverStyle={{ borderColor: elegida ? '$texto' : '$bordeFuerte' }}
+                  onPress={() => setSeleccionada(ambulancia.id)}
+                >
+                  <XStack width={16} height={16} rounded={999} borderWidth={elegida ? 5 : 1.5} borderColor={elegida ? '$texto' : '$bordeFuerte'} />
+                  <YStack flex={1} minW={0}>
+                    <Text fontSize={14} fontWeight="500" color="$texto">
+                      {nombreDeAmbulancia(ambulancia.placa)}
+                    </Text>
+                    <Text fontSize={12} color="$textoSecundario">
+                      {TIPO_UNIDAD_CORTO[ambulancia.tipoUnidad]}
+                    </Text>
+                  </YStack>
+                  {actual ? <Insignia tono="contorno">Ahora</Insignia> : null}
+                </XStack>
+              )
+            })}
+          </YStack>
+        )}
 
-      <MensajeDeCampo texto={error} />
+        <MensajeDeCampo texto={error} />
 
-      <XStack gap={8} flexWrap="wrap">
-        <BotonPrincipal
-          size="$4"
-          disabled={asignar.isPending || seleccionada === null}
-          opacity={seleccionada === null ? 0.6 : 1}
-          icon={asignar.isPending ? <Spinner size="small" color="$accionSobre" /> : undefined}
-          onPress={() => (seleccionada === null ? undefined : enviar(seleccionada, false))}
-        >
-          <Button.Text color="$accionSobre">Asignar</Button.Text>
-        </BotonPrincipal>
-        <Button size="$4" variant="outlined" disabled={asignar.isPending} onPress={onCerrar}>
-          <Button.Text color="$texto">Cancelar</Button.Text>
-        </Button>
-      </XStack>
-    </PanelLateral>
+        <XStack gap={8} flexWrap="wrap">
+          <BotonPrincipal
+            size="$4"
+            disabled={asignar.isPending || seleccionada === null}
+            opacity={seleccionada === null ? 0.6 : 1}
+            icon={asignar.isPending ? <Spinner size="small" color="$accionSobre" /> : undefined}
+            onPress={() => (seleccionada === null ? undefined : enviar(seleccionada, false))}
+          >
+            <Button.Text color="$accionSobre">Asignar</Button.Text>
+          </BotonPrincipal>
+          <Button size="$4" variant="outlined" disabled={asignar.isPending} onPress={onCerrar}>
+            <Button.Text color="$texto">Cancelar</Button.Text>
+          </Button>
+        </XStack>
+      </PanelLateral>
+      {confirmacion()}
+    </>
   )
 }

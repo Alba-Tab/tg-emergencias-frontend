@@ -17,6 +17,7 @@ import {
   unidadesParaTrasladoQuery,
 } from './queries'
 import { ventanaDeRecogida } from './textos'
+import { VentanaEmergente } from '../../shared/ui/VentanaEmergente'
 
 /** Qué panel está abierto al costado de la agenda o del detalle, y sobre qué traslado. */
 export type PanelDeTraslado = { tipo: 'asignar' | 'devolver' | 'familia'; fila: TrasladoDelPanel }
@@ -159,7 +160,7 @@ function PanelDevolver({ fila, onCerrar }: { fila: TrasladoDelPanel; onCerrar: (
   }
 
   return (
-    <PanelLateral titulo="Devolver a la búsqueda" descripcion={`Traslado de ${fila.traslado.pasajero}.`} onCerrar={onCerrar}>
+    <VentanaEmergente titulo="Devolver a la búsqueda" descripcion={`Traslado de ${fila.traslado.pasajero}.`} onCerrar={onCerrar}>
       {error ? <Aviso tono="rojo">{error}</Aviso> : null}
       <QuePasaDespues>
         <Linea>{`La ${ambulancia} deja el traslado y queda libre. Su tripulación recibe el aviso de que ya no va.`}</Linea>
@@ -182,7 +183,7 @@ function PanelDevolver({ fila, onCerrar }: { fila: TrasladoDelPanel; onCerrar: (
           <Button.Text color="$texto">Cancelar</Button.Text>
         </Button>
       </XStack>
-    </PanelLateral>
+    </VentanaEmergente>
   )
 }
 
@@ -205,7 +206,7 @@ function PanelFamiliaAvisada({ fila, onCerrar }: { fila: TrasladoDelPanel; onCer
   }
 
   return (
-    <PanelLateral titulo="Avisar a la familia" descripcion={`Traslado de ${fila.traslado.pasajero}.`} onCerrar={onCerrar}>
+    <VentanaEmergente titulo="Avisar a la familia" descripcion={`Traslado de ${fila.traslado.pasajero}.`} onCerrar={onCerrar}>
       {error ? <Aviso tono="rojo">{error}</Aviso> : null}
       <Paragraph fontSize={14} lineHeight={21} color="$texto">
         No se consiguió ambulancia antes de la última salida posible. Llama a la familia y cuéntale.
@@ -233,7 +234,7 @@ function PanelFamiliaAvisada({ fila, onCerrar }: { fila: TrasladoDelPanel; onCer
           <Button.Text color="$texto">Todavía no</Button.Text>
         </Button>
       </XStack>
-    </PanelLateral>
+    </VentanaEmergente>
   )
 }
 

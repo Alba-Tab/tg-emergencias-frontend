@@ -4,7 +4,7 @@ import { Button, Paragraph, Spinner, Text, XStack, YStack, useToastController } 
 import { mensajeDeError } from '../../shared/api/cliente'
 import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
-import { ConPanelLateral, PanelLateral } from '../../shared/ui/PanelLateral'
+import { ConPanelLateral } from '../../shared/ui/PanelLateral'
 import { BotonPrincipal } from '../../shared/ui/botones'
 import { VolverAAjustes } from '../ajustes/VolverAAjustes'
 import type { CentroSalud } from './api'
@@ -12,6 +12,7 @@ import { GuardarCentroPanel } from './GuardarCentroPanel'
 import { activarCentroSaludMutation, centrosSaludTodosQuery, desactivarCentroSaludMutation } from './queries'
 import { Paginacion } from '../../shared/paginacion/Paginacion'
 import { usePaginaLocal } from '../../shared/paginacion/usePaginaLocal'
+import { VentanaEmergente } from '../../shared/ui/VentanaEmergente'
 
 /** Qué muestra el panel lateral: el formulario (null es agregar uno nuevo) o la confirmación de una baja o un alta. */
 type Panel = { tipo: 'guardar'; centro: CentroSalud | null } | { tipo: 'baja' | 'alta'; centro: CentroSalud }
@@ -168,7 +169,7 @@ function ConfirmarCambio({ tipo, centro, onCerrar }: { tipo: 'baja' | 'alta'; ce
   }
 
   return (
-    <PanelLateral titulo={baja ? `Dar de baja ${centro.nombre}` : `Volver a activar ${centro.nombre}`} onCerrar={onCerrar}>
+    <VentanaEmergente titulo={baja ? `Dar de baja ${centro.nombre}` : `Volver a activar ${centro.nombre}`} onCerrar={onCerrar}>
       <YStack gap={4} p={12} rounded={10} bg="$fondo">
         <Text fontSize={12} fontWeight="600" color="$fueraServicioTexto">
           Qué pasa después
@@ -192,6 +193,6 @@ function ConfirmarCambio({ tipo, centro, onCerrar }: { tipo: 'baja' | 'alta'; ce
           <Button.Text color="$texto">Cancelar</Button.Text>
         </Button>
       </XStack>
-    </PanelLateral>
+    </VentanaEmergente>
   )
 }
