@@ -18,6 +18,8 @@ import { EstadoAmbulancia } from './EstadoAmbulancia'
 import { FormularioAmbulancia } from './FormularioAmbulancia'
 import { PanelConfirmacion } from './PanelConfirmacion'
 import { PestanasDeRecursos } from './PestanasDeRecursos'
+import { Paginacion } from '../../shared/paginacion/Paginacion'
+import { usePaginaLocal } from '../../shared/paginacion/usePaginaLocal'
 import {
   activarAmbulanciaMutation,
   ambulanciasQuery,
@@ -155,6 +157,7 @@ export function FlotaPage() {
   }
 
   const visibles = lista.filter(FILTROS.find((f) => f.valor === filtro)!.cumple)
+  const paginado = usePaginaLocal(visibles, 12, filtro)
 
   return (
     <ConPanelLateral panel={contenidoDelPanel()}>
@@ -187,7 +190,7 @@ export function FlotaPage() {
             </Text>
           ) : (
             <Rejilla>
-              {visibles.map((ambulancia) => (
+              {paginado.visibles.map((ambulancia) => (
                 <TarjetaDeAmbulancia
                   key={ambulancia.id}
                   ambulancia={ambulancia}
@@ -198,6 +201,15 @@ export function FlotaPage() {
               ))}
             </Rejilla>
           )}
+          <Paginacion
+            pagina={paginado.pagina}
+            totalPaginas={paginado.totalPaginas}
+            totalElementos={paginado.totalElementos}
+            enEstaPagina={paginado.visibles.length}
+            desde={paginado.desde}
+            nombre={['ambulancia', 'ambulancias']}
+            onIrA={paginado.irA}
+          />
         </YStack>
       )}
     </ConPanelLateral>

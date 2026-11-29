@@ -9,6 +9,8 @@ import type { Protocolo } from './api'
 import { Volver } from './piezas'
 import { versionDelProtocoloQuery, versionesDelProtocoloQuery } from './queries'
 import { VistaDelProtocolo } from './VistaDelProtocolo'
+import { Paginacion } from '../../shared/paginacion/Paginacion'
+import { usePaginaLocal } from '../../shared/paginacion/usePaginaLocal'
 
 const ESTADO: Record<Protocolo['estado'], string> = { VIGENTE: 'Vigente', RETIRADO: 'Retirada', BORRADOR: 'Borrador' }
 
@@ -17,6 +19,7 @@ const ESTADO: Record<Protocolo['estado'], string> = { VIGENTE: 'Vigente', RETIRA
  */
 export function VersionesPage() {
   const versiones = useQuery(versionesDelProtocoloQuery())
+  const paginado = usePaginaLocal([...(versiones.data ?? [])].sort((a, b) => b.version - a.version), 10)
 
   return (
     <>
@@ -32,9 +35,7 @@ export function VersionesPage() {
         </Paragraph>
       ) : (
         <YStack gap={0} rounded={12} borderWidth={1} borderColor="$borde" bg="$superficie" maxW={960}>
-          {[...versiones.data]
-            .sort((a, b) => b.version - a.version)
-            .map((version, indice) => (
+          {paginado.visibles.map((version, indice) => (
               <XStack key={version.id} gap={16} px={20} py={14} items="center" flexWrap="wrap" borderTopWidth={indice === 0 ? 0 : 1} borderColor="$borde">
                 <YStack width={150} gap={4}>
                   <Text fontSize={15} fontWeight="600" color="$texto">
@@ -68,6 +69,15 @@ export function VersionesPage() {
             ))}
         </YStack>
       )}
+      <Paginacion
+        pagina={paginado.pagina}
+        totalPaginas={paginado.totalPaginas}
+        totalElementos={paginado.totalElementos}
+        enEstaPagina={paginado.visibles.length}
+        desde={paginado.desde}
+        nombre={['versión', 'versiones']}
+        onIrA={paginado.irA}
+      />
     </>
   )
 }

@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { getRouteApi, Link, Navigate } from '@tanstack/react-router'
-import { Button, Spinner, Text, XStack, YStack } from 'tamagui'
-import type { Pagina } from '../../shared/api/cliente'
+import { Button, Spinner, Text, YStack } from 'tamagui'
 import { fechaHoraCorta, tiempoTranscurrido } from '../../shared/formato/fechas'
 import { useAhora } from '../../shared/reloj/useAhora'
+import { Paginacion } from '../../shared/paginacion/Paginacion'
 import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
-import { IconoActualizar, IconoAnterior, IconoSiguiente } from '../../shared/ui/iconos'
+import { IconoActualizar } from '../../shared/ui/iconos'
 import { Segmentado } from '../../shared/ui/Segmentado'
 import { FilaTabla, Tabla, TablaVacia, type ColumnaTabla } from '../../shared/ui/Tabla'
 import { useResumenesPublicados } from '../resumen-ia/avisos'
@@ -130,7 +130,16 @@ export function IncidentesPage() {
               )}
             </Tabla>
             {incidentes.data.totalElementos > 0 ? (
-              <Paginacion datos={incidentes.data} bloqueada={incidentes.isPlaceholderData} onIrA={irAPagina} />
+              <Paginacion
+                pagina={incidentes.data.pagina}
+                totalPaginas={incidentes.data.totalPaginas}
+                totalElementos={incidentes.data.totalElementos}
+                enEstaPagina={incidentes.data.contenido.length}
+                desde={incidentes.data.pagina * incidentes.data.tamano + 1}
+                nombre={['emergencia', 'emergencias']}
+                bloqueada={incidentes.isPlaceholderData}
+                onIrA={irAPagina}
+              />
             ) : null}
           </YStack>
         )}
@@ -208,53 +217,5 @@ function FilaIncidente({ incidente, conResumen, busqueda, ahora }: PropsFila) {
         )}
       </FilaTabla>
     </Link>
-  )
-}
-
-type PropsPaginacion = {
-  datos: Pagina<IncidenteResumen>
-  /** Mientras llega otra página no se puede seguir avanzando. */
-  bloqueada: boolean
-  onIrA: (pagina: number) => void
-}
-
-function Paginacion({ datos, bloqueada, onIrA }: PropsPaginacion) {
-  const desde = datos.pagina * datos.tamano + 1
-  const hasta = datos.pagina * datos.tamano + datos.contenido.length
-  const total = `${datos.totalElementos} ${datos.totalElementos === 1 ? 'emergencia' : 'emergencias'}`
-  const sinAnterior = bloqueada || datos.pagina === 0
-  const sinSiguiente = bloqueada || datos.pagina + 1 >= datos.totalPaginas
-
-  return (
-    <XStack items="center" justify="space-between" gap={16} flexWrap="wrap">
-      <Text fontSize={13} color="$textoSecundario">
-        {datos.contenido.length > 0 ? `${desde}–${hasta} de ${total}` : total}
-      </Text>
-      <XStack items="center" gap={8}>
-        <Text fontSize={13} color="$textoSecundario" mr={4}>
-          Página {datos.pagina + 1} de {Math.max(datos.totalPaginas, 1)}
-        </Text>
-        <Button
-          size="$3"
-          variant="outlined"
-          icon={<IconoAnterior size={15} />}
-          disabled={sinAnterior}
-          opacity={sinAnterior ? 0.5 : 1}
-          onPress={() => onIrA(datos.pagina - 1)}
-        >
-          Anterior
-        </Button>
-        <Button
-          size="$3"
-          variant="outlined"
-          iconAfter={<IconoSiguiente size={15} />}
-          disabled={sinSiguiente}
-          opacity={sinSiguiente ? 0.5 : 1}
-          onPress={() => onIrA(datos.pagina + 1)}
-        >
-          Siguiente
-        </Button>
-      </XStack>
-    </XStack>
   )
 }

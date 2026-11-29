@@ -10,6 +10,8 @@ import { VolverAAjustes } from '../ajustes/VolverAAjustes'
 import type { CentroSalud } from './api'
 import { GuardarCentroPanel } from './GuardarCentroPanel'
 import { activarCentroSaludMutation, centrosSaludTodosQuery, desactivarCentroSaludMutation } from './queries'
+import { Paginacion } from '../../shared/paginacion/Paginacion'
+import { usePaginaLocal } from '../../shared/paginacion/usePaginaLocal'
 
 /** Qué muestra el panel lateral: el formulario (null es agregar uno nuevo) o la confirmación de una baja o un alta. */
 type Panel = { tipo: 'guardar'; centro: CentroSalud | null } | { tipo: 'baja' | 'alta'; centro: CentroSalud }
@@ -23,6 +25,7 @@ export function CentrosSaludPage() {
   const centros = useQuery(centrosSaludTodosQuery())
   const [panel, setPanel] = useState<Panel | null>(null)
   const activos = centros.data?.filter((centro) => centro.activo) ?? []
+  const paginado = usePaginaLocal(activos, 15)
   const deBaja = centros.data?.filter((centro) => !centro.activo) ?? []
 
   return (
@@ -60,7 +63,7 @@ export function CentrosSaludPage() {
                   Todavía no hay centros activos. Agrega el primero para ofrecerlo como destino.
                 </Paragraph>
               ) : (
-                activos.map((centro, indice) => (
+                paginado.visibles.map((centro, indice) => (
                   <XStack
                     key={centro.id}
                     items="center"
@@ -94,6 +97,15 @@ export function CentrosSaludPage() {
                 ))
               )}
             </YStack>
+            <Paginacion
+              pagina={paginado.pagina}
+              totalPaginas={paginado.totalPaginas}
+              totalElementos={paginado.totalElementos}
+              enEstaPagina={paginado.visibles.length}
+              desde={paginado.desde}
+              nombre={['centro activo', 'centros activos']}
+              onIrA={paginado.irA}
+            />
 
             {deBaja.length > 0 ? (
               <details>

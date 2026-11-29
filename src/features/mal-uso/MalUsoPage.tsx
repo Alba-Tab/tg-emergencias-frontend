@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Button, Text } from 'tamagui'
+import { Button, Text, YStack } from 'tamagui'
 import { fechaHoraCorta } from '../../shared/formato/fechas'
 import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
@@ -10,6 +10,8 @@ import { FilaTabla, Tabla, TablaVacia, type ColumnaTabla } from '../../shared/ui
 import { DecisionDeCuenta } from './DecisionDeCuenta'
 import { HistorialDeCiudadano } from './HistorialDeCiudadano'
 import { ciudadanosConFalsasAlarmasQuery, historialDeCiudadanoQuery } from './queries'
+import { Paginacion } from '../../shared/paginacion/Paginacion'
+import { usePaginaLocal } from '../../shared/paginacion/usePaginaLocal'
 
 const COLUMNAS: ColumnaTabla[] = [
   { titulo: 'Ciudadano', anchoMinimo: 180 },
@@ -28,6 +30,7 @@ type Panel = { tipo: 'ver' | 'decidir'; id: number }
  */
 export function MalUsoPage() {
   const ciudadanos = useQuery(ciudadanosConFalsasAlarmasQuery())
+  const paginado = usePaginaLocal(ciudadanos.data ?? [], 15)
   const [panel, setPanel] = useState<Panel | null>(null)
   const historial = useQuery({ ...historialDeCiudadanoQuery(panel?.id ?? 0), enabled: panel?.tipo === 'decidir' })
 
@@ -60,37 +63,48 @@ export function MalUsoPage() {
       ) : ciudadanos.isError ? (
         <ErrorAlCargar error={ciudadanos.error} onReintentar={() => ciudadanos.refetch()} />
       ) : (
-        <Tabla columnas={COLUMNAS}>
-          {ciudadanos.data.length === 0 ? (
-            <TablaVacia>Nadie tiene falsas alarmas verificadas.</TablaVacia>
-          ) : (
-            ciudadanos.data.map((ciudadano) => (
-              <FilaTabla key={ciudadano.id} columnas={COLUMNAS} atenuada={!ciudadano.activo}>
-                <Text fontSize={14} fontWeight="500" color="$texto">
-                  {ciudadano.nombre}
-                </Text>
-                <Text fontFamily="$mono" fontSize={13} color="$texto">
-                  {ciudadano.telefono}
-                </Text>
-                <Text fontFamily="$mono" fontSize={14} fontWeight="600" color="$texto" text="right">
-                  {ciudadano.falsasAlarmas}
-                </Text>
-                <Text fontSize={14} color="$textoSecundario">
-                  {fechaHoraCorta(ciudadano.ultimaFalsaAlarma)}
-                </Text>
-                {ciudadano.activo ? <Insignia tono="contorno">Activa</Insignia> : <Insignia tono="gris">Desactivada</Insignia>}
-                <Button
-                  size="$3"
-                  variant="outlined"
-                  aria-label={`Ver el historial de ${ciudadano.nombre}`}
-                  onPress={() => setPanel({ tipo: 'ver', id: ciudadano.id })}
-                >
-                  <Button.Text color="$texto">Ver historial</Button.Text>
-                </Button>
-              </FilaTabla>
-            ))
-          )}
-        </Tabla>
+        <YStack gap={16}>
+          <Tabla columnas={COLUMNAS}>
+            {ciudadanos.data.length === 0 ? (
+              <TablaVacia>Nadie tiene falsas alarmas verificadas.</TablaVacia>
+            ) : (
+              paginado.visibles.map((ciudadano) => (
+                <FilaTabla key={ciudadano.id} columnas={COLUMNAS} atenuada={!ciudadano.activo}>
+                  <Text fontSize={14} fontWeight="500" color="$texto">
+                    {ciudadano.nombre}
+                  </Text>
+                  <Text fontFamily="$mono" fontSize={13} color="$texto">
+                    {ciudadano.telefono}
+                  </Text>
+                  <Text fontFamily="$mono" fontSize={14} fontWeight="600" color="$texto" text="right">
+                    {ciudadano.falsasAlarmas}
+                  </Text>
+                  <Text fontSize={14} color="$textoSecundario">
+                    {fechaHoraCorta(ciudadano.ultimaFalsaAlarma)}
+                  </Text>
+                  {ciudadano.activo ? <Insignia tono="contorno">Activa</Insignia> : <Insignia tono="gris">Desactivada</Insignia>}
+                  <Button
+                    size="$3"
+                    variant="outlined"
+                    aria-label={`Ver el historial de ${ciudadano.nombre}`}
+                    onPress={() => setPanel({ tipo: 'ver', id: ciudadano.id })}
+                  >
+                    <Button.Text color="$texto">Ver historial</Button.Text>
+                  </Button>
+                </FilaTabla>
+              ))
+            )}
+          </Tabla>
+          <Paginacion
+            pagina={paginado.pagina}
+            totalPaginas={paginado.totalPaginas}
+            totalElementos={paginado.totalElementos}
+            enEstaPagina={paginado.visibles.length}
+            desde={paginado.desde}
+            nombre={['ciudadano', 'ciudadanos']}
+            onIrA={paginado.irA}
+          />
+        </YStack>
       )}
     </ConPanelLateral>
   )

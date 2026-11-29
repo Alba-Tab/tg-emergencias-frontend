@@ -21,6 +21,8 @@ import { DetalleDeParamedico, type AccionDeParamedico } from './DetalleDeParamed
 import { EstadoDeLaApp } from './EstadoDeLaApp'
 import { FormularioParamedico } from './FormularioParamedico'
 import { activarParamedicoMutation, cerrarTurnoMutation, desactivarParamedicoMutation, paramedicosQuery } from './queries'
+import { Paginacion } from '../../shared/paginacion/Paginacion'
+import { usePaginaLocal } from '../../shared/paginacion/usePaginaLocal'
 
 type Filtro = 'todos' | 'deTurno' | 'sinAmbulancia' | 'sinApp' | 'baja'
 
@@ -170,6 +172,7 @@ export function PersonalPage() {
   }
 
   const visibles = lista.filter(FILTROS.find((f) => f.valor === filtro)!.cumple)
+  const paginado = usePaginaLocal(visibles, 10, filtro)
 
   return (
     <ConPanelLateral panel={contenidoDelPanel()}>
@@ -200,7 +203,7 @@ export function PersonalPage() {
             {visibles.length === 0 ? (
               <TablaVacia>{lista.length === 0 ? 'Todavía no hay paramédicos registrados.' : 'Nadie en este grupo.'}</TablaVacia>
             ) : (
-              visibles.map((p) => (
+              paginado.visibles.map((p) => (
                 <FilaTabla key={p.id} columnas={COLUMNAS} atenuada={!p.activo}>
                   <Text fontSize={14} fontWeight="500" color={p.activo ? '$texto' : '$textoSecundario'}>
                     {p.nombreCompleto}
@@ -222,6 +225,15 @@ export function PersonalPage() {
               ))
             )}
           </Tabla>
+          <Paginacion
+            pagina={paginado.pagina}
+            totalPaginas={paginado.totalPaginas}
+            totalElementos={paginado.totalElementos}
+            enEstaPagina={paginado.visibles.length}
+            desde={paginado.desde}
+            nombre={['paramédico', 'paramédicos']}
+            onIrA={paginado.irA}
+          />
         </>
       )}
     </ConPanelLateral>
