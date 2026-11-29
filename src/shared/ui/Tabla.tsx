@@ -45,6 +45,27 @@ function propsDeColumna(columna: ColumnaTabla) {
   }
 }
 
+/**
+ * Por debajo de 1024 px (tablet) la fila deja de ser una línea y se vuelve una tarjeta: cada celda con su título
+ * arriba, de a dos por renglón, y la primera, que identifica la fila, a todo el ancho. Así nada queda fuera de la vista
+ * ni hay que scrollear de costado.
+ */
+function propsDeCeldaEnTarjeta(columna: ColumnaTabla, indice: number) {
+  return {
+    flexDirection: 'column' as const,
+    items: 'flex-start' as const,
+    justify: 'flex-start' as const,
+    flexGrow: 0,
+    flexShrink: 0,
+    minW: 0,
+    // El ancho va en flexBasis: con un flex-basis heredado, el width no cuenta.
+    flexBasis: indice === 0 || !columna.titulo ? ('100%' as const) : ('50%' as const),
+    width: 'auto' as const,
+    gap: 2,
+    py: 4,
+  }
+}
+
 type PropsTabla = {
   columnas: ColumnaTabla[]
   /**
@@ -83,8 +104,9 @@ export function Tabla({ columnas, alto, llenar = false, children }: PropsTabla) 
           minH={filasAdentro ? 0 : undefined}
           minW={anchoMinimoDeLaTabla(columnas, false)}
           $max-xl={{ minW: anchoMinimoDeLaTabla(columnas, true) }}
+          $max-lg={{ minW: 0 }}
         >
-          <XStack role="row" items="center" height={44} px={12} bg="$fondo">
+          <XStack role="row" items="center" height={44} px={12} bg="$fondo" $max-lg={{ display: 'none' }}>
             {columnas.map((columna) => (
               <XStack key={columna.titulo} role="columnheader" px={12} {...propsDeColumna(columna)}>
                 <Text fontSize={12} lineHeight={16} fontWeight="500" color="$textoSecundario">
@@ -133,9 +155,22 @@ export function FilaTabla({ columnas, atenuada = false, alto = 60, interactiva =
       cursor={interactiva ? 'pointer' : undefined}
       hoverStyle={interactiva ? { bg: '$fondo' } : undefined}
     >
-      <XStack items="center" minH={alto} px={12} py={8}>
+      <XStack items="center" minH={alto} px={12} py={8} $max-lg={{ flexWrap: 'wrap', items: 'flex-start', py: 12 }}>
         {columnas.map((columna, indice) => (
-          <XStack key={columna.titulo} role="cell" px={12} items="center" gap={6} {...propsDeColumna(columna)}>
+          <XStack
+            key={columna.titulo || `celda-${indice}`}
+            role="cell"
+            px={12}
+            items="center"
+            gap={6}
+            {...propsDeColumna(columna)}
+            $max-lg={{ ...propsDeCeldaEnTarjeta(columna, indice), ...(columna.ocultarEnPantallaChica ? { display: 'none' } : {}) }}
+          >
+            {indice > 0 && columna.titulo ? (
+              <Text display="none" fontSize={11} lineHeight={14} fontWeight="500" color="$textoSecundario" $max-lg={{ display: 'flex' }}>
+                {columna.titulo}
+              </Text>
+            ) : null}
             {celdas[indice]}
           </XStack>
         ))}

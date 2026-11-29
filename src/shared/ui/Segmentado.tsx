@@ -12,7 +12,7 @@ type Props<T extends string> = {
 /** Un filtro de pocas opciones (En curso / Cerradas, Ambulancias / Personal). La elegida se ve como pestaña blanca. */
 export function Segmentado<T extends string>({ etiqueta, opciones, valor, onCambiar }: Props<T>) {
   return (
-    <XStack role="group" aria-label={etiqueta} self="flex-start" gap={4} p={4} rounded={10} bg="$fueraServicioTinte" flexWrap="wrap">
+    <XStack role="group" aria-label={etiqueta} self="flex-start" maxW="100%" gap={4} p={4} rounded={10} bg="$fueraServicioTinte" flexWrap="wrap">
       {opciones.map((opcion) => {
         const elegida = opcion.valor === valor
         return (

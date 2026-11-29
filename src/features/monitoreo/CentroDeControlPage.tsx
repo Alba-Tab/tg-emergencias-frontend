@@ -392,7 +392,7 @@ function FilaDeUnidad({ unidad, elegida, onElegir }: PropsFila) {
 function Encabezado({ children }: { children?: ReactNode }) {
   return (
     <XStack render="header" items="flex-end" justify="space-between" gap={16} flexWrap="wrap">
-      <YStack gap={2}>
+      <YStack gap={2} flexShrink={1} minW={0}>
         <H1 color="$texto" fontSize={24} lineHeight={32} fontWeight="600">
           En vivo
         </H1>
