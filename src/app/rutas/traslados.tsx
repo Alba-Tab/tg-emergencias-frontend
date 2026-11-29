@@ -6,7 +6,7 @@ import { rutaProtegida } from './protegida'
 export const rutaTraslados = createRoute({
   getParentRoute: () => rutaProtegida,
   path: '/traslados',
-  // La vista y el día van en la URL: al volver del detalle se ve lo mismo que antes.
+  // El día va en la URL: al volver del detalle se ve lo mismo que antes.
   validateSearch: validarBusquedaTraslados,
   component: TrasladosPage,
 })

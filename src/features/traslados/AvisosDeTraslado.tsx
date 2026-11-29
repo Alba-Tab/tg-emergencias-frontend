@@ -54,7 +54,7 @@ export function AvisoDelProblema({ fila, ahora }: PropsAviso) {
   }
   return (
     <Text fontSize={13} fontWeight="600" color="$primarioPresionado">
-      ⚠ {aviso}
+      {aviso}
     </Text>
   )
 }
