@@ -6,7 +6,21 @@ export const protocoloKeys = {
   vigente: () => [...protocoloKeys.todo, 'vigente'] as const,
   borrador: () => [...protocoloKeys.todo, 'borrador'] as const,
   revisiones: () => [...protocoloKeys.todo, 'revisiones'] as const,
+  versiones: () => [...protocoloKeys.todo, 'versiones'] as const,
+  version: (id: number) => [...protocoloKeys.todo, 'version', id] as const,
 }
+
+export const versionesDelProtocoloQuery = () =>
+  queryOptions({
+    queryKey: protocoloKeys.versiones(),
+    queryFn: ({ signal }) => protocoloApi.versiones(signal),
+  })
+
+export const versionDelProtocoloQuery = (id: number) =>
+  queryOptions({
+    queryKey: protocoloKeys.version(id),
+    queryFn: ({ signal }) => protocoloApi.version(id, signal),
+  })
 
 export const protocoloVigenteQuery = () =>
   queryOptions({
@@ -52,6 +66,8 @@ export const guardarBorradorMutation = (queryClient: QueryClient) =>
   mutationOptions({
     mutationFn: (datos: GuardarProtocolo) => protocoloApi.guardarBorrador(datos),
     onSuccess: (borrador) => queryClient.setQueryData(protocoloKeys.borrador(), borrador),
+    // Si alguien descartó o publicó el borrador mientras se editaba, la consulta queda vieja: se vuelve a pedir.
+    onError: () => queryClient.invalidateQueries({ queryKey: protocoloKeys.borrador() }),
   })
 
 export const publicarBorradorMutation = (queryClient: QueryClient) =>

@@ -86,6 +86,17 @@ export type RevisionDelProtocolo = {
   propuestas: PropuestaDelAnalista[] | null
 }
 
+/** `ProtocoloResumenResponse` del backend: una versión en el listado, sin su contenido. */
+export type ProtocoloResumen = {
+  id: number
+  version: number
+  estado: Protocolo['estado']
+  nota: string | null
+  creadoEn: string
+  publicadoEn: string | null
+  cantidadDeTipos: number
+}
+
 /** El backend responde 404 cuando no hay ninguno: acá eso es `null`, no un error. */
 async function oNada<T>(pedido: Promise<T>): Promise<T | null> {
   try {
@@ -101,6 +112,9 @@ async function oNada<T>(pedido: Promise<T>): Promise<T | null> {
 export const protocoloApi = {
   vigente: (signal?: AbortSignal) => oNada(api.get<Protocolo>('/protocolos/vigente', signal)),
   borrador: (signal?: AbortSignal) => oNada(api.get<Protocolo>('/protocolos/borrador', signal)),
+  /** Todas las versiones, también las retiradas: los casos que las usaron las siguen señalando. */
+  versiones: (signal?: AbortSignal) => api.get<ProtocoloResumen[]>('/protocolos', signal),
+  version: (id: number, signal?: AbortSignal) => api.get<Protocolo>(`/protocolos/${id}`, signal),
   /** Abre un borrador con una copia del vigente. 409 `PROTOCOLO_BORRADOR_EXISTENTE` si ya hay uno. */
   abrirBorrador: () => api.post<Protocolo>('/protocolos/borrador'),
   guardarBorrador: (datos: GuardarProtocolo) => api.put<Protocolo>('/protocolos/borrador', datos),
