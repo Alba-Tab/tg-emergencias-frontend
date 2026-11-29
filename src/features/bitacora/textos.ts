@@ -76,7 +76,7 @@ export function detalleDelEvento({ tipo, datos }: EventoDelCaso): string | null 
   switch (tipo) {
     case 'ALERTA_RECIBIDA': {
       const afectados = texto(datos, 'cantidadAfectados')
-      return [datos.incidenteNuevo === true ? 'Abrió el incidente' : 'Se sumó al incidente', afectados ? `${afectados} afectados` : null]
+      return [datos.incidenteNuevo === true ? 'Abrió el incidente' : 'Se sumó al incidente', afectados ? `${afectados} ${afectados === '1' ? 'afectado' : 'afectados'}` : null]
         .filter(Boolean)
         .join(' · ')
     }
