@@ -94,7 +94,8 @@ export function CentroDeControlPage() {
   )
   const pendientesPorCaso = new Map<number, number>()
   for (const derivacion of derivaciones.data ?? []) {
-    if (derivacion.estado === 'ABIERTA') {
+    // El backend las manda de la más urgente a la menos: de cada caso queda la primera.
+    if (derivacion.estado === 'ABIERTA' && !pendientesPorCaso.has(derivacion.incidenteId)) {
       pendientesPorCaso.set(derivacion.incidenteId, derivacion.id)
     }
   }
