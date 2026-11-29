@@ -8,7 +8,7 @@ import { Cargando, ErrorAlCargar, MensajeDeCampo } from '../../shared/ui/Estados
 import { Insignia } from '../../shared/ui/Insignia'
 import { PanelLateral } from '../../shared/ui/PanelLateral'
 import { TIPO_UNIDAD_CORTO } from '../flota/api'
-import { BotonOscuro } from '../flota/BotonOscuro'
+import { BotonOscuro } from '../../shared/ui/botones'
 import { PanelConfirmacion } from '../flota/PanelConfirmacion'
 import { ambulanciasQuery } from '../flota/queries'
 import type { Paramedico } from '../personal/api'

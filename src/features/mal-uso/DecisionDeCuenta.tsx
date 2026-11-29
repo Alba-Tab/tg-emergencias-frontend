@@ -4,7 +4,7 @@ import { Button, Label, Paragraph, TextArea, XStack, YStack, useToastController 
 import { mensajeDeError } from '../../shared/api/cliente'
 import { MensajeDeCampo } from '../../shared/ui/EstadosDeCarga'
 import { PanelLateral } from '../../shared/ui/PanelLateral'
-import { BotonOscuro } from '../flota/BotonOscuro'
+import { BotonOscuro } from '../../shared/ui/botones'
 import { PanelConfirmacion } from '../flota/PanelConfirmacion'
 import type { HistorialDeCiudadano } from './api'
 import { desactivarCuentaMutation, reactivarCuentaMutation } from './queries'

@@ -8,7 +8,7 @@ import { nombreDeAmbulancia } from '../../shared/formato/ambulancia'
 import { MensajeDeCampo, textoDeErrores } from '../../shared/ui/EstadosDeCarga'
 import { PanelLateral } from '../../shared/ui/PanelLateral'
 import { TIPOS_UNIDAD, type Ambulancia, type TipoUnidad } from './api'
-import { BotonOscuro } from './BotonOscuro'
+import { BotonOscuro } from '../../shared/ui/botones'
 import { editarAmbulanciaMutation, registrarAmbulanciaMutation } from './queries'
 import { SelectorTipoUnidad } from './SelectorTipoUnidad'
 

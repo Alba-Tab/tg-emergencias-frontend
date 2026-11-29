@@ -9,7 +9,7 @@ import { OpcionElegible } from '../../shared/ui/OpcionElegible'
 import { ConPanelLateral, PanelLateral } from '../../shared/ui/PanelLateral'
 import type { AjusteDeDespacho, ModoDeDespacho } from '../coordinacion/api'
 import { ajusteDeDespachoQuery, cambiarAjusteDeDespachoMutation } from '../coordinacion/queries'
-import { BotonOscuro } from './BotonOscuro'
+import { BotonOscuro } from '../../shared/ui/botones'
 import { VolverAAjustes } from './VolverAAjustes'
 
 const MINIMO = 10
