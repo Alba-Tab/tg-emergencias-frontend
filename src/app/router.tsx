@@ -19,6 +19,7 @@ import { rutaTarifas } from './rutas/tarifas'
 import { rutaRaiz } from './rutas/raiz'
 import { rutaReparto } from './rutas/reparto'
 import { rutaTraslado } from './rutas/traslado'
+import { rutaTrasladoNuevo } from './rutas/traslado-nuevo'
 import { rutaTraslados } from './rutas/traslados'
 
 // Rutas por código: no dependen de un archivo generado al levantar el proyecto. Todo cuelga de la ruta protegida
@@ -33,6 +34,7 @@ const arbolDeRutas = rutaRaiz.addChildren([
     rutaIncidente,
     rutaTraslados,
     rutaTraslado,
+    rutaTrasladoNuevo,
     rutaCentroDeControl,
     rutaReparto,
     rutaDecisiones,

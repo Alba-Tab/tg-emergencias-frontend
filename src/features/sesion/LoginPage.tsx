@@ -1,9 +1,11 @@
 import { useForm } from '@tanstack/react-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { Button, Form, Input, Label, Paragraph, Spinner, Text, YStack } from 'tamagui'
+import { useState } from 'react'
+import { Button, Form, Input, Label, Paragraph, Spinner, Text, XStack, YStack } from 'tamagui'
 import { z } from 'zod'
-import { ErrorApi, mensajeDeError } from '../../shared/api/cliente'
+import { mensajeDeError } from '../../shared/api/cliente'
+import { tomarSesionVencida } from '../../shared/sesion/almacen'
 import { BotonPrimario } from '../../shared/ui/botones'
 import { MensajeDeCampo, textoDeErrores } from '../../shared/ui/EstadosDeCarga'
 import { MarcaSga } from '../../shared/ui/MarcaSga'
@@ -11,7 +13,7 @@ import { ingresarMutation } from './queries'
 
 const esquema = z.object({
   correo: z.string().trim().min(1, 'El correo es obligatorio.').email('Escribe un correo válido.'),
-  clave: z.string().min(1, 'La contraseña es obligatoria.'),
+  clave: z.string().min(1, 'La clave es obligatoria.'),
 })
 
 /** Entrada al panel. Es la única pantalla que se ve sin sesión. */
@@ -19,6 +21,9 @@ export function LoginPage() {
   const queryClient = useQueryClient()
   const navegar = useNavigate()
   const ingresar = useMutation(ingresarMutation(queryClient))
+  const [mostrarClave, setMostrarClave] = useState(false)
+  // Se lee una sola vez: si la sesión venció, se avisa hasta que se vuelva a entrar.
+  const [sesionVencida] = useState(tomarSesionVencida)
 
   const form = useForm({
     defaultValues: { correo: '', clave: '' },
@@ -29,12 +34,8 @@ export function LoginPage() {
     },
   })
 
-  // Credenciales equivocadas es lo esperable acá y se dice en el formulario, no en un toast que se va solo.
-  const aviso = ingresar.isError
-    ? ingresar.error instanceof ErrorApi && ingresar.error.status === 401
-      ? 'El correo o la contraseña no coinciden.'
-      : mensajeDeError(ingresar.error)
-    : null
+  // El mensaje del backend ("El correo o la clave no son correctos.") se dice en el formulario, no en un toast.
+  const aviso = ingresar.isError ? mensajeDeError(ingresar.error) : null
 
   return (
     <YStack flex={1} minH="100vh" bg="$fondo" items="center" justify="center" p={24}>
@@ -46,12 +47,20 @@ export function LoginPage() {
         <YStack gap={20} p={28} rounded={16} bg="$superficie" borderWidth={1} borderColor="$borde">
           <YStack gap={6}>
             <Text color="$texto" fontSize={20} lineHeight={28} fontWeight="600">
-              Entrar al panel
+              Panel de la central
             </Text>
             <Paragraph color="$textoSecundario" fontSize={14} lineHeight={20}>
-              Con la cuenta de administrador del sistema.
+              Entra con tu cuenta de la central.
             </Paragraph>
           </YStack>
+
+          {sesionVencida && !ingresar.isError ? (
+            <YStack role="status" p={12} rounded={10} bg="$fondo" borderWidth={1} borderColor="$borde">
+              <Paragraph fontSize={13} lineHeight={19} color="$texto">
+                Tu sesión terminó. Vuelve a entrar para seguir.
+              </Paragraph>
+            </YStack>
+          ) : null}
 
           <Form gap={20} onSubmit={() => form.handleSubmit().catch(() => {})}>
             <YStack gap={16}>
@@ -80,13 +89,20 @@ export function LoginPage() {
               <form.Field name="clave">
                 {(field) => (
                   <YStack gap={6}>
-                    <Label htmlFor="clave" color="$texto" fontSize={13} fontWeight="500">
-                      Contraseña
-                    </Label>
+                    <XStack justify="space-between" items="center">
+                      <Label htmlFor="clave" color="$texto" fontSize={13} fontWeight="500">
+                        Clave
+                      </Label>
+                      <Button size="$2" chromeless onPress={() => setMostrarClave((actual) => !actual)}>
+                        <Button.Text fontSize={13} color="$texto" textDecorationLine="underline">
+                          {mostrarClave ? 'Ocultar' : 'Mostrar'}
+                        </Button.Text>
+                      </Button>
+                    </XStack>
                     <Input
                       id="clave"
                       size="$4"
-                      secureTextEntry
+                      secureTextEntry={!mostrarClave}
                       autoComplete="current-password"
                       value={field.state.value}
                       onChange={(evento) => field.handleChange(evento.currentTarget.value)}
@@ -115,6 +131,10 @@ export function LoginPage() {
               )}
             </form.Subscribe>
           </Form>
+
+          <Paragraph color="$textoSecundario" fontSize={12} lineHeight={16}>
+            La sesión dura 12 horas y no se renueva sola: después hay que volver a entrar.
+          </Paragraph>
         </YStack>
       </YStack>
     </YStack>
