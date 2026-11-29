@@ -223,7 +223,7 @@ El panel tiene un menú lateral fijo y el contenido a la derecha, con márgenes 
 
 ## Elevation & Depth
 
-Plano en reposo. La profundidad se marca con bordes de 1 px y con el cambio entre fondo y superficie, no con sombras. Solo lo que flota encima del contenido tiene sombra: los diálogos (con la elevación de Tamagui) y los menús de acciones (`0 4px 16px rgba(15, 23, 42, 0.18)`).
+Plano en reposo. La profundidad se marca con bordes de 1 px y con el cambio entre fondo y superficie, no con sombras. Solo lo que flota encima del contenido tiene sombra: las ventanas emergentes (con la elevación de Tamagui) y los menús de acciones (`0 4px 16px rgba(15, 23, 42, 0.18)`).
 
 ### Named Rules
 **The Only Floaters Cast Shadows Rule.** Si un elemento no tapa a otro, no lleva sombra. Las tarjetas y los paneles se separan con borde.
@@ -256,6 +256,13 @@ Cuatro niveles; de cada uno se ve a simple vista cuál pesa más.
 ### Inputs / Fields
 - **Style:** el Input de Tamagui en tamaño $4, con el tema del panel; los códigos y placas en monoespaciada.
 - **Error / Disabled:** el mensaje de campo va debajo, en texto de alerta, con `role="alert"`.
+
+### Contenedores: emergente, lateral o pantalla
+Se elige por cuánto hay que llenar y si hace falta seguir viendo lo de atrás.
+- **Ventana emergente** (`VentanaEmergente`): una pregunta con uno o dos botones y a lo sumo un campo corto, que hay que contestar antes de seguir. Confirmaciones (dar de baja, fuera de servicio, cerrar turno, descartar el borrador), avisos que frenan (no se pudo guardar) y lo que se muestra una sola vez (el código de activación). Lo de atrás queda a la vista, oscurecido: si la confirmación nace de un panel, el panel sigue abierto detrás. Se cierra con Volver, Esc o tocando afuera, salvo mientras se guarda o si cerrar pierde algo que no se vuelve a mostrar.
+- **Panel lateral** (`PanelLateral`): ver o corregir algo sin perder la lista de al lado. Detalles de una fila, formularios de 2 a 6 campos, elegir entre candidatas, y lo que crece hacia abajo (historial, decisiones).
+- **Pantalla propia:** muchos campos, pasos, o una vista previa que necesita todo el ancho: nuevo traslado, el caso, publicar, editar una regla del protocolo. Lleva su "← Volver" arriba.
+- **Pestaña nueva del navegador:** solo para lo que está fuera del panel (Google Maps, la norma, una descarga). Nunca para un flujo del panel.
 
 ### Gráficos
 Cada serie con su color fijo (emergencias azul, traslados violeta) y la misma leyenda en la cifra de arriba. Las partes de un total van en una barra apilada con el color de estado de cada parte. Nunca se pintan en negro o gris las series: el gris significa "no hizo falta".
