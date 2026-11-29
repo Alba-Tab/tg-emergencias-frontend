@@ -16,11 +16,11 @@ export function ElegibleCompacto({ texto, elegida, onElegir }: Props) {
       size="$2"
       role="radio"
       aria-checked={elegida}
-      bg={elegida ? '$accionTinte' : 'transparent'}
-      borderColor={elegida ? '$accion' : '$bordeFuerte'}
+      bg={elegida ? '$primarioTinte' : 'transparent'}
+      borderColor={elegida ? '$primario' : '$bordeFuerte'}
       onPress={onElegir}
     >
-      <Button.Text color={elegida ? '$accionTexto' : '$texto'} fontSize={13} fontWeight={elegida ? '600' : '500'}>
+      <Button.Text color={elegida ? '$primarioTinteTexto' : '$texto'} fontSize={13} fontWeight={elegida ? '600' : '500'}>
         {texto}
       </Button.Text>
     </Button>

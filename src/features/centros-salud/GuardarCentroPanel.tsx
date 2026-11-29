@@ -190,9 +190,9 @@ export function GuardarCentroPanel({ centro, onCerrar }: Props) {
                     type="submit"
                     disabled={enviando}
                     opacity={enviando ? 0.6 : 1}
-                    icon={enviando ? <Spinner size="small" color="$accionSobre" /> : undefined}
+                    icon={enviando ? <Spinner size="small" color="$superficie" /> : undefined}
                   >
-                    <Button.Text color="$accionSobre">{centro ? 'Guardar' : 'Agregar'}</Button.Text>
+                    <Button.Text color="$superficie">{centro ? 'Guardar' : 'Agregar'}</Button.Text>
                   </BotonPrincipal>
                 </XStack>
               )}

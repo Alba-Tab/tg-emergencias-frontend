@@ -62,7 +62,7 @@ export function RevisionPage() {
         titulo="Revisión del analista"
         descripcion="Mira cómo funcionó el protocolo vigente en los casos reales y propone mejoras. Ninguna propuesta cambia el protocolo: la aplica una persona en el borrador."
         accion={
-          <BotonPrincipal size="$4" disabled={pedir.isPending || corriendo || !vigente.data} icon={pedir.isPending || corriendo ? <Spinner color="$accionSobre" /> : undefined} onPress={pedirAhora}>
+          <BotonPrincipal size="$4" disabled={pedir.isPending || corriendo || !vigente.data} icon={pedir.isPending || corriendo ? <Spinner color="$superficie" /> : undefined} onPress={pedirAhora}>
             <TextoBotonPrincipal>{corriendo ? 'Revisando…' : 'Pedir una revisión'}</TextoBotonPrincipal>
           </BotonPrincipal>
         }

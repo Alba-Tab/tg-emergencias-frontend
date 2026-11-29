@@ -85,7 +85,7 @@ export function CodigoDeActivacion({ paramedico, onCerrar }: Props) {
       </Text>
       <XStack gap={8} flexWrap="wrap">
         <BotonPrincipal size="$4" onPress={cerrar}>
-          <Button.Text color="$accionSobre">Listo</Button.Text>
+          <Button.Text color="$superficie">Listo</Button.Text>
         </BotonPrincipal>
         <Button
           size="$4"

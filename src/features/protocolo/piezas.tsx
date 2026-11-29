@@ -5,7 +5,7 @@ import type { Condicion, TipoDeSuceso } from './api'
 import { comoSeDecide, fraseDeLaRegla, type Cambio } from './reglas'
 
 export function TextoBotonPrincipal({ children }: { children: ReactNode }) {
-  return <Button.Text color="$accionSobre">{children}</Button.Text>
+  return <Button.Text color="$superficie">{children}</Button.Text>
 }
 
 export function Volver({ a, texto }: { a: '/ajustes' | '/protocolo' | '/protocolo/borrador' | '/protocolo/versiones'; texto: string }) {

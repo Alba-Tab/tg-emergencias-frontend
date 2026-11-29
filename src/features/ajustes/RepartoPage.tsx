@@ -117,10 +117,10 @@ function FormularioDeReparto({ ajuste }: { ajuste: AjusteDeDespacho }) {
         <BotonPrincipal
           size="$4"
           disabled={cambiar.isPending}
-          icon={cambiar.isPending ? <Spinner color="$accionSobre" /> : undefined}
+          icon={cambiar.isPending ? <Spinner color="$superficie" /> : undefined}
           onPress={guardar}
         >
-          <Button.Text color="$accionSobre">Guardar el cambio</Button.Text>
+          <Button.Text color="$superficie">Guardar el cambio</Button.Text>
         </BotonPrincipal>
         <Button size="$4" variant="outlined" disabled={cambiar.isPending} onPress={() => setConfirmando(false)}>
           <Button.Text color="$texto">Volver</Button.Text>
@@ -202,7 +202,7 @@ function FormularioDeReparto({ ajuste }: { ajuste: AjusteDeDespacho }) {
             opacity={!esperaValida || sinCambios ? 0.5 : 1}
             onPress={() => setConfirmando(true)}
           >
-            <Button.Text color="$accionSobre">Guardar</Button.Text>
+            <Button.Text color="$superficie">Guardar</Button.Text>
           </BotonPrincipal>
           <Text fontSize={12} color="$textoSecundario">
             {ajuste.actualizadoEn

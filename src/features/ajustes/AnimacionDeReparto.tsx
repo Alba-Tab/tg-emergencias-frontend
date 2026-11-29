@@ -3,7 +3,7 @@ import type { ModoDeDespacho } from '../coordinacion/api'
 /**
  * Cómo viaja una emergencia en cada modo, en un bucle de 5 s. Asignación: se ofrece a la más cercana, no acepta y pasa
  * a la siguiente, que acepta. Difusión: llega a todas a la vez y la toma una. Con movimiento reducido queda el cuadro
- * final quieto. Los colores son los de la app: rojo la emergencia, azul la oferta, verde la que la tomó.
+ * final quieto. Los colores son los de la app: rojo la emergencia, ámbar la oferta que espera respuesta, verde la que la tomó.
  */
 export function AnimacionDeReparto({ modo }: { modo: ModoDeDespacho }) {
   const m = modo === 'ASIGNACION' ? 'asig' : 'difu'
@@ -43,10 +43,10 @@ const AMBULANCIAS = [
 ]
 
 const CSS = `
-.reparto .linea { stroke: var(--accion); stroke-width: 2; stroke-dasharray: 4 4; opacity: 0; animation: 5s linear infinite; }
+.reparto .linea { stroke: var(--enAtencion); stroke-width: 2; stroke-dasharray: 4 4; opacity: 0; animation: 5s linear infinite; }
 .reparto .onda { fill: none; stroke: var(--primario); stroke-width: 2; opacity: 0; transform-origin: 22px 46px; animation: sga-onda 5s ease-out infinite; }
 .reparto .base { fill: var(--superficie); stroke: var(--bordeFuerte); stroke-width: 1.5; }
-.reparto .oferta { fill: var(--accionTinte); stroke: var(--accion); stroke-width: 2; opacity: 0; animation: 5s linear infinite; }
+.reparto .oferta { fill: var(--enAtencionTinte); stroke: var(--enAtencion); stroke-width: 2; opacity: 0; animation: 5s linear infinite; }
 .reparto .toma { fill: var(--disponible); stroke: var(--disponible); opacity: 0; animation: 5s linear infinite; }
 .reparto .marca { font: 500 10px "IBM Plex Sans", system-ui, sans-serif; fill: var(--textoSecundario); opacity: 0; animation: 5s linear infinite; }
 

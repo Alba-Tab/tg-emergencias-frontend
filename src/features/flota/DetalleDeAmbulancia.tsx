@@ -142,7 +142,7 @@ export function Accion({
         </Button>
       ) : (
         <BotonSecundario size="$4" justify="flex-start" onPress={onPress}>
-          <Button.Text color="$accionTexto">{etiqueta}</Button.Text>
+          <Button.Text color="$texto">{etiqueta}</Button.Text>
         </BotonSecundario>
       )}
       {motivo || ayuda ? (

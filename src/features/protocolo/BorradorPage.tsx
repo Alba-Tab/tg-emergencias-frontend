@@ -273,11 +273,11 @@ function EditorDelBorrador({ borrador, vigente }: { borrador: Protocolo; vigente
                   {sinGuardar ? 'Hay cambios sin guardar' : 'Todo guardado'}
                 </Text>
               </XStack>
-              <BotonPrincipal size="$4" disabled={!sinGuardar || guardar.isPending} opacity={!sinGuardar ? 0.5 : 1} icon={guardar.isPending ? <Spinner color="$accionSobre" /> : undefined} onPress={guardarAhora}>
+              <BotonPrincipal size="$4" disabled={!sinGuardar || guardar.isPending} opacity={!sinGuardar ? 0.5 : 1} icon={guardar.isPending ? <Spinner color="$superficie" /> : undefined} onPress={guardarAhora}>
                 <TextoBotonPrincipal>Guardar borrador</TextoBotonPrincipal>
               </BotonPrincipal>
               <BotonSecundario size="$4" disabled={sinGuardar} opacity={sinGuardar ? 0.5 : 1} onPress={() => void navigate({ to: '/protocolo/publicar' })}>
-                <Button.Text color="$accionTexto">Revisar y publicar</Button.Text>
+                <Button.Text color="$texto">Revisar y publicar</Button.Text>
               </BotonSecundario>
             </XStack>
           }
@@ -349,7 +349,7 @@ function EditorDelBorrador({ borrador, vigente }: { borrador: Protocolo; vigente
               )}
             />
             <BotonSecundario size="$3" self="flex-start" onPress={() => setPanel({ clase: 'tipo', codigo: null })}>
-              <Button.Text color="$accionTexto">Agregar tipo de suceso</Button.Text>
+              <Button.Text color="$texto">Agregar tipo de suceso</Button.Text>
             </BotonSecundario>
             {quitados.length > 0 ? (
               <YStack gap={6} pt={12} mt={4} borderTopWidth={1} borderColor="$borde">
@@ -383,7 +383,7 @@ function EditorDelBorrador({ borrador, vigente }: { borrador: Protocolo; vigente
                     </Text>
                   </YStack>
                   <BotonSecundario size="$3" onPress={() => setPanel({ clase: 'tipo', codigo: tipo.codigo })}>
-                    <Button.Text color="$accionTexto">Editar tipo</Button.Text>
+                    <Button.Text color="$texto">Editar tipo</Button.Text>
                   </BotonSecundario>
                   <BotonSecundario
                     size="$3"
@@ -396,7 +396,7 @@ function EditorDelBorrador({ borrador, vigente }: { borrador: Protocolo; vigente
                       })
                     }
                   >
-                    <Button.Text color="$accionTexto">Agregar regla</Button.Text>
+                    <Button.Text color="$texto">Agregar regla</Button.Text>
                   </BotonSecundario>
                 </XStack>
                 {tipo.condiciones.length === 0 ? (

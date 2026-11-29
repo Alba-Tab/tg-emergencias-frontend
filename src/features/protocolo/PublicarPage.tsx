@@ -143,7 +143,7 @@ function Revision({ borrador, vigente, onPublicado }: { borrador: Protocolo; vig
       ) : null}
 
       <XStack gap={12} items="center" flexWrap="wrap">
-        <BotonPrincipal size="$4" disabled={vacio || notaLarga || ocupado} icon={ocupado ? <Spinner color="$accionSobre" /> : undefined} onPress={() => void publicarAhora()}>
+        <BotonPrincipal size="$4" disabled={vacio || notaLarga || ocupado} icon={ocupado ? <Spinner color="$superficie" /> : undefined} onPress={() => void publicarAhora()}>
           <TextoBotonPrincipal>{`Publicar la versión ${borrador.version}`}</TextoBotonPrincipal>
         </BotonPrincipal>
         <Link to="/protocolo/borrador">

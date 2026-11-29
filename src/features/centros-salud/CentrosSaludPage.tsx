@@ -37,7 +37,7 @@ export function CentrosSaludPage() {
         descripcion="Hospitales, clínicas y postas que el paramédico y el ciudadano eligen como destino."
         accion={
           <BotonPrincipal size="$4" onPress={() => setPanel({ tipo: 'guardar', centro: null })}>
-            <Button.Text color="$accionSobre">Agregar centro</Button.Text>
+            <Button.Text color="$superficie">Agregar centro</Button.Text>
           </BotonPrincipal>
         }
       />
@@ -186,8 +186,8 @@ function ConfirmarCambio({ tipo, centro, onCerrar }: { tipo: 'baja' | 'alta'; ce
         ) : null}
       </YStack>
       <XStack gap={8} flexWrap="wrap">
-        <BotonPrincipal size="$4" disabled={accion.isPending} icon={accion.isPending ? <Spinner color="$accionSobre" /> : undefined} onPress={confirmar}>
-          <Button.Text color="$accionSobre">{baja ? 'Dar de baja' : 'Volver a activar'}</Button.Text>
+        <BotonPrincipal size="$4" disabled={accion.isPending} icon={accion.isPending ? <Spinner color="$superficie" /> : undefined} onPress={confirmar}>
+          <Button.Text color="$superficie">{baja ? 'Dar de baja' : 'Volver a activar'}</Button.Text>
         </BotonPrincipal>
         <Button size="$4" variant="outlined" disabled={accion.isPending} onPress={onCerrar}>
           <Button.Text color="$texto">Cancelar</Button.Text>

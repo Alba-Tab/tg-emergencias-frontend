@@ -117,9 +117,9 @@ export function FormularioAmbulancia({ ambulancia, onListo, onCerrar }: Props) {
                 size="$4"
                 type="submit"
                 disabled={enviando}
-                icon={enviando ? <Spinner size="small" color="$accionSobre" /> : undefined}
+                icon={enviando ? <Spinner size="small" color="$superficie" /> : undefined}
               >
-                <Button.Text color="$accionSobre">{ambulancia ? 'Guardar' : 'Agregar ambulancia'}</Button.Text>
+                <Button.Text color="$superficie">{ambulancia ? 'Guardar' : 'Agregar ambulancia'}</Button.Text>
               </BotonPrincipal>
               <Button size="$4" variant="outlined" disabled={enviando} onPress={onCerrar}>
                 <Button.Text color="$texto">Cancelar</Button.Text>

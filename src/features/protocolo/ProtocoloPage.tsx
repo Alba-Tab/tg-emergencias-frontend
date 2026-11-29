@@ -36,7 +36,7 @@ export function ProtocoloPage() {
               <TextoBotonPrincipal>Continuar el borrador</TextoBotonPrincipal>
             </BotonPrincipal>
           ) : (
-            <BotonPrincipal size="$4" disabled={abrir.isPending} icon={abrir.isPending ? <Spinner color="$accionSobre" /> : undefined} onPress={abrir.abrir}>
+            <BotonPrincipal size="$4" disabled={abrir.isPending} icon={abrir.isPending ? <Spinner color="$superficie" /> : undefined} onPress={abrir.abrir}>
               <TextoBotonPrincipal>{vigente.data ? 'Cambiar el protocolo' : 'Armar el primer protocolo'}</TextoBotonPrincipal>
             </BotonPrincipal>
           )
@@ -158,7 +158,7 @@ export function SinBorrador({ texto }: { texto: string }) {
           <TextoBotonPrincipal>Abrir un borrador</TextoBotonPrincipal>
         </BotonPrincipal>
         <BotonSecundario size="$3" onPress={() => void navigate({ to: '/protocolo' })}>
-          <Button.Text color="$accionTexto">Ver el protocolo vigente</Button.Text>
+          <Button.Text color="$texto">Ver el protocolo vigente</Button.Text>
         </BotonSecundario>
       </XStack>
     </YStack>

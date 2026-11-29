@@ -32,7 +32,7 @@ export function PanelConfirmacion({
   peligro = false,
   children,
 }: Props) {
-  const icono = pendiente ? <Spinner size="small" color={peligro ? '$primarioTexto' : '$accionSobre'} /> : undefined
+  const icono = pendiente ? <Spinner size="small" color={peligro ? '$primarioTexto' : '$superficie'} /> : undefined
   return (
     <VentanaEmergente titulo={titulo} onCerrar={onVolver} bloqueada={pendiente}>
       <Paragraph fontSize={14} lineHeight={21} color="$texto">
@@ -61,7 +61,7 @@ export function PanelConfirmacion({
           </BotonPrimario>
         ) : (
           <BotonPrincipal size="$4" disabled={pendiente} icon={icono} onPress={onConfirmar}>
-            <Button.Text color="$accionSobre">{textoConfirmar}</Button.Text>
+            <Button.Text color="$superficie">{textoConfirmar}</Button.Text>
           </BotonPrincipal>
         )}
       </XStack>
