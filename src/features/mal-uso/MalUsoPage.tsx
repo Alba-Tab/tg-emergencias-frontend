@@ -1,33 +1,58 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
-import { Text } from 'tamagui'
+import { useState } from 'react'
+import { Button, Text } from 'tamagui'
 import { fechaHoraCorta } from '../../shared/formato/fechas'
 import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
 import { Insignia } from '../../shared/ui/Insignia'
+import { ConPanelLateral } from '../../shared/ui/PanelLateral'
 import { FilaTabla, Tabla, TablaVacia, type ColumnaTabla } from '../../shared/ui/Tabla'
-import { ciudadanosConFalsasAlarmasQuery } from './queries'
+import { DecisionDeCuenta } from './DecisionDeCuenta'
+import { HistorialDeCiudadano } from './HistorialDeCiudadano'
+import { ciudadanosConFalsasAlarmasQuery, historialDeCiudadanoQuery } from './queries'
 
 const COLUMNAS: ColumnaTabla[] = [
-  { titulo: 'Ciudadano' },
-  { titulo: 'Teléfono', ancho: 160 },
-  { titulo: 'Falsas alarmas', ancho: 130, alinearDerecha: true },
-  { titulo: 'La última', ancho: 160, ocultarEnPantallaChica: true },
-  { titulo: 'Cuenta', ancho: 130 },
+  { titulo: 'Ciudadano', anchoMinimo: 180 },
+  { titulo: 'Celular', ancho: 140 },
+  { titulo: 'Falsas alarmas', ancho: 120, alinearDerecha: true },
+  { titulo: 'La última', ancho: 150, ocultarEnPantallaChica: true },
+  { titulo: 'Cuenta', ancho: 120 },
+  { titulo: '', ancho: 128, alinearDerecha: true },
 ]
 
+type Panel = { tipo: 'ver' | 'decidir'; id: number }
+
 /**
- * PB-23: quiénes tienen falsas alarmas verificadas. Solo cuentan los incidentes que la central cerró como falsa
- * alarma con su fundamento: retirar un pedido o una atención sin traslado no lo son.
+ * PB-23: quiénes tienen falsas alarmas verificadas, los que más primero. Solo cuentan los casos que la central cerró
+ * como falsa alarma con su fundamento: retirar un pedido no lo es.
  */
 export function MalUsoPage() {
   const ciudadanos = useQuery(ciudadanosConFalsasAlarmasQuery())
+  const [panel, setPanel] = useState<Panel | null>(null)
+  const historial = useQuery({ ...historialDeCiudadanoQuery(panel?.id ?? 0), enabled: panel?.tipo === 'decidir' })
+
+  const contenidoDelPanel =
+    panel === null ? null : panel.tipo === 'decidir' && historial.data ? (
+      <DecisionDeCuenta
+        key={panel.id}
+        ciudadano={historial.data}
+        onListo={() => setPanel({ tipo: 'ver', id: panel.id })}
+        onVolver={() => setPanel({ tipo: 'ver', id: panel.id })}
+      />
+    ) : (
+      <HistorialDeCiudadano
+        key={panel.id}
+        ciudadanoId={panel.id}
+        onDecidir={() => setPanel({ tipo: 'decidir', id: panel.id })}
+        onCerrar={() => setPanel(null)}
+      />
+    )
 
   return (
-    <>
+    <ConPanelLateral panel={contenidoDelPanel}>
       <EncabezadoPagina
-        titulo="Mal uso"
-        descripcion="Ciudadanos con falsas alarmas verificadas por la central. Abre uno para ver el fundamento de cada una y decidir sobre su cuenta."
+        titulo="Ciudadanos"
+        descripcion="Solo aparecen quienes tienen al menos una falsa alarma verificada por la central. Abre uno para ver cómo se verificó cada una y decidir sobre su cuenta."
       />
 
       {ciudadanos.isPending ? (
@@ -40,38 +65,33 @@ export function MalUsoPage() {
             <TablaVacia>Nadie tiene falsas alarmas verificadas.</TablaVacia>
           ) : (
             ciudadanos.data.map((ciudadano) => (
-              <Link
-                key={ciudadano.id}
-                to="/mal-uso/$ciudadanoId"
-                params={{ ciudadanoId: ciudadano.id }}
-                style={{ textDecoration: 'none' }}
-              >
-                <FilaTabla columnas={COLUMNAS} interactiva atenuada={!ciudadano.activo}>
-                  <Text fontSize={14} fontWeight="500" color="$texto" numberOfLines={1}>
-                    {ciudadano.nombre}
-                  </Text>
-                  <Text fontFamily="$mono" fontSize={13} color="$texto">
-                    {ciudadano.telefono}
-                  </Text>
-                  <Text fontFamily="$mono" fontSize={14} fontWeight="600" color="$texto" text="right">
-                    {ciudadano.falsasAlarmas}
-                  </Text>
-                  <Text fontSize={14} color="$textoSecundario">
-                    {fechaHoraCorta(ciudadano.ultimaFalsaAlarma)}
-                  </Text>
-                  {ciudadano.activo ? (
-                    <Text fontSize={14} color="$texto">
-                      Activa
-                    </Text>
-                  ) : (
-                    <Insignia tono="rojo">Desactivada</Insignia>
-                  )}
-                </FilaTabla>
-              </Link>
+              <FilaTabla key={ciudadano.id} columnas={COLUMNAS} atenuada={!ciudadano.activo}>
+                <Text fontSize={14} fontWeight="500" color="$texto">
+                  {ciudadano.nombre}
+                </Text>
+                <Text fontFamily="$mono" fontSize={13} color="$texto">
+                  {ciudadano.telefono}
+                </Text>
+                <Text fontFamily="$mono" fontSize={14} fontWeight="600" color="$texto" text="right">
+                  {ciudadano.falsasAlarmas}
+                </Text>
+                <Text fontSize={14} color="$textoSecundario">
+                  {fechaHoraCorta(ciudadano.ultimaFalsaAlarma)}
+                </Text>
+                {ciudadano.activo ? <Insignia tono="contorno">Activa</Insignia> : <Insignia tono="gris">Desactivada</Insignia>}
+                <Button
+                  size="$3"
+                  variant="outlined"
+                  aria-label={`Ver el historial de ${ciudadano.nombre}`}
+                  onPress={() => setPanel({ tipo: 'ver', id: ciudadano.id })}
+                >
+                  <Button.Text color="$texto">Ver historial</Button.Text>
+                </Button>
+              </FilaTabla>
             ))
           )}
         </Tabla>
       )}
-    </>
+    </ConPanelLateral>
   )
 }

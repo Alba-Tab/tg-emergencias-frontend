@@ -1,19 +1,22 @@
-import { useMutation, useQuery, useQueryClient, type UseMutationResult } from '@tanstack/react-query'
-import { useState } from 'react'
-import { Button, Paragraph, Text, XStack, useToastController } from 'tamagui'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState, type ReactNode } from 'react'
+import { Button, Text, XStack, YStack, useToastController } from 'tamagui'
 import { mensajeDeError } from '../../shared/api/cliente'
-import { BotonPrimario } from '../../shared/ui/botones'
-import { DialogoConfirmacion } from '../../shared/ui/DialogoConfirmacion'
+import { nombreDeAmbulancia } from '../../shared/formato/ambulancia'
 import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
-import { IconoApagar, IconoEditar, IconoHistorial, IconoLlave, IconoMas, IconoReactivar } from '../../shared/ui/iconos'
 import { Insignia } from '../../shared/ui/Insignia'
-import { MenuAcciones, type AccionDeMenu } from '../../shared/ui/MenuAcciones'
-import { FilaTabla, Tabla, TablaVacia, type ColumnaTabla } from '../../shared/ui/Tabla'
-import { HistorialAsignacionesDialog, type SujetoHistorial } from '../asignaciones/HistorialAsignacionesDialog'
-import { TIPO_UNIDAD_CORTO, type Ambulancia } from './api'
-import { EditarAmbulanciaDialog } from './EditarAmbulanciaDialog'
+import { ConPanelLateral } from '../../shared/ui/PanelLateral'
+import { Segmentado } from '../../shared/ui/Segmentado'
+import type { Paramedico } from '../personal/api'
+import { paramedicosQuery } from '../personal/queries'
+import { TEXTO_TIPO_UNIDAD, type Ambulancia } from './api'
+import { BotonOscuro } from './BotonOscuro'
+import { DetalleDeAmbulancia, type AccionDeAmbulancia } from './DetalleDeAmbulancia'
 import { EstadoAmbulancia } from './EstadoAmbulancia'
+import { FormularioAmbulancia } from './FormularioAmbulancia'
+import { PanelConfirmacion } from './PanelConfirmacion'
+import { PestanasDeRecursos } from './PestanasDeRecursos'
 import {
   activarAmbulanciaMutation,
   ambulanciasQuery,
@@ -21,210 +24,245 @@ import {
   marcarFueraDeServicioMutation,
   reactivarAmbulanciaMutation,
 } from './queries'
-import { RegistrarAmbulanciaDialog } from './RegistrarAmbulanciaDialog'
 
-const COLUMNAS: ColumnaTabla[] = [
-  { titulo: 'Placa', ancho: 140 },
-  { titulo: 'Tipo de unidad' },
-  { titulo: 'Estado', ancho: 170 },
-  { titulo: 'Registro', ancho: 120 },
-  { titulo: 'Acciones', ancho: 96, alinearDerecha: true },
+type Filtro = 'todas' | 'disponibles' | 'atendiendo' | 'paradas' | 'sinTurno' | 'baja'
+
+const FILTROS: { valor: Filtro; etiqueta: string; cumple: (a: Ambulancia) => boolean }[] = [
+  { valor: 'todas', etiqueta: 'Todas', cumple: () => true },
+  { valor: 'disponibles', etiqueta: 'Disponibles', cumple: (a) => a.activa && a.estado === 'DISPONIBLE' },
+  { valor: 'atendiendo', etiqueta: 'En atención', cumple: (a) => a.activa && a.estado === 'EN_ATENCION' },
+  { valor: 'sinTurno', etiqueta: 'Sin turno', cumple: (a) => a.activa && a.estado === 'SIN_TURNO' },
+  { valor: 'paradas', etiqueta: 'Fuera de servicio', cumple: (a) => a.activa && a.estado === 'FUERA_DE_SERVICIO' },
+  { valor: 'baja', etiqueta: 'Dadas de baja', cumple: (a) => !a.activa },
 ]
 
-/** Las dos acciones que se confirman antes de correr, porque cambian de golpe si la unidad se ofrece o no. */
-type Confirmacion = { tipo: 'desactivar' | 'activar'; ambulancia: Ambulancia }
+type Panel =
+  | { tipo: 'agregar' }
+  | { tipo: 'ver'; id: number }
+  | { tipo: 'editar'; id: number }
+  | { tipo: 'confirmar'; id: number; accion: AccionDeAmbulancia }
 
-function textosDe(confirmacion: Confirmacion) {
-  const { placa } = confirmacion.ambulancia
-  switch (confirmacion.tipo) {
-    case 'desactivar':
+/** Lo que dice cada confirmación: qué se hace y qué pasa después, antes de hacerlo. */
+function textosDe(accion: AccionDeAmbulancia, nombre: string) {
+  switch (accion) {
+    case 'fuera':
       return {
-        titulo: `¿Desactivar la ambulancia ${placa}?`,
-        descripcion: 'Deja de ofrecerse para la operación. Sus asignaciones y atenciones se conservan.',
-        textoConfirmar: 'Desactivar',
-        tono: 'peligro' as const,
-        exito: 'Ambulancia desactivada',
-        fallo: 'No se pudo desactivar',
-        detalle: `${placa} ya no se ofrece para la operación.`,
+        titulo: `¿Marcar fuera de servicio la ${nombre}?`,
+        descripcion: 'Deja de recibir emergencias y traslados hasta que vuelva a servicio.',
+        despues: ['La puedes volver a servicio desde aquí, o su tripulación desde la app.'],
+        confirmar: 'Marcar fuera de servicio',
+        exito: 'Ambulancia fuera de servicio',
+        peligro: false,
       }
-    case 'activar':
+    case 'servicio':
       return {
-        titulo: `¿Activar la ambulancia ${placa}?`,
-        descripcion: 'Vuelve a ofrecerse para la operación, con el estado operativo que tenía al darla de baja.',
-        textoConfirmar: 'Activar',
-        tono: 'aviso' as const,
+        titulo: `¿Volver a servicio la ${nombre}?`,
+        descripcion: 'Vuelve a la operación.',
+        despues: ['Queda disponible si hay alguien de turno adentro; si no, queda sin turno hasta que alguien lo abra.'],
+        confirmar: 'Volver a servicio',
+        exito: 'Ambulancia de vuelta en servicio',
+        peligro: false,
+      }
+    case 'baja':
+      return {
+        titulo: `¿Dar de baja la ${nombre}?`,
+        descripcion: 'Deja de ofrecerse para la operación. Sus asignaciones y atenciones se conservan.',
+        despues: ['La placa queda reservada: no se puede usar para otra ambulancia.', 'Se puede volver a activar más adelante.'],
+        confirmar: 'Dar de baja',
+        exito: 'Ambulancia dada de baja',
+        peligro: true,
+      }
+    case 'alta':
+      return {
+        titulo: `¿Volver a activar la ${nombre}?`,
+        descripcion: 'Vuelve a ofrecerse para la operación.',
+        despues: ['Vuelve con el mismo estado que tenía cuando se la dio de baja.'],
+        confirmar: 'Volver a activar',
         exito: 'Ambulancia activada',
-        fallo: 'No se pudo activar',
-        detalle: `${placa} vuelve a estar en la operación.`,
+        peligro: false,
       }
   }
 }
 
-/** PB-01: flota de ambulancias. No existe borrado: solo baja lógica (R4). */
+/** PB-01: las ambulancias de la central en tarjetas, con su detalle y sus acciones al costado. Sin borrado: baja lógica. */
 export function FlotaPage() {
   const queryClient = useQueryClient()
   const toast = useToastController()
   const ambulancias = useQuery(ambulanciasQuery())
-  const fueraDeServicio = useMutation(marcarFueraDeServicioMutation(queryClient))
-  const reactivar = useMutation(reactivarAmbulanciaMutation(queryClient))
-  const desactivar = useMutation(desactivarAmbulanciaMutation(queryClient))
-  const activar = useMutation(activarAmbulanciaMutation(queryClient))
-
-  const [registrarAbierto, setRegistrarAbierto] = useState(false)
-  const [porEditar, setPorEditar] = useState<Ambulancia | null>(null)
-  const [confirmacion, setConfirmacion] = useState<Confirmacion | null>(null)
-  const [historial, setHistorial] = useState<SujetoHistorial | null>(null)
-
-  const textos = confirmacion ? textosDe(confirmacion) : null
-  const confirmando = desactivar.isPending || activar.isPending
-
-  /** Los dos cambios de estado operativo se corren derecho: son reversibles y no se pierde nada al equivocarse. */
-  function ejecutar(accion: UseMutationResult<Ambulancia, Error, number>, ambulancia: Ambulancia, exito: string) {
-    accion.mutate(ambulancia.id, {
-      onSuccess: () => toast.show(exito, { message: `Ambulancia ${ambulancia.placa}.` }),
-      onError: (error) => toast.show('No se pudo completar la acción', { message: mensajeDeError(error) }),
-    })
+  const paramedicos = useQuery(paramedicosQuery())
+  const mutaciones = {
+    fuera: useMutation(marcarFueraDeServicioMutation(queryClient)),
+    servicio: useMutation(reactivarAmbulanciaMutation(queryClient)),
+    baja: useMutation(desactivarAmbulanciaMutation(queryClient)),
+    alta: useMutation(activarAmbulanciaMutation(queryClient)),
   }
+  const [filtro, setFiltro] = useState<Filtro>('todas')
+  const [panel, setPanel] = useState<Panel | null>(null)
 
-  function confirmar() {
-    if (!confirmacion || !textos) {
-      return
+  const lista = ambulancias.data ?? []
+  const elegida = panel && panel.tipo !== 'agregar' ? lista.find((a) => a.id === panel.id) : undefined
+  const tripulacionDe = (id: number): Paramedico[] =>
+    (paramedicos.data ?? []).filter((p) => p.activo && p.asignacionVigente?.ambulanciaId === id)
+
+  function contenidoDelPanel(): ReactNode {
+    if (!panel) {
+      return null
     }
-    const { tipo, ambulancia } = confirmacion
-    const accion = tipo === 'desactivar' ? desactivar : activar
-    accion.mutate(ambulancia.id, {
-      onSuccess: () => {
-        setConfirmacion(null)
-        toast.show(textos.exito, { message: textos.detalle })
-      },
-      onError: (error) => {
-        setConfirmacion(null)
-        toast.show(textos.fallo, { message: mensajeDeError(error) })
-      },
-    })
-  }
-
-  /** El menú de cada fila lleva lo que esa unidad puede hacer hoy, y apagado lo que va a poder al terminar. */
-  function accionesDe(ambulancia: Ambulancia): AccionDeMenu[] {
-    const historialDeAsignaciones: AccionDeMenu = {
-      etiqueta: 'Historial',
-      icono: <IconoHistorial size={16} />,
-      onElegir: () => setHistorial({ tipo: 'ambulancia', id: ambulancia.id, placa: ambulancia.placa }),
+    if (panel.tipo === 'agregar') {
+      return <FormularioAmbulancia onListo={(nueva) => setPanel({ tipo: 'ver', id: nueva.id })} onCerrar={() => setPanel(null)} />
     }
-
-    // Dada de baja no está en la operación: sacarla de servicio o volver a darla de baja no significan nada para
-    // ella, así que no se ofrecen ni apagadas. Lo único que cabe es deshacer la baja.
-    if (!ambulancia.activa) {
-      return [
-        {
-          etiqueta: 'Activar',
-          icono: <IconoReactivar size={16} />,
-          onElegir: () => setConfirmacion({ tipo: 'activar', ambulancia }),
-        },
-        historialDeAsignaciones,
-      ]
+    if (!elegida) {
+      return null
     }
-
-    // Mientras atiende no se la puede sacar de servicio ni dar de baja, y con gente de turno adentro tampoco darla de
-    // baja. Las dos se van a poder más tarde: se muestran apagadas con el motivo, que dice además cómo destrabarlas,
-    // para que no parezca que la pantalla las perdió.
-    const atendiendo = ambulancia.estado === 'EN_ATENCION'
-    const motivoFueraDeServicio = atendiendo
-      ? 'Está atendiendo: que la tripulación cancele por avería o cierra la atención en el Centro de control'
-      : undefined
-    const motivoDesactivar = atendiendo
-      ? 'Está atendiendo'
-      : ambulancia.tripulantesEnTurno > 0
-        ? 'Tiene gente de turno: ciérrales el turno primero'
-        : undefined
-
-    return [
-      { etiqueta: 'Editar', icono: <IconoEditar size={16} />, onElegir: () => setPorEditar(ambulancia) },
-      ambulancia.estado === 'FUERA_DE_SERVICIO'
-        ? {
-            etiqueta: 'Volver a servicio',
-            icono: <IconoReactivar size={16} />,
-            onElegir: () => ejecutar(reactivar, ambulancia, 'Ambulancia de vuelta en servicio'),
+    const volver = () => setPanel({ tipo: 'ver', id: elegida.id })
+    if (panel.tipo === 'editar') {
+      return <FormularioAmbulancia key={elegida.id} ambulancia={elegida} onListo={volver} onCerrar={volver} />
+    }
+    if (panel.tipo === 'confirmar') {
+      const textos = textosDe(panel.accion, nombreDeAmbulancia(elegida.placa))
+      const mutacion = mutaciones[panel.accion]
+      return (
+        <PanelConfirmacion
+          titulo={textos.titulo}
+          descripcion={textos.descripcion}
+          despues={textos.despues}
+          textoConfirmar={textos.confirmar}
+          peligro={textos.peligro}
+          pendiente={mutacion.isPending}
+          onVolver={volver}
+          onConfirmar={() =>
+            mutacion.mutate(elegida.id, {
+              onSuccess: () => {
+                toast.show(textos.exito, { message: nombreDeAmbulancia(elegida.placa) })
+                volver()
+              },
+              onError: (error) => toast.show('No se pudo completar', { message: mensajeDeError(error) }),
+            })
           }
-        : {
-            etiqueta: 'Fuera de servicio',
-            icono: <IconoLlave size={16} />,
-            motivo: motivoFueraDeServicio,
-            onElegir: () => ejecutar(fueraDeServicio, ambulancia, 'Ambulancia fuera de servicio'),
-          },
-      {
-        etiqueta: 'Desactivar',
-        icono: <IconoApagar size={16} color="var(--primarioPresionado)" />,
-        tono: 'peligro',
-        motivo: motivoDesactivar,
-        onElegir: () => setConfirmacion({ tipo: 'desactivar', ambulancia }),
-      },
-      historialDeAsignaciones,
-    ]
+        />
+      )
+    }
+    return (
+      <DetalleDeAmbulancia
+        ambulancia={elegida}
+        tripulacion={tripulacionDe(elegida.id)}
+        onEditar={() => setPanel({ tipo: 'editar', id: elegida.id })}
+        onAccion={(accion) => setPanel({ tipo: 'confirmar', id: elegida.id, accion })}
+        onCerrar={() => setPanel(null)}
+      />
+    )
   }
+
+  const visibles = lista.filter(FILTROS.find((f) => f.valor === filtro)!.cumple)
 
   return (
-    <>
+    <ConPanelLateral panel={contenidoDelPanel()}>
       <EncabezadoPagina
-        titulo="Flota"
-        descripcion="Ambulancias registradas y su estado operativo."
+        titulo="Ambulancias y personal"
+        descripcion="Qué ambulancias pueden salir y quién va en cada una."
         accion={
-          <BotonPrimario size="$4" icon={<IconoMas size={16} color="#FFFFFF" />} onPress={() => setRegistrarAbierto(true)}>
-            <Button.Text color="$primarioTexto">Registrar ambulancia</Button.Text>
-          </BotonPrimario>
+          <BotonOscuro size="$4" onPress={() => setPanel({ tipo: 'agregar' })}>
+            <Button.Text color="$superficie">Agregar ambulancia</Button.Text>
+          </BotonOscuro>
         }
       />
+      <PestanasDeRecursos actual="/flota" />
 
       {ambulancias.isPending ? (
-        <Cargando texto="Cargando la flota…" />
+        <Cargando texto="Cargando las ambulancias…" />
       ) : ambulancias.isError ? (
         <ErrorAlCargar error={ambulancias.error} onReintentar={() => ambulancias.refetch()} />
       ) : (
-        <Tabla columnas={COLUMNAS}>
-          {ambulancias.data.length === 0 ? (
-            <TablaVacia>Aún no hay ambulancias registradas.</TablaVacia>
+        <YStack gap={16}>
+          <Segmentado
+            etiqueta="Filtrar ambulancias"
+            valor={filtro}
+            onCambiar={setFiltro}
+            opciones={FILTROS.map((f) => ({ valor: f.valor, etiqueta: `${f.etiqueta} (${lista.filter(f.cumple).length})` }))}
+          />
+          {visibles.length === 0 ? (
+            <Text fontSize={14} color="$textoSecundario">
+              {lista.length === 0 ? 'Todavía no hay ambulancias registradas.' : 'Ninguna ambulancia en este grupo.'}
+            </Text>
           ) : (
-            ambulancias.data.map((ambulancia) => (
-              <FilaTabla key={ambulancia.id} columnas={COLUMNAS} atenuada={!ambulancia.activa}>
-                <Text fontFamily="$mono" fontSize={13} fontWeight="500" color={ambulancia.activa ? '$texto' : '$textoSecundario'}>
-                  {ambulancia.placa}
-                </Text>
-                <Paragraph fontSize={14} color={ambulancia.activa ? '$texto' : '$textoTenue'} numberOfLines={1}>
-                  {TIPO_UNIDAD_CORTO[ambulancia.tipoUnidad]}
-                </Paragraph>
-                <XStack opacity={ambulancia.activa ? 1 : 0.55}>
-                  <EstadoAmbulancia estado={ambulancia.estado} />
-                </XStack>
-                {ambulancia.activa ? (
-                  <Text fontSize={14} color="$texto">
-                    Activa
-                  </Text>
-                ) : (
-                  <Insignia tono="contorno">Inactiva</Insignia>
-                )}
-                <MenuAcciones etiqueta={`Acciones de la ambulancia ${ambulancia.placa}`} acciones={accionesDe(ambulancia)} />
-              </FilaTabla>
-            ))
+            <XStack gap={12} flexWrap="wrap">
+              {visibles.map((ambulancia) => (
+                <TarjetaDeAmbulancia
+                  key={ambulancia.id}
+                  ambulancia={ambulancia}
+                  tripulacion={tripulacionDe(ambulancia.id)}
+                  elegida={panel !== null && panel.tipo !== 'agregar' && panel.id === ambulancia.id}
+                  onAbrir={() => setPanel({ tipo: 'ver', id: ambulancia.id })}
+                />
+              ))}
+            </XStack>
           )}
-        </Tabla>
+        </YStack>
       )}
+    </ConPanelLateral>
+  )
+}
 
-      <RegistrarAmbulanciaDialog abierto={registrarAbierto} onCambiarAbierto={setRegistrarAbierto} />
-
-      {porEditar ? <EditarAmbulanciaDialog ambulancia={porEditar} onCerrar={() => setPorEditar(null)} /> : null}
-
-      <DialogoConfirmacion
-        abierto={confirmacion !== null}
-        onCambiarAbierto={(abierto) => (abierto ? undefined : setConfirmacion(null))}
-        titulo={textos?.titulo ?? ''}
-        descripcion={textos?.descripcion ?? ''}
-        textoConfirmar={textos?.textoConfirmar ?? ''}
-        tono={textos?.tono}
-        pendiente={confirmando}
-        onConfirmar={confirmar}
-      />
-
-      <HistorialAsignacionesDialog sujeto={historial} onCerrar={() => setHistorial(null)} />
-    </>
+function TarjetaDeAmbulancia({
+  ambulancia,
+  tripulacion,
+  elegida,
+  onAbrir,
+}: {
+  ambulancia: Ambulancia
+  tripulacion: Paramedico[]
+  elegida: boolean
+  onAbrir: () => void
+}) {
+  const deTurno = tripulacion.filter((p) => p.enTurno)
+  return (
+    <YStack
+      render="button"
+      aria-label={`Ver ${nombreDeAmbulancia(ambulancia.placa)}`}
+      aria-pressed={elegida}
+      onPress={onAbrir}
+      cursor="pointer"
+      flexGrow={1}
+      flexBasis={240}
+      minW={0}
+      maxW={420}
+      gap={12}
+      px={18}
+      py={16}
+      rounded={12}
+      borderWidth={1}
+      borderColor={elegida ? '$texto' : '$borde'}
+      bg={ambulancia.activa ? '$superficie' : '$fondo'}
+      opacity={ambulancia.activa ? 1 : 0.7}
+      hoverStyle={{ borderColor: elegida ? '$texto' : '$bordeFuerte' }}
+      focusVisibleStyle={{ outlineWidth: 2, outlineStyle: 'solid', outlineColor: '$texto' }}
+      style={{ textAlign: 'left', font: 'inherit' }}
+    >
+      <YStack gap={2}>
+        <Text fontSize={15} fontWeight="600" color="$texto">
+          Ambulancia{' '}
+          <Text fontFamily="$mono" fontSize={15} fontWeight="500" color="$texto">
+            {ambulancia.placa}
+          </Text>
+        </Text>
+        <Text fontSize={13} lineHeight={18} color="$textoSecundario">
+          {TEXTO_TIPO_UNIDAD[ambulancia.tipoUnidad]}
+        </Text>
+      </YStack>
+      <XStack gap={8} flexWrap="wrap">
+        <EstadoAmbulancia estado={ambulancia.estado} />
+        {ambulancia.activa ? null : <Insignia tono="contorno">Dada de baja</Insignia>}
+      </XStack>
+      <YStack gap={2} pt={10} borderTopWidth={1} borderColor="$borde">
+        <Text fontSize={13} lineHeight={18} color="$texto">
+          {deTurno.length > 0 ? deTurno.map((p) => p.nombreCompleto).join(' y ') : 'Nadie de turno'}
+        </Text>
+        <Text fontSize={12} lineHeight={16} color="$textoSecundario">
+          {tripulacion.length === 0
+            ? 'Sin tripulación asignada'
+            : `${tripulacion.length} ${tripulacion.length === 1 ? 'asignado' : 'asignados'} · ${deTurno.length} de turno`}
+        </Text>
+      </YStack>
+    </YStack>
   )
 }

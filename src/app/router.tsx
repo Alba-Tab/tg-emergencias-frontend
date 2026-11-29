@@ -10,7 +10,7 @@ import { rutaIncidentes } from './rutas/incidentes'
 import { rutaInicio } from './rutas/inicio'
 import { rutaLogin } from './rutas/login'
 import { rutaMediciones } from './rutas/mediciones'
-import { rutaHistorialCiudadano, rutaMalUso } from './rutas/mal-uso'
+import { rutaMalUso } from './rutas/mal-uso'
 import { rutaPersonal } from './rutas/personal'
 import { rutaProtegida } from './rutas/protegida'
 import { rutaProtocolo } from './rutas/protocolo'
@@ -43,7 +43,6 @@ const arbolDeRutas = rutaRaiz.addChildren([
     rutaMediciones,
     rutaCentrosSalud,
     rutaMalUso,
-    rutaHistorialCiudadano,
     rutaReportes,
     rutaTarifas,
   ]),
