@@ -51,12 +51,12 @@ export function PanelLateral({ titulo, descripcion, onCerrar, children }: Props)
 
 /**
  * La fila que sostiene una pantalla y su panel lateral. El contenido toma casi todo el ancho y el panel 380 px; con el
- * menú plegado (1024 px) los dos entran lado a lado.
+ * menú plegado (1024 px) quedan 896 px: 480 + 20 + 380 entran lado a lado.
  */
 export function ConPanelLateral({ panel, children }: { panel: ReactNode; children: ReactNode }) {
   return (
     <XStack flexWrap="wrap" items="stretch">
-      <YStack flexGrow={999} flexShrink={1} flexBasis={520} minW={0} gap={24} pr={panel ? 20 : 0}>
+      <YStack flexGrow={999} flexShrink={1} flexBasis={480} minW={0} gap={24} pr={panel ? 20 : 0}>
         {children}
       </YStack>
       {panel}
