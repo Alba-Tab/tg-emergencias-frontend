@@ -6,18 +6,25 @@ import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
 import { PanelLateral } from '../../shared/ui/PanelLateral'
 import { derivacionesPorAtenderQuery } from '../coordinacion/queries'
 import { usePanelDeDecisiones } from './contexto'
+import { pendientesPorUrgencia } from './orden'
 import { TarjetaDeDecision } from './TarjetaDeDecision'
+
+/** Cuántas se muestran a la vez al costado: más que eso es un scroll largo que tapa la urgencia. */
+const CUANTAS = 3
 
 /** Las decisiones pendientes al costado de la pantalla en la que esté el operador: responde sin perder lo que miraba. */
 export function PanelDeDecisiones() {
   const { enfocada, cerrar } = usePanelDeDecisiones()
   const derivaciones = useQuery(derivacionesPorAtenderQuery())
   const ahora = useAhora()
+  const pendientes = pendientesPorUrgencia(derivaciones.data ?? [])
+  // Las más urgentes y, si la abrió desde una en particular, esa también: el resto está en la pantalla Decisiones.
+  const visibles = pendientes.filter((derivacion, indice) => indice < CUANTAS || derivacion.id === enfocada)
 
   return (
     <PanelLateral
       titulo="Decisiones"
-      descripcion="El agente coordina solo. Aquí llega lo que necesita de una persona, primero lo más urgente."
+      descripcion="Las más urgentes primero: la emergencia de mayor prioridad y, entre iguales, la que vence antes."
       onCerrar={cerrar}
       enElMarco
     >
@@ -25,7 +32,7 @@ export function PanelDeDecisiones() {
         <Cargando texto="Cargando las decisiones…" />
       ) : derivaciones.isError ? (
         <ErrorAlCargar error={derivaciones.error} onReintentar={() => derivaciones.refetch()} />
-      ) : derivaciones.data.length === 0 ? (
+      ) : pendientes.length === 0 ? (
         <YStack p={24} rounded={12} borderWidth={1} borderStyle="dashed" borderColor="$bordeFuerte" items="center" gap={4}>
           <Text fontSize={14} fontWeight="600" color="$texto">
             Nada espera respuesta
@@ -36,14 +43,16 @@ export function PanelDeDecisiones() {
         </YStack>
       ) : (
         <YStack gap={12}>
-          {derivaciones.data.map((derivacion) => (
+          {visibles.map((derivacion) => (
             <TarjetaDeDecision key={derivacion.id} derivacion={derivacion} ahora={ahora} enfocada={derivacion.id === enfocada} />
           ))}
         </YStack>
       )}
       <Link to="/decisiones" onClick={cerrar}>
         <Text fontSize={14} fontWeight="500" color="$texto" textDecorationLine="underline">
-          Ver todas y lo decidido hoy
+          {pendientes.length > visibles.length
+            ? `Ver las ${pendientes.length} que esperan y lo decidido hoy`
+            : 'Ver lo decidido hoy'}
         </Text>
       </Link>
     </PanelLateral>

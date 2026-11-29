@@ -4,12 +4,12 @@ import { useAhora } from '../../shared/reloj/useAhora'
 import { BotonPrimario } from '../../shared/ui/botones'
 import { derivacionesPorAtenderQuery } from '../coordinacion/queries'
 import { usePanelDeDecisiones } from './contexto'
+import { pendientesPorUrgencia } from './orden'
 import { asuntoDe, cuentaRegresiva, segundosParaVencer } from './textos'
 
 /**
- * La franja de arriba de todas las pantallas. Callada cuando no hay nada que decidir; roja, con la cuenta regresiva
- * de la que vence primero, cuando el agente necesita a la central. El backend ya las manda en orden: primero la del
- * caso más urgente y, entre iguales, la que vence antes.
+ * La franja de arriba de todas las pantallas. No aparece si no hay nada que decidir; roja, con la cuenta regresiva de
+ * la más urgente (el caso de mayor prioridad y, entre iguales, la que vence antes), cuando el agente necesita a la central.
  */
 export function BarraDeDecision() {
   const { abierto, abrir, cerrar } = usePanelDeDecisiones()
@@ -29,27 +29,11 @@ export function BarraDeDecision() {
     )
   }
 
-  const abiertas = (derivaciones.data ?? []).filter((derivacion) => derivacion.estado === 'ABIERTA')
-  const vencidasSinVer = (derivaciones.data ?? []).filter((derivacion) => derivacion.estado === 'VENCIDA')
+  const abiertas = pendientesPorUrgencia(derivaciones.data ?? [])
 
+  // Sin nada que decidir la franja no está: solo aparece cuando algo pide una respuesta.
   if (abiertas.length === 0) {
-    return (
-      <XStack role="status" items="center" gap={10} px={32} py={14} bg="$superficie" borderBottomWidth={1} borderColor="$borde" flexWrap="wrap" $max-xl={{ px: 24 }}>
-        <XStack width={8} height={8} rounded={999} bg={derivaciones.isPending ? '$fueraServicio' : '$disponible'} />
-        <Text flex={1} minW={240} fontSize={14} color="$fueraServicioTexto">
-          {derivaciones.isPending
-            ? 'Revisando si hay decisiones pendientes…'
-            : vencidasSinVer.length > 0
-              ? `Nada espera respuesta. ${vencidasSinVer.length === 1 ? 'Una venció' : `${vencidasSinVer.length} vencieron`} sin que nadie la viera.`
-              : 'Todo cubierto. El agente no necesita nada de ti.'}
-        </Text>
-        {vencidasSinVer.length > 0 ? (
-          <Button size="$3" onPress={() => (abierto ? cerrar() : abrir())}>
-            <Button.Text color="$texto">{abierto ? 'Ocultar' : 'Ver'}</Button.Text>
-          </Button>
-        ) : null}
-      </XStack>
-    )
+    return null
   }
 
   const primera = abiertas[0]
