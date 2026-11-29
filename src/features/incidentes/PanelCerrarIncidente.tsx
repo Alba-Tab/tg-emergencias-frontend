@@ -1,11 +1,12 @@
 import { useForm } from '@tanstack/react-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Button, Dialog, Label, Paragraph, Spinner, TextArea, XStack, YStack, useToastController } from 'tamagui'
+import { Button, Label, Paragraph, Spinner, Text, TextArea, XStack, YStack, useToastController } from 'tamagui'
 import { z } from 'zod'
 import { codigoDeError, mensajeDeError } from '../../shared/api/cliente'
 import { BotonPrimario } from '../../shared/ui/botones'
 import { MensajeDeCampo, textoDeErrores } from '../../shared/ui/EstadosDeCarga'
 import { OpcionElegible } from '../../shared/ui/OpcionElegible'
+import { PanelLateral } from '../../shared/ui/PanelLateral'
 import { MOTIVOS_CIERRE_INCIDENTE, type MotivoCierreIncidente } from './api'
 import { cerrarIncidenteMutation } from './queries'
 import { OPCION_MOTIVO_CIERRE } from './textos'
@@ -30,11 +31,11 @@ type Props = {
 /**
  * Cerrar a mano un incidente que no se va a atender: era una falsa alarma, lo atendieron por otro medio, no hay
  * unidad que pueda ir u otro motivo. Es lo que hace el despachador cuando confirma que no hay nada que mandar. Se
- * confirma en el mismo diálogo porque no tiene vuelta atrás: a quienes pidieron la ambulancia les llega el aviso.
+ * confirma en el mismo panel porque no tiene vuelta atrás: a quienes pidieron la ambulancia les llega el aviso.
  *
  * Se monta solo al abrirlo, así el motivo siempre arranca sin elegir.
  */
-export function DialogoCerrarIncidente({ incidenteId, onCerrar }: Props) {
+export function PanelCerrarIncidente({ incidenteId, onCerrar }: Props) {
   const queryClient = useQueryClient()
   const toast = useToastController()
   const cerrar = useMutation(cerrarIncidenteMutation(queryClient))
@@ -46,12 +47,12 @@ export function DialogoCerrarIncidente({ incidenteId, onCerrar }: Props) {
       const { motivo, detalle } = esquema.parse(value)
       try {
         await cerrar.mutateAsync({ id: incidenteId, motivo, detalle: detalle || null })
-        toast.show('Incidente cerrado', {
-          message: `El incidente #${incidenteId} quedó cerrado y se les avisó a quienes pidieron la ambulancia.`,
+        toast.show('Caso cerrado', {
+          message: 'Se les avisó a quienes pidieron la ambulancia.',
         })
         onCerrar()
       } catch (error) {
-        toast.show('No se pudo cerrar el incidente', { message: mensajeDeError(error) })
+        toast.show('No se pudo cerrar el caso', { message: mensajeDeError(error) })
         // Cambió mientras se lo miraba: una unidad lo tomó, o ya estaba cerrado. El detalle se recarga y lo muestra.
         const codigo = codigoDeError(error)
         if (codigo === 'TRANSICION_INVALIDA' || codigo === 'INCIDENTE_CERRADO') {
@@ -62,33 +63,11 @@ export function DialogoCerrarIncidente({ incidenteId, onCerrar }: Props) {
   })
 
   return (
-    <Dialog modal open onOpenChange={(abierto) => (abierto ? undefined : onCerrar())}>
-      <Dialog.Portal>
-        <Dialog.Overlay key="overlay" bg="$velo" transition="quick" enterStyle={{ opacity: 0 }} exitStyle={{ opacity: 0 }} />
-        <Dialog.Content
-          key="content"
-          width={460}
-          maxW="92%"
-          p={24}
-          gap={20}
-          rounded={14}
-          bg="$superficie"
-          borderWidth={1}
-          borderColor="$borde"
-          elevate
-          transition="quick"
-          enterStyle={{ opacity: 0, y: -12, scale: 0.97 }}
-          exitStyle={{ opacity: 0, y: 8, scale: 0.97 }}
-        >
-          <YStack gap={6}>
-            <Dialog.Title color="$texto" fontSize={18} lineHeight={26} fontWeight="600">
-              Cerrar el incidente #{incidenteId}
-            </Dialog.Title>
-            <Dialog.Description color="$textoSecundario" fontSize={14} lineHeight={20}>
-              Para cuando no se va a atender. Queda cerrado con el motivo que elijas y sale del mapa de las unidades.
-            </Dialog.Description>
-          </YStack>
-
+    <PanelLateral
+      titulo="Cerrar el caso"
+      descripcion="Para cuando no se va a atender. Queda cerrado con el motivo que elijas y sale del mapa."
+      onCerrar={onCerrar}
+    >
           <form.Field name="motivo">
             {(campo) => (
               <YStack gap={8}>
@@ -145,12 +124,15 @@ export function DialogoCerrarIncidente({ incidenteId, onCerrar }: Props) {
             )}
           </form.Subscribe>
 
-          <XStack px={12} py={10} rounded={10} bg="$enAtencionTinte">
-            <Paragraph fontSize={13} lineHeight={19} color="$enAtencionTexto">
+          <YStack gap={2} p={12} rounded={10} bg="$fondo">
+            <Text fontSize={12} fontWeight="600" color="$textoSecundario">
+              Qué pasa después
+            </Text>
+            <Paragraph fontSize={13} lineHeight={19} color="$texto">
               A quienes pidieron la ambulancia les llega un aviso de que su pedido se cerró, para que la vuelvan a pedir
-              si todavía la necesitan.
+              si todavía la necesitan. Las decisiones pendientes de este caso se retiran.
             </Paragraph>
-          </XStack>
+          </YStack>
 
           <form.Subscribe selector={(estado) => [estado.isSubmitting] as const}>
             {([enviando]) => (
@@ -167,13 +149,11 @@ export function DialogoCerrarIncidente({ incidenteId, onCerrar }: Props) {
                     form.handleSubmit().catch(() => {})
                   }}
                 >
-                  <Button.Text color="$primarioTexto">Cerrar el incidente</Button.Text>
+                  <Button.Text color="$primarioTexto">Cerrar el caso</Button.Text>
                 </BotonPrimario>
               </XStack>
             )}
           </form.Subscribe>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog>
+    </PanelLateral>
   )
 }

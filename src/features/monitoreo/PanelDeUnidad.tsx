@@ -1,16 +1,19 @@
 import { Link } from '@tanstack/react-router'
 import { Fragment, useState } from 'react'
 import { Button, Text, XStack, YStack } from 'tamagui'
+import { nombreDeAmbulancia } from '../../shared/formato/ambulancia'
 import { hora, tiempoTranscurrido } from '../../shared/formato/fechas'
-import { DialogoCerrarTurno, type TurnoPorCerrar } from '../personal/DialogoCerrarTurno'
+import { TIPO_UNIDAD_CORTO } from '../flota/api'
+import { PanelLateral } from '../../shared/ui/PanelLateral'
 import { cierreSegunEstado, type AtencionEnCurso, type CierreDesdeLaCentral } from './api'
-import { DialogoCerrarAtencion } from './DialogoCerrarAtencion'
+import { PanelCerrarAtencion } from './PanelCerrarAtencion'
 import type { UnidadMonitoreada } from './posiciones'
-import { TEXTO_HITO, TEXTO_ORIGEN } from './textos'
+import { TEXTO_HITO } from './textos'
 
 type Props = {
   unidad: UnidadMonitoreada
   ahora: number
+  onCerrar: () => void
 }
 
 /**
@@ -20,19 +23,30 @@ type Props = {
 type AtencionPorCerrar = { atencion: AtencionEnCurso; cierre: CierreDesdeLaCentral }
 
 /**
- * Lo que no entra en la fila y hace falta para decidir: a quién llamar, cuánto tardó en cada paso y por dónde
- * seguir. Se despliega debajo de la fila y no en un diálogo, para no tapar el resto de la flota.
+ * Una ambulancia en el panel del costado: a quién llamar, cuánto tardó en cada paso y por dónde seguir. Si la
+ * tripulación no puede cerrar su salida, se resuelve desde acá, en el mismo panel. Cerrar un turno olvidado está en
+ * Personal: no es algo del día a día de En vivo.
  */
-export function DetalleDeUnidad({ unidad, ahora }: Props) {
-  const { placa, tripulacion, turnoDesde, atencion } = unidad.unidad
+export function PanelDeUnidad({ unidad, ahora, onCerrar }: Props) {
+  const { placa, tipoUnidad, tripulacion, turnoDesde, atencion } = unidad.unidad
   const [porCerrar, setPorCerrar] = useState<AtencionPorCerrar | null>(null)
-  const [turnoPorCerrar, setTurnoPorCerrar] = useState<TurnoPorCerrar | null>(null)
   const cierre = atencion ? cierreSegunEstado(atencion.estado) : null
 
+  if (porCerrar) {
+    return (
+      <PanelCerrarAtencion
+        atencion={porCerrar.atencion}
+        cierre={porCerrar.cierre}
+        placa={placa}
+        onCerrar={() => setPorCerrar(null)}
+      />
+    )
+  }
+
   return (
-    <YStack gap={16} px={24} py={16} bg="$fondo" borderTopWidth={1} borderColor="$borde">
-      <XStack gap={32} flexWrap="wrap">
-        <YStack gap={8} minW={260}>
+    <PanelLateral titulo={nombreDeAmbulancia(placa)} descripcion={TIPO_UNIDAD_CORTO[tipoUnidad]} onCerrar={onCerrar}>
+      <YStack gap={20}>
+        <YStack gap={8}>
           <Text fontSize={12} fontWeight="500" color="$textoSecundario">
             {tripulacion.length === 1 ? 'A bordo' : `A bordo (${tripulacion.length})`}
           </Text>
@@ -51,29 +65,9 @@ export function DetalleDeUnidad({ unidad, ahora }: Props) {
                     {tripulante.telefono}
                   </Text>
                 </a>
-                {/* Para quien se fue sin cerrarlo. Con una atención en curso se ve apagado: el motivo va debajo. */}
-                <Button
-                  size="$3"
-                  variant="outlined"
-                  disabled={atencion !== null}
-                  opacity={atencion ? 0.5 : 1}
-                  onPress={() =>
-                    setTurnoPorCerrar({ paramedicoId: tripulante.id, nombre: tripulante.nombreCompleto, placa })
-                  }
-                >
-                  <Button.Text fontSize={12} fontWeight="600" color="$texto">
-                    Cerrar turno
-                  </Button.Text>
-                </Button>
               </XStack>
             ))
           )}
-          {/* Una vez, y no en cada tripulante: el motivo es el mismo para todos. */}
-          {atencion && tripulacion.length > 0 ? (
-            <Text fontSize={12} color="$textoSecundario">
-              Para cerrar un turno, primero cierra la atención.
-            </Text>
-          ) : null}
           {turnoDesde ? (
             <Text fontSize={12} color="$textoSecundario">
               En turno desde las {hora(turnoDesde)}
@@ -81,7 +75,7 @@ export function DetalleDeUnidad({ unidad, ahora }: Props) {
           ) : null}
         </YStack>
 
-        <YStack gap={8} flex={1} minW={320}>
+        <YStack gap={8}>
           <Text fontSize={12} fontWeight="500" color="$textoSecundario">
             Lo que va del trabajo
           </Text>
@@ -99,14 +93,14 @@ export function DetalleDeUnidad({ unidad, ahora }: Props) {
               {cierre ? (
                 <Button size="$3" variant="outlined" onPress={() => setPorCerrar({ atencion, cierre })}>
                   <Button.Text fontSize={12} fontWeight="600" color="$texto">
-                    Cerrar la atención
+                    Resolver salida trabada
                   </Button.Text>
                 </Button>
               ) : null}
             </XStack>
           ) : null}
         </YStack>
-      </XStack>
+      </YStack>
 
       {unidad.posicion === null ? (
         <Text fontSize={12} color="$textoSecundario">
@@ -114,16 +108,7 @@ export function DetalleDeUnidad({ unidad, ahora }: Props) {
         </Text>
       ) : null}
 
-      {porCerrar ? (
-        <DialogoCerrarAtencion
-          atencion={porCerrar.atencion}
-          cierre={porCerrar.cierre}
-          placa={placa}
-          onCerrar={() => setPorCerrar(null)}
-        />
-      ) : null}
-      <DialogoCerrarTurno turno={turnoPorCerrar} onCerrar={() => setTurnoPorCerrar(null)} />
-    </YStack>
+    </PanelLateral>
   )
 }
 
@@ -180,7 +165,7 @@ function Separador({ texto }: { texto: string }) {
 
 /** El origen completo, que es donde están el paciente, la dirección y el resto de la historia. */
 function EnlaceAlTrabajo({ atencion }: { atencion: AtencionEnCurso }) {
-  const etiqueta = `Ver el ${TEXTO_ORIGEN[atencion.origen].toLowerCase()}`
+  const etiqueta = atencion.origen === 'TRASLADO' ? 'Ver el traslado' : 'Ver el caso'
 
   if (atencion.origen === 'TRASLADO' && atencion.trasladoId !== null) {
     return (
@@ -190,7 +175,7 @@ function EnlaceAlTrabajo({ atencion }: { atencion: AtencionEnCurso }) {
         style={{ textDecoration: 'none' }}
       >
         <Text fontSize={13} fontWeight="500" color="$texto" textDecorationLine="underline">
-          {etiqueta} #{atencion.trasladoId}
+          {etiqueta}
         </Text>
       </Link>
     )
@@ -204,7 +189,7 @@ function EnlaceAlTrabajo({ atencion }: { atencion: AtencionEnCurso }) {
         style={{ textDecoration: 'none' }}
       >
         <Text fontSize={13} fontWeight="500" color="$texto" textDecorationLine="underline">
-          {etiqueta} #{atencion.incidenteId}
+          {etiqueta}
         </Text>
       </Link>
     )

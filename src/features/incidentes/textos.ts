@@ -10,9 +10,9 @@ import type {
 // Textos en español de los valores que llegan del backend. Se cambian solo aquí.
 
 export const TEXTO_FILTRO: Record<FiltroEstadoIncidente, string> = {
-  ABIERTOS: 'Abiertos',
-  CERRADOS: 'Cerrados',
-  TODOS: 'Todos',
+  ABIERTOS: 'En curso',
+  CERRADOS: 'Cerradas',
+  TODOS: 'Todas',
 }
 
 export const TEXTO_ESTADO_INCIDENTE: Record<EstadoIncidente, string> = {

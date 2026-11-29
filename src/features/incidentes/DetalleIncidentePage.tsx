@@ -1,22 +1,28 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { getRouteApi, Link } from '@tanstack/react-router'
-import { Fragment, useState } from 'react'
-import { Anchor, Button, Paragraph, Spinner, Text, XStack, YStack } from 'tamagui'
+import { useState, type ReactNode } from 'react'
+import { Anchor, Button, H1, Paragraph, Spinner, Text, XStack, YStack } from 'tamagui'
 import { ErrorApi } from '../../shared/api/cliente'
 import { InsigniaEstadoAtencion } from '../../shared/atencion/InsigniaEstadoAtencion'
 import { TEXTO_MOTIVO_CANCELACION_ATENCION, TEXTO_MOTIVO_SIN_TRASLADO } from '../../shared/atencion/textos'
-import { fechaHora, fechaHoraCorta, tiempoTranscurrido } from '../../shared/formato/fechas'
+import { nombreDeAmbulancia } from '../../shared/formato/ambulancia'
+import { fechaHoraCorta, hora, tiempoTranscurrido } from '../../shared/formato/fechas'
 import { InsigniaPrioridad } from '../../shared/prioridad/InsigniaPrioridad'
 import { useAhora } from '../../shared/reloj/useAhora'
 import { BotonPrimario } from '../../shared/ui/botones'
-import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
 import { IconoActualizar, IconoAnterior } from '../../shared/ui/iconos'
+import { ConPanelLateral } from '../../shared/ui/PanelLateral'
+import { Pasos } from '../../shared/ui/Pasos'
+import { Pestanas } from '../../shared/ui/Segmentado'
 import { BitacoraDelIncidente } from '../bitacora/BitacoraDelIncidente'
 import { CobroDelServicio } from '../cobros/CobroDelServicio'
+import { derivacionesPorAtenderQuery } from '../coordinacion/queries'
+import { usePanelDeDecisiones } from '../decisiones/contexto'
+import { cierreSegunEstado, type CierreDesdeLaCentral } from '../monitoreo/api'
+import { PanelCerrarAtencion } from '../monitoreo/PanelCerrarAtencion'
 import { resumenIaKeys } from '../resumen-ia/queries'
-import { ResumenIaDelIncidente } from '../resumen-ia/ResumenIaDelIncidente'
-import { FilaTabla, Tabla, TablaVacia, type ColumnaTabla } from '../../shared/ui/Tabla'
+import { FotosYAudiosDelIncidente, LoQueSeSabeDelIncidente } from '../resumen-ia/ResumenIaDelIncidente'
 import {
   atencionResuelta,
   estaAbierto,
@@ -24,12 +30,13 @@ import {
   type AlertaDeIncidente,
   type AtencionDeIncidente,
   type IncidenteDetalle,
-  type Ubicacion,
 } from './api'
-import { DialogoCerrarIncidente } from './DialogoCerrarIncidente'
-import { DialogoEnviarUnidad, type IncidenteParaEnviar } from './DialogoEnviarUnidad'
+import { pasosDelCaso } from './avance'
 import { InsigniaEstadoIncidente } from './InsigniasDeEstado'
-import { Dato, Nota, Seccion, Tarjeta, Valor } from './PiezasDelDetalle'
+import { EnlaceMapa, MapaDelLugar } from './MapaDelLugar'
+import { PanelCerrarIncidente } from './PanelCerrarIncidente'
+import { PanelEnviarUnidad } from './PanelEnviarUnidad'
+import { Dato, Nota, Valor } from './PiezasDelDetalle'
 import { incidenteQuery, incidentesKeys } from './queries'
 import {
   TEXTO_ESTADO_ALERTA,
@@ -38,27 +45,27 @@ import {
   TEXTO_ORIGEN_UBICACION,
   textoEmisorEsPaciente,
 } from './textos'
+import { UsarParaMejorar } from './UsarParaMejorar'
 
 // El id lleva el prefijo de la ruta protegida, que es de la que cuelgan todas las pantallas del panel.
 const rutaApi = getRouteApi('/protegida/incidentes/$incidenteId')
 
-/** Cada cuánto se recalcula el tiempo que lleva abierto el incidente, sin volver a consultar. */
+/** Cada cuánto se recalcula el tiempo que lleva abierto el caso, sin volver a consultar. */
 const INTERVALO_RELOJ_MS = 30_000
 
-const COLUMNAS_ALERTAS: ColumnaTabla[] = [
-  { titulo: 'Hora', ancho: 130 },
-  { titulo: 'Quién avisó', ancho: 210 },
-  { titulo: 'Qué pasó' },
-  // Debajo de 1280 px se esconde: arriba está la del incidente, que es el máximo de lo que reportó cada alerta.
-  { titulo: 'Afectados', ancho: 100, ocultarEnPantallaChica: true },
-  { titulo: 'Ubicación', ancho: 180 },
-  { titulo: 'Estado', ancho: 110 },
-]
+type Pestana = 'sabe' | 'avisos' | 'fotos' | 'historia'
+
+/** Lo que se abre al costado. La salida se toma al abrir el panel: si avanza mientras tanto, el servidor rechaza lo viejo. */
+type Panel =
+  | { tipo: 'enviar' }
+  | { tipo: 'cerrar' }
+  | { tipo: 'salida'; atencion: AtencionDeIncidente; cierre: CierreDesdeLaCentral }
+  | null
 
 /**
- * Detalle de un incidente: cómo está, las alertas que lo formaron y lo que hizo cada unidad, con la hora de cada hito.
- * En la operación lo que más importa es el tiempo, por eso cada hito dice cuánto tardó. Mientras está abierto, la
- * central puede mandarle una unidad o, si no se va a atender, cerrarlo.
+ * El caso: cómo va, qué se sabe, quiénes avisaron y qué hace cada ambulancia. Arriba el avance y la única acción que
+ * importa ahora; lo demás en pestañas. Lo que cambia la operación (enviar, resolver una salida, cerrar) se abre en un
+ * panel al costado que dice qué pasa después.
  */
 export function DetalleIncidentePage() {
   const { incidenteId } = rutaApi.useParams()
@@ -68,401 +75,456 @@ export function DetalleIncidentePage() {
   const idValido = Number.isInteger(incidenteId) && incidenteId > 0
   const incidente = useQuery({ ...incidenteQuery(incidenteId), enabled: idValido })
   const noExiste = !idValido || (incidente.error instanceof ErrorApi && incidente.error.status === 404)
-  const [aEnviar, setAEnviar] = useState<IncidenteParaEnviar | null>(null)
-  const [cerrando, setCerrando] = useState(false)
+  const [panel, setPanel] = useState<Panel>(null)
+  const [pestana, setPestana] = useState<Pestana>('sabe')
+  const cerrarPanel = () => setPanel(null)
+
+  const volver = (
+    <Link to="/incidentes" search={busquedaDeLaLista} style={{ textDecoration: 'none', alignSelf: 'flex-start' }}>
+      <XStack items="center" gap={4} height={28} hoverStyle={{ opacity: 0.75 }}>
+        <IconoAnterior size={16} color="var(--textoSecundario)" />
+        <Text fontSize={13} fontWeight="500" color="$textoSecundario">
+          Emergencias
+        </Text>
+      </XStack>
+    </Link>
+  )
+
+  if (noExiste) {
+    return (
+      <>
+        {volver}
+        <Paragraph color="$texto" fontSize={15} fontWeight="500" text="center" py={24}>
+          Este caso no existe.
+        </Paragraph>
+      </>
+    )
+  }
+  if (incidente.isPending) {
+    return (
+      <>
+        {volver}
+        <Cargando texto="Cargando el caso…" />
+      </>
+    )
+  }
+  if (incidente.isError) {
+    return (
+      <>
+        {volver}
+        <ErrorAlCargar error={incidente.error} onReintentar={() => incidente.refetch()} />
+      </>
+    )
+  }
+
+  const datos = incidente.data
+  const abierto = estaAbierto(datos.estado)
+
+  const panelAbierto =
+    panel?.tipo === 'enviar' ? (
+      <PanelEnviarUnidad incidenteId={datos.id} trabajando={datos.unidadesAcudiendo} onCerrar={cerrarPanel} />
+    ) : panel?.tipo === 'cerrar' ? (
+      <PanelCerrarIncidente incidenteId={datos.id} onCerrar={cerrarPanel} />
+    ) : panel?.tipo === 'salida' ? (
+      <PanelCerrarAtencion
+        atencion={{ id: panel.atencion.id, origen: 'INCIDENTE', estado: panel.atencion.estado }}
+        cierre={panel.cierre}
+        placa={panel.atencion.placa}
+        onCerrar={cerrarPanel}
+      />
+    ) : null
 
   return (
-    <>
-      <Link
-        to="/incidentes"
-        search={busquedaDeLaLista}
-        style={{ textDecoration: 'none', alignSelf: 'flex-start', marginBottom: -12 }}
-      >
-        <XStack items="center" gap={4} height={28} hoverStyle={{ opacity: 0.75 }}>
-          <IconoAnterior size={16} color="var(--textoSecundario)" />
-          <Text fontSize={13} fontWeight="500" color="$textoSecundario">
-            Incidentes
-          </Text>
-        </XStack>
-      </Link>
+    <ConPanelLateral panel={abierto ? panelAbierto : null}>
+      <XStack items="center" justify="space-between" gap={12} flexWrap="wrap">
+        {volver}
+        <Button
+          size="$3"
+          variant="outlined"
+          icon={incidente.isFetching ? <Spinner size="small" color="$textoSecundario" /> : <IconoActualizar size={16} />}
+          disabled={incidente.isFetching}
+          onPress={() => {
+            // Invalida el detalle y lo que cuelga de su clave, que es la bitácora.
+            void queryClient.invalidateQueries({ queryKey: incidentesKeys.detalle(incidenteId) })
+            // El resumen de la IA se actualiza solo con el aviso de Firebase, pero sin Firebase este es el camino.
+            void queryClient.invalidateQueries({ queryKey: resumenIaKeys.delIncidente(incidenteId) })
+          }}
+        >
+          Actualizar
+        </Button>
+      </XStack>
 
-      <EncabezadoPagina
-        titulo={idValido ? `Incidente #${incidenteId}` : 'Incidente'}
-        descripcion="Las alertas que lo formaron y lo que hizo cada unidad, con la hora de cada paso."
-        accion={
-          noExiste ? undefined : (
-            <Button
-              size="$4"
-              variant="outlined"
-              icon={incidente.isFetching ? <Spinner size="small" color="$textoSecundario" /> : <IconoActualizar size={16} />}
-              disabled={incidente.isFetching}
-              onPress={() => {
-                // Invalida el detalle y lo que cuelga de su clave, que es la bitácora.
-                void queryClient.invalidateQueries({ queryKey: incidentesKeys.detalle(incidenteId) })
-                // El resumen de la IA se actualiza solo con el aviso de Firebase, pero sin Firebase este es el camino.
-                void queryClient.invalidateQueries({ queryKey: resumenIaKeys.delIncidente(incidenteId) })
-              }}
-            >
-              Actualizar
-            </Button>
-          )
-        }
+      <Cabecera
+        incidente={datos}
+        onEnviar={() => setPanel({ tipo: 'enviar' })}
+        onCerrar={() => setPanel({ tipo: 'cerrar' })}
       />
 
-      {noExiste ? (
-        <Tarjeta>
-          <Paragraph color="$texto" fontSize={15} fontWeight="500" text="center" py={24}>
-            {idValido ? `No existe el incidente #${incidenteId}.` : 'Esta dirección no corresponde a ningún incidente.'}
-          </Paragraph>
-        </Tarjeta>
-      ) : incidente.isPending ? (
-        <Cargando texto="Cargando el incidente…" />
-      ) : incidente.isError ? (
-        <ErrorAlCargar error={incidente.error} onReintentar={() => incidente.refetch()} />
-      ) : (
-        <>
-          {estaAbierto(incidente.data.estado) ? (
-            <AccionesDelIncidente
-              incidente={incidente.data}
-              onEnviar={() => setAEnviar(incidente.data)}
-              onCerrar={() => setCerrando(true)}
-            />
-          ) : null}
-          <Resumen incidente={incidente.data} />
-          <ResumenIaDelIncidente incidenteId={incidenteId} alertas={incidente.data.alertas} />
-          <Seccion titulo={`Alertas (${incidente.data.alertas.length})`}>
-            <TablaAlertas alertas={incidente.data.alertas} />
-          </Seccion>
-          <Seccion titulo={`Atenciones (${incidente.data.atenciones.length})`}>
-            <Atenciones atenciones={incidente.data.atenciones} abierto={estaAbierto(incidente.data.estado)} />
-          </Seccion>
-          <BitacoraDelIncidente incidenteId={incidenteId} />
-        </>
-      )}
+      <XStack gap={20} flexWrap="wrap" items="flex-start">
+        <YStack
+          flexGrow={3}
+          flexShrink={1}
+          flexBasis={440}
+          minW={0}
+          rounded={12}
+          borderWidth={1}
+          borderColor="$borde"
+          bg="$superficie"
+        >
+          <Pestanas
+            etiqueta="Información del caso"
+            valor={pestana}
+            onCambiar={setPestana}
+            opciones={[
+              { valor: 'sabe', etiqueta: 'Lo que se sabe' },
+              { valor: 'avisos', etiqueta: `Quiénes avisaron (${datos.alertas.length})` },
+              { valor: 'fotos', etiqueta: 'Fotos y audios' },
+              { valor: 'historia', etiqueta: 'Historia del caso' },
+            ]}
+          />
+          <YStack px={24} py={20}>
+            {pestana === 'sabe' ? (
+              <LoQueSeSabeDelIncidente incidenteId={datos.id} alertas={datos.alertas} />
+            ) : pestana === 'avisos' ? (
+              <QuienesAvisaron alertas={datos.alertas} />
+            ) : pestana === 'fotos' ? (
+              <FotosYAudiosDelIncidente incidenteId={datos.id} alertas={datos.alertas} />
+            ) : (
+              <BitacoraDelIncidente incidenteId={datos.id} />
+            )}
+          </YStack>
+        </YStack>
 
-      <DialogoEnviarUnidad incidente={aEnviar} onCerrar={() => setAEnviar(null)} />
-      {cerrando ? <DialogoCerrarIncidente incidenteId={incidenteId} onCerrar={() => setCerrando(false)} /> : null}
-    </>
+        <YStack flexGrow={2} flexShrink={1} flexBasis={300} minW={0} gap={16}>
+          <Tarjeta titulo="Ambulancias en el caso">
+            {datos.atenciones.length === 0 ? (
+              <Paragraph fontSize={14} lineHeight={20} color="$textoSecundario">
+                {abierto
+                  ? 'Todavía no va ninguna. El sistema sigue buscando una libre.'
+                  : 'Ninguna ambulancia tomó este caso.'}
+              </Paragraph>
+            ) : (
+              datos.atenciones.map((atencion) => (
+                <SalidaDeAmbulancia
+                  key={atencion.id}
+                  atencion={atencion}
+                  casoAbierto={abierto}
+                  onResolver={(cierre) => setPanel({ tipo: 'salida', atencion, cierre })}
+                />
+              ))
+            )}
+          </Tarjeta>
+          <Tarjeta titulo="Dónde">
+            <MapaDelLugar ubicacion={datos} />
+          </Tarjeta>
+          {abierto ? null : <Cierre incidente={datos} />}
+        </YStack>
+      </XStack>
+
+      {abierto ? null : <UsarParaMejorar incidenteId={datos.id} />}
+    </ConPanelLateral>
   )
 }
 
-type PropsAcciones = {
+type PropsCabecera = {
   incidente: IncidenteDetalle
   onEnviar: () => void
   onCerrar: () => void
 }
 
 /**
- * Lo que la central puede hacer con un incidente abierto, antes que el resto del detalle. Enviar una unidad va
- * destacado cuando nadie lo está atendiendo, que es cuando hace falta que alguien decida.
- *
- * Con unidades trabajando, cerrarlo se ve apagado y con el motivo al lado: lo cierran ellas con lo que encuentren, y
- * si alguna quedó trabada, se destraba desde el centro de control.
+ * Lo primero que se lee: si necesita a la central, qué tan urgente es, qué pasó y cómo avanza. Lleva una sola acción
+ * roja, y solo cuando el agente espera una respuesta sobre este caso.
  */
-function AccionesDelIncidente({ incidente, onEnviar, onCerrar }: PropsAcciones) {
+function Cabecera({ incidente, onEnviar, onCerrar }: PropsCabecera) {
+  const ahora = useAhora(INTERVALO_RELOJ_MS)
+  const { abrir } = usePanelDeDecisiones()
+  const derivaciones = useQuery(derivacionesPorAtenderQuery())
+  const abierto = estaAbierto(incidente.estado)
+  const pendientes = (derivaciones.data ?? []).filter(
+    (derivacion) => derivacion.incidenteId === incidente.id && derivacion.estado === 'ABIERTA',
+  )
   const trabajando = incidente.unidadesAcudiendo > 0
+  const primeraAlerta = incidente.alertas[0]
+  const queContaron = incidente.alertas.map((alerta) => alerta.descripcion).find(Boolean)
+  const personas =
+    incidente.cantidadAfectados === null
+      ? 'Personas sin reportar'
+      : incidente.cantidadAfectados === 1
+        ? '1 persona afectada'
+        : `${incidente.cantidadAfectados} personas afectadas`
+  const tiempo = abierto
+    ? `abierto hace ${tiempoTranscurrido(incidente.fechaHoraCreacion, ahora)}`
+    : `cerrado ${incidente.fechaHoraCierre ? fechaHoraCorta(incidente.fechaHoraCierre) : ''}`
 
   return (
-    <XStack items="center" gap={12} flexWrap="wrap">
-      {trabajando ? (
-        <Button size="$3" variant="outlined" onPress={onEnviar}>
-          <Button.Text fontSize={13} fontWeight="600" color="$texto">
-            Enviar una unidad
-          </Button.Text>
-        </Button>
-      ) : (
-        <BotonPrimario size="$3" onPress={onEnviar}>
-          <Button.Text color="$primarioTexto" fontSize={13} fontWeight="600">
-            Enviar una unidad
-          </Button.Text>
-        </BotonPrimario>
-      )}
-      <Button size="$3" variant="outlined" disabled={trabajando} opacity={trabajando ? 0.5 : 1} onPress={onCerrar}>
-        <Button.Text fontSize={13} fontWeight="600" color="$texto">
-          Cerrar el incidente
-        </Button.Text>
-      </Button>
-      {trabajando ? (
-        <Text fontSize={12} lineHeight={16} color="$textoSecundario">
-          Hay unidades trabajando: lo cierran ellas al terminar, o cierra antes sus atenciones en el Centro de control.
-        </Text>
+    <YStack
+      gap={18}
+      px={24}
+      py={20}
+      rounded={12}
+      borderWidth={1}
+      borderColor={pendientes.length > 0 ? '$primario' : '$borde'}
+      bg="$superficie"
+    >
+      <XStack items="flex-start" justify="space-between" gap={16} flexWrap="wrap">
+        <YStack flex={1} minW={260} gap={8}>
+          <XStack gap={8} flexWrap="wrap" items="center">
+            {incidente.prioridad ? <InsigniaPrioridad prioridad={incidente.prioridad} /> : null}
+            <InsigniaEstadoIncidente estado={incidente.estado} />
+            {pendientes.length > 0 ? (
+              <XStack items="center" height={24} px={10} rounded={999} bg="$primarioTinte">
+                <Text fontSize={12} fontWeight="600" color="$primarioTinteTexto">
+                  {pendientes.length === 1 ? 'Necesita tu decisión' : `${pendientes.length} decisiones te esperan`}
+                </Text>
+              </XStack>
+            ) : null}
+          </XStack>
+          <H1 color="$texto" fontSize={24} lineHeight={32} fontWeight="600" numberOfLines={2}>
+            {queContaron ?? 'Emergencia sin describir'}
+          </H1>
+          <Text fontSize={14} lineHeight={20} color="$textoSecundario">
+            {`${personas} · ${tiempo} · ${incidente.alertas.length === 1 ? '1 aviso' : `${incidente.alertas.length} avisos`}`}
+          </Text>
+        </YStack>
+
+        <XStack gap={8} flexWrap="wrap">
+          {pendientes.length > 0 ? (
+            <BotonPrimario size="$4" onPress={() => abrir(pendientes[0].id)}>
+              <Button.Text color="$primarioTexto">
+                {pendientes.length === 1 ? 'Responder decisión' : `Responder decisiones (${pendientes.length})`}
+              </Button.Text>
+            </BotonPrimario>
+          ) : null}
+          {abierto ? (
+            <Button size="$4" variant="outlined" onPress={onEnviar}>
+              Enviar otra ambulancia
+            </Button>
+          ) : null}
+          {primeraAlerta ? (
+            <Anchor href={`tel:${primeraAlerta.emisor.telefono}`} textDecorationLine="none">
+              <XStack height={44} px={16} items="center" rounded={8} borderWidth={1} borderColor="$bordeFuerte" bg="$superficie" hoverStyle={{ bg: '$fondo' }}>
+                <Text fontSize={14} fontWeight="500" color="$texto">
+                  Llamar a quien avisó
+                </Text>
+              </XStack>
+            </Anchor>
+          ) : null}
+        </XStack>
+      </XStack>
+
+      <Pasos pasos={pasosDelCaso(incidente.atenciones.map((atencion) => atencion.estado), !abierto)} grande />
+
+      {abierto ? (
+        <XStack items="center" gap={12} flexWrap="wrap" pt={4}>
+          <Button
+            size="$3"
+            variant="outlined"
+            disabled={trabajando}
+            opacity={trabajando ? 0.5 : 1}
+            onPress={onCerrar}
+          >
+            Cerrar el caso
+          </Button>
+          <Text flex={1} minW={220} fontSize={12} lineHeight={16} color="$textoSecundario">
+            {trabajando
+              ? 'Se cierra solo cuando las ambulancias terminan. Si una quedó trabada, resuélvela desde su tarjeta.'
+              : 'Solo si no se va a atender: falsa alarma, lo atendió otra institución o no hay cómo cubrirlo.'}
+          </Text>
+        </XStack>
       ) : null}
-    </XStack>
+    </YStack>
   )
 }
 
-function Resumen({ incidente }: { incidente: IncidenteDetalle }) {
-  const ahora = useAhora(INTERVALO_RELOJ_MS)
-  const abierto = estaAbierto(incidente.estado)
+function Tarjeta({ titulo, children }: { titulo: string; children: ReactNode }) {
+  return (
+    <YStack gap={12} px={20} py={16} rounded={12} borderWidth={1} borderColor="$borde" bg="$superficie">
+      <Text fontSize={16} lineHeight={24} fontWeight="600" color="$texto">
+        {titulo}
+      </Text>
+      {children}
+    </YStack>
+  )
+}
+
+/** Las personas que avisaron: con qué contaron, desde dónde y cómo llamarlas. */
+function QuienesAvisaron({ alertas }: { alertas: AlertaDeIncidente[] }) {
+  if (alertas.length === 0) {
+    return (
+      <Paragraph fontSize={14} color="$textoSecundario">
+        Este caso no tiene avisos.
+      </Paragraph>
+    )
+  }
+  return (
+    <YStack render="ul" gap={0} m={0} p={0}>
+      {alertas.map((alerta, indice) => (
+        <YStack key={alerta.id} render="li" gap={8} py={14} borderTopWidth={indice === 0 ? 0 : 1} borderColor="$borde">
+          <XStack items="center" justify="space-between" gap={12} flexWrap="wrap">
+            <YStack minW={0}>
+              <Text fontSize={15} fontWeight="600" color="$texto">
+                {alerta.emisor.nombreCompleto}
+              </Text>
+              <Anchor href={`tel:${alerta.emisor.telefono}`} fontFamily="$mono" fontSize={13} color="$texto" textDecorationLine="underline">
+                {alerta.emisor.telefono}
+              </Anchor>
+            </YStack>
+            <Text fontFamily="$mono" fontSize={13} color="$textoSecundario">
+              {hora(alerta.fechaHora)}
+            </Text>
+          </XStack>
+          {alerta.descripcion ? (
+            <Paragraph fontSize={14} lineHeight={21} color="$texto">
+              {`“${alerta.descripcion}”`}
+            </Paragraph>
+          ) : (
+            <Text fontSize={13} color="$textoSecundario">
+              No escribió nada.
+            </Text>
+          )}
+          <XStack gap={16} flexWrap="wrap" items="center">
+            <Nota>
+              {alerta.cantidadAfectados === null
+                ? 'No dijo cuántas personas'
+                : `Dijo ${alerta.cantidadAfectados === 1 ? '1 persona' : `${alerta.cantidadAfectados} personas`}`}
+            </Nota>
+            <Nota>{`Ubicación ${TEXTO_ORIGEN_UBICACION[alerta.origenUbicacion].toLowerCase()}`}</Nota>
+            <EnlaceMapa ubicacion={alerta} texto="Ver en el mapa" />
+            {alerta.estado === 'CANCELADA' ? (
+              <Nota>
+                {[
+                  `${TEXTO_ESTADO_ALERTA[alerta.estado]}${alerta.horaCancelacion ? ` a las ${hora(alerta.horaCancelacion)}` : ''}`,
+                  alerta.motivoCancelacion ? TEXTO_MOTIVO_CANCELACION_ALERTA[alerta.motivoCancelacion] : null,
+                  alerta.emisorEsPaciente === null ? null : textoEmisorEsPaciente(alerta.emisorEsPaciente),
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </Nota>
+            ) : null}
+          </XStack>
+        </YStack>
+      ))}
+    </YStack>
+  )
+}
+
+type PropsSalida = {
+  atencion: AtencionDeIncidente
+  casoAbierto: boolean
+  onResolver: (cierre: CierreDesdeLaCentral) => void
+}
+
+/**
+ * Una ambulancia en el caso: en qué está, quién responde por ella y la hora de cada paso. Si la tripulación no puede
+ * cerrar su salida, la central la resuelve desde acá. Terminada, se cobra.
+ */
+function SalidaDeAmbulancia({ atencion, casoAbierto, onResolver }: PropsSalida) {
+  const cierre = ocupaLaUnidad(atencion) ? cierreSegunEstado(atencion.estado) : null
+  const pasos: { nombre: string; hora: string | null }[] = [
+    { nombre: 'Salió', hora: atencion.horaToma },
+    { nombre: 'Llegó', hora: atencion.horaLlegada },
+    { nombre: 'Paciente a bordo', hora: atencion.horaRecogida },
+    { nombre: 'En el destino', hora: atencion.horaLlegadaHospital },
+    { nombre: 'Entregó', hora: atencion.horaEntrega },
+  ]
+  if (atencionResuelta(atencion.estado)) {
+    pasos.push({ nombre: 'Quedó libre', hora: atencion.horaLiberacion })
+  }
+  const destino = [atencion.centroSalud?.nombre, atencion.destinoDescripcion].filter(Boolean).join(' · ')
+  const paciente = [atencion.nombrePaciente, atencion.documentoPaciente].filter(Boolean).join(' · ')
+
+  return (
+    <YStack gap={10} pt={12} borderTopWidth={1} borderColor="$borde">
+      <XStack items="center" justify="space-between" gap={8} flexWrap="wrap">
+        <Text fontSize={14} fontWeight="600" color="$texto">
+          {nombreDeAmbulancia(atencion.placa)}
+        </Text>
+        <InsigniaEstadoAtencion estado={atencion.estado} conPunto={ocupaLaUnidad(atencion)} />
+      </XStack>
+
+      {atencion.paramedicoResponsable ? (
+        <XStack items="center" gap={8} flexWrap="wrap">
+          <Text fontSize={13} color="$texto">
+            {atencion.paramedicoResponsable.nombreCompleto}
+          </Text>
+          <Anchor href={`tel:${atencion.paramedicoResponsable.telefono}`} fontSize={13} fontWeight="500" color="$texto" textDecorationLine="underline">
+            Llamar
+          </Anchor>
+        </XStack>
+      ) : null}
+
+      <XStack flexWrap="wrap" rowGap={8} columnGap={16}>
+        {pasos.map((paso) => (
+          <YStack key={paso.nombre} minW={84}>
+            <Text fontSize={12} color="$textoSecundario">
+              {paso.nombre}
+            </Text>
+            <Text fontFamily="$mono" fontSize={13} color={paso.hora ? '$texto' : '$textoTenue'}>
+              {paso.hora ? hora(paso.hora) : '—'}
+            </Text>
+          </YStack>
+        ))}
+      </XStack>
+
+      {atencion.estado === 'SIN_TRASLADO' && atencion.motivoSinTraslado ? (
+        <Nota>{`Sin traslado: ${TEXTO_MOTIVO_SIN_TRASLADO[atencion.motivoSinTraslado]}`}</Nota>
+      ) : null}
+      {atencion.estado === 'CANCELADA' && atencion.motivoCancelacion ? (
+        <Nota>{`Cancelada: ${TEXTO_MOTIVO_CANCELACION_ATENCION[atencion.motivoCancelacion]}`}</Nota>
+      ) : null}
+      {paciente ? <Nota>{`Paciente: ${paciente}`}</Nota> : null}
+      {destino ? <Nota>{`Destino: ${destino}`}</Nota> : null}
+      {/* El último paso lo marcó la central y no la tripulación: su hora es la del cierre, no la real. */}
+      {atencion.cerradaPor ? <Nota>{`La cerró la central (${atencion.cerradaPor})`}</Nota> : null}
+
+      {casoAbierto && cierre ? (
+        <Button size="$3" self="flex-start" chromeless px={0} onPress={() => onResolver(cierre)}>
+          <Button.Text fontSize={13} fontWeight="500" color="$texto" textDecorationLine="underline">
+            Resolver salida trabada
+          </Button.Text>
+        </Button>
+      ) : null}
+
+      {/* PB-29: una salida terminada se cobra; cada ambulancia tiene su propio cobro. */}
+      {atencionResuelta(atencion.estado) ? (
+        <YStack gap={6} pt={10} borderTopWidth={1} borderColor="$borde" borderStyle="dashed">
+          <Text fontSize={12} fontWeight="500" color="$textoSecundario">
+            Cobro de esta salida
+          </Text>
+          <CobroDelServicio atencionId={atencion.id} />
+        </YStack>
+      ) : null}
+    </YStack>
+  )
+}
+
+/** Cómo y cuándo terminó el caso, y en cuánto llegó la primera ambulancia. */
+function Cierre({ incidente }: { incidente: IncidenteDetalle }) {
   const llegadas = incidente.atenciones.flatMap((atencion) =>
     atencion.horaLlegada ? [new Date(atencion.horaLlegada).getTime()] : [],
   )
   const primeraLlegada = llegadas.length > 0 ? Math.min(...llegadas) : null
 
   return (
-    <Tarjeta>
-      <XStack flexWrap="wrap" rowGap={20} columnGap={48}>
-        <Dato etiqueta="Estado">
-          <InsigniaEstadoIncidente estado={incidente.estado} />
+    <Tarjeta titulo="Cómo terminó">
+      <XStack flexWrap="wrap" rowGap={14} columnGap={24}>
+        <Dato etiqueta="Se cerró">
+          <Valor>{incidente.fechaHoraCierre ? fechaHoraCorta(incidente.fechaHoraCierre) : '—'}</Valor>
+          {incidente.motivoCierre ? <Nota>{TEXTO_MOTIVO_CIERRE[incidente.motivoCierre]}</Nota> : null}
+          {/* Solo si lo cerró la central: los que se cierran solos no tienen a quién nombrar. */}
+          <Nota>{incidente.cerradoPor ? `Lo cerró ${incidente.cerradoPor}` : 'Se cerró solo, con lo que hicieron las ambulancias'}</Nota>
+          {incidente.detalleCierre ? <Nota>{incidente.detalleCierre}</Nota> : null}
         </Dato>
-        {incidente.prioridad ? (
-          <Dato etiqueta="Prioridad">
-            <InsigniaPrioridad prioridad={incidente.prioridad} />
-          </Dato>
-        ) : null}
-        <Dato etiqueta="Primera alerta">
-          <Valor>{fechaHora(incidente.fechaHoraCreacion)}</Valor>
-        </Dato>
-        {abierto ? (
-          <Dato etiqueta="Abierto hace">
-            <Valor>{tiempoTranscurrido(incidente.fechaHoraCreacion, ahora)}</Valor>
-          </Dato>
-        ) : (
-          <Dato etiqueta="Cierre">
-            <Valor>{incidente.fechaHoraCierre ? fechaHora(incidente.fechaHoraCierre) : '—'}</Valor>
-            {incidente.motivoCierre ? <Nota>{TEXTO_MOTIVO_CIERRE[incidente.motivoCierre]}</Nota> : null}
-            {/* Solo si lo cerró la central: los que se cierran solos no tienen a quién nombrar. */}
-            {incidente.cerradoPor ? <Nota>Lo cerró {incidente.cerradoPor}</Nota> : null}
-            {incidente.detalleCierre ? <Nota>{incidente.detalleCierre}</Nota> : null}
-          </Dato>
-        )}
-        <Dato etiqueta="Primera unidad en el lugar">
+        <Dato etiqueta="Tiempo de respuesta">
           {primeraLlegada === null ? (
-            <Valor tenue>{abierto ? 'Todavía ninguna' : 'Ninguna llegó'}</Valor>
+            <Valor tenue>Ninguna llegó</Valor>
           ) : (
-            <Valor>{tiempoTranscurrido(incidente.fechaHoraCreacion, primeraLlegada)} después de la alerta</Valor>
+            <Valor>{tiempoTranscurrido(incidente.fechaHoraCreacion, primeraLlegada)}</Valor>
           )}
-        </Dato>
-        <Dato etiqueta="Personas afectadas">
-          {incidente.cantidadAfectados === null ? (
-            <Valor tenue>Sin reportar</Valor>
-          ) : (
-            <Valor>{incidente.cantidadAfectados}</Valor>
-          )}
-        </Dato>
-        <Dato etiqueta="Unidades">
-          {incidente.unidades.length === 0 ? <Valor tenue>Ninguna</Valor> : <Valor mono>{incidente.unidades.join(', ')}</Valor>}
-          {abierto && incidente.unidadesAcudiendo > 0 ? <Nota>{incidente.unidadesAcudiendo} acudiendo ahora</Nota> : null}
-        </Dato>
-        <Dato etiqueta="Lugar">
-          <Valor mono>
-            {incidente.latitud.toFixed(5)}, {incidente.longitud.toFixed(5)}
-          </Valor>
-          <EnlaceMapa ubicacion={incidente} />
+          <Nota>De la primera alerta a la primera ambulancia en el lugar</Nota>
         </Dato>
       </XStack>
     </Tarjeta>
-  )
-}
-
-function TablaAlertas({ alertas }: { alertas: AlertaDeIncidente[] }) {
-  return (
-    <Tabla columnas={COLUMNAS_ALERTAS}>
-      {alertas.length === 0 ? (
-        <TablaVacia>Este incidente no tiene alertas.</TablaVacia>
-      ) : (
-        alertas.map((alerta) => (
-          <Fragment key={alerta.id}>
-            <FilaTabla columnas={COLUMNAS_ALERTAS} alto={64}>
-              <Valor>{fechaHoraCorta(alerta.fechaHora)}</Valor>
-              <YStack flex={1} minW={0}>
-                <Valor>{alerta.emisor.nombreCompleto}</Valor>
-                <Nota>{alerta.emisor.telefono}</Nota>
-              </YStack>
-              {alerta.descripcion ? (
-                <Paragraph flex={1} minW={0} fontSize={14} lineHeight={20} color="$texto">
-                  {alerta.descripcion}
-                </Paragraph>
-              ) : (
-                <Valor tenue>Sin describir</Valor>
-              )}
-              {alerta.cantidadAfectados === null ? <Valor tenue>—</Valor> : <Valor>{alerta.cantidadAfectados}</Valor>}
-              <YStack items="flex-start">
-                <Valor>{TEXTO_ORIGEN_UBICACION[alerta.origenUbicacion]}</Valor>
-                <EnlaceMapa ubicacion={alerta} />
-              </YStack>
-              <Valor>{TEXTO_ESTADO_ALERTA[alerta.estado]}</Valor>
-            </FilaTabla>
-            {alerta.estado === 'CANCELADA' ? <RetiroDeAlerta alerta={alerta} /> : null}
-          </Fragment>
-        ))
-      )}
-    </Tabla>
-  )
-}
-
-/** Cuándo y por qué el ciudadano retiró su pedido. Va debajo de la fila de la alerta, sin borde, como parte de ella. */
-function RetiroDeAlerta({ alerta }: { alerta: AlertaDeIncidente }) {
-  return (
-    <XStack flexWrap="wrap" rowGap={16} columnGap={48} px={24} pb={16}>
-      <Dato etiqueta="Se retiró">
-        {alerta.horaCancelacion ? (
-          <Valor>{fechaHoraCorta(alerta.horaCancelacion)}</Valor>
-        ) : (
-          <Valor tenue>Sin datos</Valor>
-        )}
-      </Dato>
-      <Dato etiqueta="Motivo">
-        {alerta.motivoCancelacion ? (
-          <Valor>{TEXTO_MOTIVO_CANCELACION_ALERTA[alerta.motivoCancelacion]}</Valor>
-        ) : (
-          <Valor tenue>Sin datos</Valor>
-        )}
-        {alerta.emisorEsPaciente === null ? null : <Nota>{textoEmisorEsPaciente(alerta.emisorEsPaciente)}</Nota>}
-      </Dato>
-    </XStack>
-  )
-}
-
-function Atenciones({ atenciones, abierto }: { atenciones: AtencionDeIncidente[]; abierto: boolean }) {
-  if (atenciones.length === 0) {
-    return (
-      <Tarjeta>
-        <Text fontSize={14} color="$textoSecundario" text="center" py={12}>
-          {abierto ? 'Todavía ninguna unidad tomó este incidente.' : 'Ninguna unidad tomó este incidente.'}
-        </Text>
-      </Tarjeta>
-    )
-  }
-  return (
-    <YStack gap={12}>
-      {atenciones.map((atencion) => (
-        <TarjetaAtencion key={atencion.id} atencion={atencion} />
-      ))}
-    </YStack>
-  )
-}
-
-type Hito = {
-  nombre: string
-  hora: string | null
-  ubicacion?: Ubicacion | null
-  nota?: string
-  /** Qué decir mientras el hito no ocurrió, cuando "Pendiente" se queda corto. */
-  pendiente?: string
-}
-
-function TarjetaAtencion({ atencion }: { atencion: AtencionDeIncidente }) {
-  const cancelada = atencion.estado === 'CANCELADA'
-  const sinTraslado = atencion.estado === 'SIN_TRASLADO'
-  const hitos: Hito[] = [
-    { nombre: 'Llegó al lugar', hora: atencion.horaLlegada, ubicacion: atencion.ubicacionLlegada },
-    { nombre: 'Paciente a bordo', hora: atencion.horaRecogida, ubicacion: atencion.ubicacionRecogida },
-    { nombre: 'Llegó al destino', hora: atencion.horaLlegadaHospital, ubicacion: atencion.ubicacionLlegadaHospital },
-    { nombre: 'Entregó al paciente', hora: atencion.horaEntrega, ubicacion: atencion.ubicacionEntrega },
-  ]
-  // Una salida que se cortó ya no tiene hitos pendientes: quedan los que ocurrieron y cómo terminó.
-  const visibles = cancelada || sinTraslado ? hitos.filter((hito) => hito.hora !== null) : hitos
-  if (sinTraslado) {
-    visibles.push({
-      nombre: 'Terminó sin traslado',
-      hora: atencion.horaSinTraslado,
-      ubicacion: atencion.ubicacionSinTraslado,
-      nota: atencion.motivoSinTraslado ? TEXTO_MOTIVO_SIN_TRASLADO[atencion.motivoSinTraslado] : undefined,
-    })
-  }
-  if (cancelada) {
-    visibles.push({
-      nombre: 'Cancelada',
-      hora: atencion.horaCancelacion,
-      nota: atencion.motivoCancelacion ? TEXTO_MOTIVO_CANCELACION_ATENCION[atencion.motivoCancelacion] : undefined,
-    })
-  }
-  // Terminar la salida no desocupa la ambulancia: hasta que se libera no puede recibir otra emergencia.
-  if (atencionResuelta(atencion.estado)) {
-    visibles.push({ nombre: 'Unidad liberada', hora: atencion.horaLiberacion, pendiente: 'La unidad sigue ocupada' })
-  }
-  const paciente = [atencion.nombrePaciente, atencion.documentoPaciente].filter(Boolean).join(' · ')
-  const destino = [atencion.centroSalud?.nombre, atencion.destinoDescripcion].filter(Boolean).join(' · ')
-
-  return (
-    <Tarjeta>
-      <YStack gap={18}>
-        <XStack items="center" gap={12} flexWrap="wrap">
-          <Text fontFamily="$mono" fontSize={15} fontWeight="600" color="$texto">
-            {atencion.placa}
-          </Text>
-          {/* El punto dice que la ambulancia sigue tomada, aunque ya haya entregado al paciente. */}
-          <InsigniaEstadoAtencion estado={atencion.estado} conPunto={ocupaLaUnidad(atencion)} />
-          {/* El último paso lo marcó la central y no la tripulación: su hora es la del cierre, no la real, y así se
-              sabe a quién preguntarle. */}
-          {atencion.cerradaPor ? (
-            <Text fontSize={13} color="$textoSecundario">
-              La cerró la central ({atencion.cerradaPor})
-            </Text>
-          ) : null}
-        </XStack>
-
-        <XStack flexWrap="wrap" rowGap={16} columnGap={48}>
-          <Dato etiqueta="Tomó el caso">
-            <Valor>{fechaHoraCorta(atencion.horaToma)}</Valor>
-          </Dato>
-          {visibles.map((hito) => (
-            <Dato key={hito.nombre} etiqueta={hito.nombre}>
-              {hito.hora ? (
-                <>
-                  <Valor>{fechaHoraCorta(hito.hora)}</Valor>
-                  <Nota>{tiempoTranscurrido(atencion.horaToma, new Date(hito.hora).getTime())} después de tomarlo</Nota>
-                </>
-              ) : (
-                <Valor tenue>{hito.pendiente ?? 'Pendiente'}</Valor>
-              )}
-              {hito.nota ? <Nota>{hito.nota}</Nota> : null}
-              {hito.ubicacion ? <EnlaceMapa ubicacion={hito.ubicacion} /> : null}
-            </Dato>
-          ))}
-        </XStack>
-
-        <XStack flexWrap="wrap" rowGap={16} columnGap={48} pt={16} borderTopWidth={1} borderColor="$borde">
-          {atencion.paramedicoResponsable ? (
-            <Dato etiqueta="Paramédico responsable">
-              <Valor>{atencion.paramedicoResponsable.nombreCompleto}</Valor>
-              <Nota>{atencion.paramedicoResponsable.telefono}</Nota>
-            </Dato>
-          ) : null}
-          <Dato etiqueta="Paciente">{paciente ? <Valor>{paciente}</Valor> : <Valor tenue>Sin datos</Valor>}</Dato>
-          {/* Una cancelada no va a entregar a nadie: la línea de la cancelación, con su motivo, ya dice cómo terminó. */}
-          {cancelada ? null : (
-            <Dato etiqueta="Destino">
-              {destino ? (
-                <Valor>{destino}</Valor>
-              ) : (
-                <Valor tenue>
-                  {sinTraslado ? 'No hubo traslado' : atencion.horaEntrega ? 'Sin datos' : 'Todavía no se entrega'}
-                </Valor>
-              )}
-            </Dato>
-          )}
-        </XStack>
-
-        {/* PB-29: una salida terminada se cobra. Una cancelada o en curso, todavía no. */}
-        {atencionResuelta(atencion.estado) ? (
-          <YStack gap={8} pt={16} borderTopWidth={1} borderColor="$borde">
-            <Text fontSize={13} color="$textoSecundario">
-              Cobro
-            </Text>
-            <CobroDelServicio atencionId={atencion.id} />
-          </YStack>
-        ) : null}
-      </YStack>
-    </Tarjeta>
-  )
-}
-
-/** Abre el punto en Google Maps, en otra pestaña. */
-function EnlaceMapa({ ubicacion }: { ubicacion: Ubicacion }) {
-  return (
-    <Anchor
-      href={`https://www.google.com/maps/search/?api=1&query=${ubicacion.latitud},${ubicacion.longitud}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      fontSize={13}
-      lineHeight={20}
-      fontWeight="500"
-      color="$primarioPresionado"
-      hoverStyle={{ textDecorationLine: 'underline' }}
-    >
-      Ver en Google Maps
-    </Anchor>
   )
 }

@@ -4,7 +4,7 @@ import { Button, Dialog, ScrollView, Spinner, Text, XStack, YStack } from 'tamag
 import { hora } from '../../shared/formato/fechas'
 import { Insignia, type TonoInsignia } from '../../shared/ui/Insignia'
 import type { AlertaDeIncidente } from '../incidentes/api'
-import { Nota, Seccion } from '../incidentes/PiezasDelDetalle'
+import { Nota } from '../incidentes/PiezasDelDetalle'
 import type { EstadoEvidencia, EvidenciaDelIncidente, LecturaEvidencia, MomentoDelVideo } from './api'
 import { lecturaEvidenciaQuery, lecturaVencida } from './queries'
 import { TEXTO_ESTADO_EVIDENCIA, TEXTO_MODALIDAD, textoDe } from './textos'
@@ -37,8 +37,7 @@ type Props = {
  */
 export function EvidenciasDelIncidente({ evidencias, usadas, alertas }: Props) {
   return (
-    <Seccion titulo={`Evidencias (${evidencias.length})`}>
-      <XStack flexWrap="wrap" gap={12}>
+    <XStack flexWrap="wrap" gap={12}>
         {evidencias.map((evidencia) => (
           <TarjetaEvidencia
             key={evidencia.evidenciaId}
@@ -47,8 +46,7 @@ export function EvidenciasDelIncidente({ evidencias, usadas, alertas }: Props) {
             alerta={alertas.find((alerta) => alerta.id === evidencia.alertaId)}
           />
         ))}
-      </XStack>
-    </Seccion>
+    </XStack>
   )
 }
 
@@ -60,7 +58,7 @@ type PropsTarjeta = {
 
 function TarjetaEvidencia({ evidencia, usada, alerta }: PropsTarjeta) {
   const titulo = `${textoDe(TEXTO_MODALIDAD, evidencia.modalidad)} de ${
-    alerta ? `${alerta.emisor.nombreCompleto} (${hora(alerta.fechaHora)})` : `la alerta #${evidencia.alertaId}`
+    alerta ? `${alerta.emisor.nombreCompleto} (${hora(alerta.fechaHora)})` : 'otra alerta'
   }`
   const video = useRef<HTMLVideoElement>(null)
   const momentos = evidencia.modalidad === 'VIDEO' ? (evidencia.lineaDeTiempo ?? []) : []

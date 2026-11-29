@@ -1,9 +1,8 @@
 import { useForm } from '@tanstack/react-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Button, Dialog, Input, Label, Paragraph, Spinner, TextArea, XStack, YStack, useToastController } from 'tamagui'
+import { Button, Input, Label, Paragraph, Spinner, Text, TextArea, XStack, YStack, useToastController } from 'tamagui'
 import { z } from 'zod'
 import { mensajeDeError } from '../../shared/api/cliente'
-import { BotonPrimario } from '../../shared/ui/botones'
 import { MensajeDeCampo, textoDeErrores } from '../../shared/ui/EstadosDeCarga'
 import { OpcionElegible } from '../../shared/ui/OpcionElegible'
 import { ESTADOS_ELEGIBLES, MODALIDADES_PAGO, type CobroDeServicio, type ModalidadPago } from './api'
@@ -31,9 +30,9 @@ type Props = {
 
 /**
  * PB-29: registrar el cobro de un servicio terminado o, si ya lo tiene, ajustarlo. El ajuste pide motivo, y el
- * backend guarda lo que había. Se monta solo al abrirlo.
+ * backend guarda lo que había. Se abre debajo del cobro, en el mismo lugar: nada flota sobre el caso.
  */
-export function DialogoCobro({ servicio, onCerrar }: Props) {
+export function FormularioDeCobro({ servicio, onCerrar }: Props) {
   const queryClient = useQueryClient()
   const toast = useToastController()
   const registrar = useMutation(registrarCobroMutation(queryClient))
@@ -53,6 +52,11 @@ export function DialogoCobro({ servicio, onCerrar }: Props) {
     onSubmit: async ({ value }) => {
       const v = esquema.parse(value)
       const datos = { modalidad: v.modalidad, importe: Number(v.importe.replace(',', '.')), estado: v.estado }
+      // El backend rechaza un ajuste que no cambia nada: se avisa antes de mandarlo.
+      if (cobro && cobro.modalidad === datos.modalidad && cobro.importe === datos.importe && cobro.estado === datos.estado) {
+        toast.show('No cambiaste nada', { message: 'Cambia el importe, quién paga o el estado para ajustar el cobro.' })
+        return
+      }
       try {
         if (cobro) {
           await ajustar.mutateAsync({ cobroId: cobro.id, datos: { ...datos, motivo: v.motivo } })
@@ -70,34 +74,17 @@ export function DialogoCobro({ servicio, onCerrar }: Props) {
   })
 
   return (
-    <Dialog modal open onOpenChange={(abierto) => (abierto ? undefined : onCerrar())}>
-      <Dialog.Portal>
-        <Dialog.Overlay key="overlay" bg="$velo" transition="quick" enterStyle={{ opacity: 0 }} exitStyle={{ opacity: 0 }} />
-        <Dialog.Content
-          key="content"
-          width={500}
-          maxW="92%"
-          p={24}
-          gap={18}
-          rounded={14}
-          bg="$superficie"
-          borderWidth={1}
-          borderColor="$borde"
-          elevate
-          transition="quick"
-          enterStyle={{ opacity: 0, y: -12, scale: 0.97 }}
-          exitStyle={{ opacity: 0, y: 8, scale: 0.97 }}
-        >
-          <YStack gap={6}>
-            <Dialog.Title color="$texto" fontSize={18} lineHeight={26} fontWeight="600">
+    <YStack gap={16} p={16} rounded={12} borderWidth={1} borderColor="$bordeFuerte" bg="$superficie">
+          <YStack gap={4}>
+            <Text color="$texto" fontSize={16} lineHeight={22} fontWeight="600">
               {ajustando ? 'Ajustar el cobro' : 'Registrar el cobro'}
-            </Dialog.Title>
-            <Dialog.Description color="$textoSecundario" fontSize={14} lineHeight={20}>
+            </Text>
+            <Paragraph color="$textoSecundario" fontSize={13} lineHeight={19}>
               {tarifaDeReferencia
                 ? `Tarifa de referencia del día del servicio: ${bolivianos(tarifaDeReferencia.monto)}.`
                 : 'No había tarifa de referencia cargada para el día del servicio.'}{' '}
               El cobro no cambia cómo terminó el servicio.
-            </Dialog.Description>
+            </Paragraph>
           </YStack>
 
           <form.Field name="modalidad">
@@ -122,10 +109,10 @@ export function DialogoCobro({ servicio, onCerrar }: Props) {
             )}
           </form.Field>
 
-          <XStack gap={12} items="flex-start">
+          <XStack gap={12} items="flex-start" flexWrap="wrap">
             <form.Field name="importe">
               {(campo) => (
-                <YStack gap={6} flex={1}>
+                <YStack gap={6} flex={1} minW={160}>
                   <Label htmlFor="importe" color="$texto" fontSize={13} fontWeight="500">
                     Importe (Bs)
                   </Label>
@@ -145,7 +132,7 @@ export function DialogoCobro({ servicio, onCerrar }: Props) {
             </form.Field>
             <form.Field name="estado">
               {(campo) => (
-                <YStack gap={6} flex={1}>
+                <YStack gap={6} flex={1} minW={160}>
                   <Label color="$texto" fontSize={13} fontWeight="500">
                     Estado
                   </Label>
@@ -192,26 +179,28 @@ export function DialogoCobro({ servicio, onCerrar }: Props) {
 
           <form.Subscribe selector={(estado) => [estado.isSubmitting] as const}>
             {([enviando]) => (
-              <XStack gap={8} justify="flex-end">
-                <Button size="$4" variant="outlined" disabled={enviando} onPress={onCerrar}>
-                  Cancelar
-                </Button>
-                <BotonPrimario
+              <XStack gap={8} flexWrap="wrap">
+                {/* Oscuro y no rojo: cobrar no es una decisión de la operación. */}
+                <Button
                   size="$4"
+                  bg="$texto"
+                  borderColor="$texto"
+                  hoverStyle={{ bg: '$fueraServicioTexto' }}
                   disabled={enviando}
                   opacity={enviando ? 0.6 : 1}
-                  icon={enviando ? <Spinner size="small" color="$primarioTexto" /> : undefined}
+                  icon={enviando ? <Spinner size="small" color="$superficie" /> : undefined}
                   onPress={() => {
                     form.handleSubmit().catch(() => {})
                   }}
                 >
-                  <Button.Text color="$primarioTexto">{ajustando ? 'Guardar el ajuste' : 'Registrar'}</Button.Text>
-                </BotonPrimario>
+                  <Button.Text color="$superficie">{ajustando ? 'Guardar el ajuste' : 'Registrar cobro'}</Button.Text>
+                </Button>
+                <Button size="$4" variant="outlined" disabled={enviando} onPress={onCerrar}>
+                  Cancelar
+                </Button>
               </XStack>
             )}
           </form.Subscribe>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog>
+    </YStack>
   )
 }

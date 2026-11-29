@@ -1,28 +1,18 @@
 import { useForm } from '@tanstack/react-form'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  Button,
-  Dialog,
-  Input,
-  Label,
-  Paragraph,
-  ScrollView,
-  Spinner,
-  Text,
-  XStack,
-  YStack,
-  useToastController,
-} from 'tamagui'
+import { Button, Input, Label, Paragraph, Spinner, Text, XStack, YStack, useToastController } from 'tamagui'
 import { z } from 'zod'
 import { codigoDeError, mensajeDeError } from '../../shared/api/cliente'
+import type { EstadoAtencion } from '../../shared/atencion/api'
 import { TEXTO_ESTADO_ATENCION } from '../../shared/atencion/textos'
+import { nombreDeAmbulancia } from '../../shared/formato/ambulancia'
 import { BotonPrimario } from '../../shared/ui/botones'
 import { MensajeDeCampo, textoDeErrores } from '../../shared/ui/EstadosDeCarga'
 import { OpcionElegible } from '../../shared/ui/OpcionElegible'
+import { PanelLateral } from '../../shared/ui/PanelLateral'
 import { centrosSaludQuery } from '../centros-salud/queries'
-import type { AtencionEnCurso, CerrarAtencion, CierreDesdeLaCentral, OrigenAtencion } from './api'
+import type { CerrarAtencion, CierreDesdeLaCentral, OrigenAtencion } from './api'
 import { cerrarAtencionMutation } from './queries'
-import { TEXTO_ORIGEN } from './textos'
 
 /** Sin centro ni destino escrito, la atención se queda con el destino que ya tenía. */
 const DESTINO_QUE_TENIA = 'que-tenia'
@@ -48,9 +38,12 @@ const ACCION: Record<CierreDesdeLaCentral, { nombre: string; hecho: string }> = 
   LIBERAR: { nombre: 'Liberar la unidad', hecho: 'Unidad liberada' },
 }
 
+/** Lo que hace falta de la salida, venga del monitoreo o del detalle de un caso. */
+export type SalidaPorCerrar = { id: number; origen: OrigenAtencion; estado: EstadoAtencion }
+
 type Props = {
-  atencion: AtencionEnCurso
-  /** El que corresponde al estado en que estaba la atención al abrir el diálogo. */
+  atencion: SalidaPorCerrar
+  /** El que corresponde al estado en que estaba la atención al abrir el panel. */
   cierre: CierreDesdeLaCentral
   placa: string
   onCerrar: () => void
@@ -63,9 +56,10 @@ type Props = {
  * había resuelto. Por defecto la unidad queda fuera de servicio: a una unidad con la que no se habla no hay que
  * mandarle otro trabajo.
  *
- * Se monta solo al abrirlo, así el formulario siempre arranca con las opciones por defecto.
+ * Se monta solo al abrirlo, así el formulario siempre arranca con las opciones por defecto. Va en un panel al costado
+ * y no en un diálogo: la pantalla sigue a la vista.
  */
-export function DialogoCerrarAtencion({ atencion, cierre, placa, onCerrar }: Props) {
+export function PanelCerrarAtencion({ atencion, cierre, placa, onCerrar }: Props) {
   const queryClient = useQueryClient()
   const toast = useToastController()
   const cerrar = useMutation(cerrarAtencionMutation(queryClient))
@@ -89,8 +83,8 @@ export function DialogoCerrarAtencion({ atencion, cierre, placa, onCerrar }: Pro
         await cerrar.mutateAsync({ atencionId: atencion.id, datos })
         toast.show(ACCION[cierre].hecho, {
           message: dejarDisponible
-            ? `${placa} quedó disponible.`
-            : `${placa} quedó fuera de servicio hasta que la tripulación la reactive.`,
+            ? `La ${nombreDeAmbulancia(placa)} quedó disponible.`
+            : `La ${nombreDeAmbulancia(placa)} quedó fuera de servicio hasta que la tripulación la reactive.`,
         })
         onCerrar()
       } catch (error) {
@@ -104,45 +98,17 @@ export function DialogoCerrarAtencion({ atencion, cierre, placa, onCerrar }: Pro
     },
   })
 
-  const trabajo = `${TEXTO_ORIGEN[atencion.origen]} #${atencion.incidenteId ?? atencion.trasladoId}`
   const queTenia =
     atencion.origen === 'TRASLADO'
       ? { titulo: 'El destino del traslado', detalle: 'El que se pidió al programarlo.' }
       : { titulo: 'Sin indicar', detalle: 'No se registra dónde lo entregó.' }
 
   return (
-    <Dialog modal open onOpenChange={(abierto) => (abierto ? undefined : onCerrar())}>
-      <Dialog.Portal>
-        <Dialog.Overlay key="overlay" bg="$velo" transition="quick" enterStyle={{ opacity: 0 }} exitStyle={{ opacity: 0 }} />
-        <Dialog.Content
-          key="content"
-          width={480}
-          maxW="92%"
-          // Con el catálogo de centros, el diálogo puede quedar más alto que la ventana: se acota y lo del medio
-          // scrollea, así el título y los botones siempre se ven.
-          maxH="90vh"
-          p={24}
-          gap={20}
-          rounded={14}
-          bg="$superficie"
-          borderWidth={1}
-          borderColor="$borde"
-          elevate
-          transition="quick"
-          enterStyle={{ opacity: 0, y: -12, scale: 0.97 }}
-          exitStyle={{ opacity: 0, y: 8, scale: 0.97 }}
-        >
-          <YStack gap={6}>
-            <Dialog.Title color="$texto" fontSize={18} lineHeight={26} fontWeight="600">
-              Cerrar la atención de {placa}
-            </Dialog.Title>
-            <Dialog.Description color="$textoSecundario" fontSize={14} lineHeight={20} numberOfLines={2}>
-              {trabajo}
-              {atencion.etiqueta ? ` · ${atencion.etiqueta}` : ''} · {TEXTO_ESTADO_ATENCION[atencion.estado]}
-            </Dialog.Description>
-          </YStack>
-
-          <ScrollView shrink={1}>
+    <PanelLateral
+      titulo="Resolver una salida trabada"
+      descripcion={`${nombreDeAmbulancia(placa)} · ${TEXTO_ESTADO_ATENCION[atencion.estado]}`}
+      onCerrar={onCerrar}
+    >
             <YStack gap={16}>
               <XStack px={12} py={10} rounded={10} bg="$enAtencionTinte">
                 <Paragraph fontSize={13} lineHeight={19} color="$enAtencionTexto">
@@ -252,8 +218,15 @@ export function DialogoCerrarAtencion({ atencion, cierre, placa, onCerrar }: Pro
                   </YStack>
                 )}
               </form.Field>
+              <YStack gap={2} p={12} rounded={10} bg="$fondo">
+                <Text fontSize={12} fontWeight="600" color="$textoSecundario">
+                  Qué pasa después
+                </Text>
+                <Paragraph fontSize={13} lineHeight={19} color="$texto">
+                  A la tripulación le llega un aviso de que la central cerró su salida.
+                </Paragraph>
+              </YStack>
             </YStack>
-          </ScrollView>
 
           <form.Subscribe selector={(estado) => [estado.isSubmitting] as const}>
             {([enviando]) => (
@@ -277,9 +250,7 @@ export function DialogoCerrarAtencion({ atencion, cierre, placa, onCerrar }: Pro
               </XStack>
             )}
           </form.Subscribe>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog>
+    </PanelLateral>
   )
 }
 
