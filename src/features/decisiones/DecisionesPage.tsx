@@ -10,6 +10,7 @@ import { Segmentado } from '../../shared/ui/Segmentado'
 import type { Derivacion, EstadoDerivacion } from '../coordinacion/api'
 import { derivacionesPorAtenderQuery, historialDeDerivacionesQuery } from '../coordinacion/queries'
 import { TEXTO_DE_LA_OPCION } from '../coordinacion/textos'
+import { pendientesPorUrgencia, vencidasSinVer } from './orden'
 import { TarjetaDeDecision } from './TarjetaDeDecision'
 import { asuntoDe } from './textos'
 import { Paginacion } from '../../shared/paginacion/Paginacion'
@@ -55,20 +56,29 @@ export function DecisionesPage() {
       (filtro === 'TODAS' || derivacion.estado === filtro),
   )
   const paginado = usePaginaLocal(deHoy, 15, filtro)
+  const pendientes = pendientesPorUrgencia(derivaciones.data ?? [])
+  const vencidas = vencidasSinVer(derivaciones.data ?? [])
+  const paginaDeVencidas = usePaginaLocal(vencidas, 5)
 
   return (
     <>
       <EncabezadoPagina
         titulo="Decisiones"
-        descripcion="El agente coordina solo. Aquí llega lo que necesita de una persona, primero lo más urgente."
+        descripcion="El agente coordina solo. Aquí llega lo que necesita de una persona."
       />
 
       <YStack gap={12} maxW={720}>
+        <H2 color="$texto" fontSize={16} lineHeight={24} fontWeight="600">
+          {pendientes.length === 0 ? 'Esperan tu respuesta' : `Esperan tu respuesta (${pendientes.length})`}
+        </H2>
+        <Paragraph fontSize={13} lineHeight={18} color="$textoSecundario">
+          Primero la emergencia de mayor prioridad y, entre iguales, la que vence antes.
+        </Paragraph>
         {derivaciones.isPending ? (
           <Cargando texto="Cargando las decisiones…" />
         ) : derivaciones.isError ? (
           <ErrorAlCargar error={derivaciones.error} onReintentar={() => derivaciones.refetch()} />
-        ) : derivaciones.data.length === 0 ? (
+        ) : pendientes.length === 0 ? (
           <YStack p={24} rounded={12} borderWidth={1} borderStyle="dashed" borderColor="$bordeFuerte" items="center" gap={4}>
             <Text fontSize={14} fontWeight="600" color="$texto">
               Nada espera respuesta
@@ -78,9 +88,32 @@ export function DecisionesPage() {
             </Paragraph>
           </YStack>
         ) : (
-          derivaciones.data.map((derivacion) => <TarjetaDeDecision key={derivacion.id} derivacion={derivacion} ahora={ahora} />)
+          pendientes.map((derivacion) => <TarjetaDeDecision key={derivacion.id} derivacion={derivacion} ahora={ahora} />)
         )}
       </YStack>
+
+      {vencidas.length > 0 ? (
+        <YStack gap={12} maxW={720}>
+          <H2 color="$texto" fontSize={16} lineHeight={24} fontWeight="600">
+            {`Vencieron sin que nadie las viera (${vencidas.length})`}
+          </H2>
+          <Paragraph fontSize={13} lineHeight={18} color="$textoSecundario">
+            Ya se aplicó la opción segura. Revísalas y márcalas como vistas.
+          </Paragraph>
+          {paginaDeVencidas.visibles.map((derivacion) => (
+            <TarjetaDeDecision key={derivacion.id} derivacion={derivacion} ahora={ahora} />
+          ))}
+          <Paginacion
+            pagina={paginaDeVencidas.pagina}
+            totalPaginas={paginaDeVencidas.totalPaginas}
+            totalElementos={paginaDeVencidas.totalElementos}
+            enEstaPagina={paginaDeVencidas.visibles.length}
+            desde={paginaDeVencidas.desde}
+            nombre={['vencida', 'vencidas']}
+            onIrA={paginaDeVencidas.irA}
+          />
+        </YStack>
+      ) : null}
 
       <YStack render="section" gap={12}>
         <H2 color="$texto" fontSize={16} lineHeight={24} fontWeight="600">
