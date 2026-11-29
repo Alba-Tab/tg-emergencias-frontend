@@ -146,7 +146,7 @@ El panel se mira durante todo un turno, a veces de madrugada, y casi siempre no 
 La densidad es de herramienta de trabajo: tablas con muchas filas, datos en columnas fijas, textos de 12 a 14 px. La personalidad está en la precisión: el tiempo que lleva cada cosa siempre a la vista, las placas y las horas en monoespaciada, palabras del oficio y no de sistema. Es un sistema para emergencias: nada de animaciones de adorno, gradientes ni efectos.
 
 **Key Characteristics:**
-- Neutros fríos de la escala zinc; un solo color de acento, el rojo de alerta, reservado para lo que pide una decisión.
+- Neutros fríos de la escala zinc; dos acentos con trabajos distintos: rojo para lo que pide una decisión y azul para la acción principal de cada pantalla.
 - Tres colores de estado de la flota (verde, ámbar, gris) que nunca se usan para otra cosa.
 - Plano en reposo: superficies con borde de 1 px, sin sombras. Solo lo que flota encima (diálogos, menús) tiene sombra.
 - IBM Plex Sans para todo, IBM Plex Mono para datos que se comparan: placas, horas, teléfonos, tiempos.
@@ -162,6 +162,11 @@ Neutros fríos casi sin color, un rojo de alerta escaso y tres colores de estado
 - **Tinte de alerta** (primarioTinte / primarioTinteOscuro): fondo del encabezado de la franja en alarma, del aviso flotante y del ítem activo del menú.
 - **Texto de alerta** (primarioTinteTexto / primarioTinteTextoOscuro): texto rojo sobre la superficie o sobre el tinte. En oscuro es un rojo claro para llegar a 4,5:1; no se reemplaza por `primarioPresionado`.
 
+### Acción
+- **Azul de acción** (accion, accionPresionado): relleno del botón principal de una pantalla que no pide una decisión (agregar, guardar, seguir), la opción elegida y la tarjeta seleccionada.
+- **Tinte y texto de acción** (accionTinte, accionTexto): botón secundario, el que sigue al principal (Ver, Corregir, Agregar regla).
+- **Segunda serie** (serieDos): solo en gráficos, para la serie que acompaña al azul (traslados al lado de emergencias).
+
 ### Secondary
 - **Verde disponible** (disponible, disponibleTinte, disponibleTexto, disponibleFuerte): unidad disponible y el visto bueno de "Todo cubierto". El fuerte es para rellenos con texto blanco encima, como los pines.
 - **Ámbar en atención** (enAtencion, enAtencionTinte, enAtencionTexto, enAtencionFuerte): unidad atendiendo, y el tiempo de un paso que ya se estiró.
@@ -176,7 +181,9 @@ Neutros fríos casi sin color, un rojo de alerta escaso y tres colores de estado
 ### Named Rules
 **The Red Means Decide Rule.** El rojo de alerta aparece solo donde el operador tiene que decidir algo. Si un elemento rojo no pide una decisión, va en otro color.
 
-**The State Colors Are Vocabulary Rule.** Verde, ámbar y gris significan disponible, en atención y fuera de servicio en toda la app. No se reutilizan para éxito, advertencia o deshabilitado genéricos.
+**The State Colors Are Vocabulary Rule.** Verde puede trabajar o se resolvió, ámbar está a medio camino o le falta un paso, gris está parado o no hizo falta. Valen para la flota, el personal (De turno, Lista, Falta activar) y los estados finales de los reportes. No se usan como adorno.
+
+**The Blue Acts, Red Decides Rule.** Una pantalla tiene un solo botón relleno: rojo si lo que hace es responder una decisión o algo que no se deshace, azul si no. Elegir una opción tampoco es una alerta: va en azul.
 
 ## Typography
 
@@ -202,7 +209,11 @@ Neutros fríos casi sin color, un rojo de alerta escaso y tres colores de estado
 El panel tiene un menú lateral fijo y el contenido a la derecha, con márgenes que se achican con la pantalla: 40 px en monitores grandes, 32 en laptops (de 1280 a 1535 px) y 24 por debajo de 1280. Tiene que funcionar bien desde 1024 px de ancho; por debajo se puede usar, pero no se cuida.
 
 - **Menú lateral:** 248 px con nombres desde 1280 px. Por debajo se pliega a una columna de íconos de 80 px; los nombres siguen en `title` y `aria-label`.
-- **Pantallas de listado** (Flota, Personal, Incidentes, Traslados): encabezado y tabla que crece con su contenido; la página scrollea.
+- **Marco:** mide justo la ventana. El menú y la barra de decisiones no se mueven; scrollea la columna de la pantalla y, si el menú no entra, el menú por dentro.
+- **Encabezado fijo:** si la pantalla tiene acción principal, el encabezado con esa acción se pega arriba al scrollear y muestra un borde inferior al pegarse. Solo la acción principal: las secundarias se quedan en su lugar.
+- **Pantallas de listado** (Flota, Personal, Incidentes, Traslados): encabezado y lista paginada; la página scrollea. Más de 10 a 15 filas, o 12 tarjetas, se reparten en páginas con Anterior y Siguiente.
+- **Tarjetas:** en rejilla de columnas iguales y filas de la misma altura; la última fila no estira sus tarjetas.
+- **Paneles laterales:** se pegan arriba, miden como mucho el alto visible y scrollean por dentro, con su título y Cerrar fijos.
 - **Pantallas de consola** (Centro de control): ocupan justo el alto de la ventana y no scrollean. Arriba lo que está sin resolver, a la izquierda la tabla y a la derecha el mapa con la bitácora. Los paneles reparten el alto con flex y cada uno scrollea por dentro.
 - **Tablas:** columnas de ancho fijo para lo que se compara y una flexible con ancho mínimo. Si la tabla no entra, scrollea de costado; nunca se cortan las celdas. Las columnas que se deducen de otra o están en el detalle se esconden por debajo de 1280 px.
 - **Ritmo:** 24 px entre bloques de una página, 16 entre paneles de una consola, 8 y 12 dentro de un panel. Las filas de tabla miden al menos 60 px, con 24 px de relleno lateral hasta el texto.
@@ -224,10 +235,12 @@ Esquinas apenas redondeadas y una escala corta según el tamaño del elemento: 8
 ## Components
 
 ### Buttons
-- **Shape:** esquinas de control (8px), 36 px de alto.
-- **Primary:** relleno rojo de alerta con texto blanco; uno solo por pantalla o diálogo, para la acción principal.
-- **Hover / Focus:** el primario pasa a rojo presionado; el foco con teclado se ve como contorno.
-- **Contorno:** superficie con borde y texto normal. Es el botón de casi todas las acciones de fila: Ver, Enviar unidad, Asignar.
+Cuatro niveles; de cada uno se ve a simple vista cuál pesa más.
+- **Decisión** (`BotonPrimario`): relleno rojo con texto blanco. Responder una decisión, confirmar algo que no se deshace.
+- **Principal** (`BotonPrincipal`): relleno azul con texto blanco. La acción principal de la pantalla o del panel; una sola.
+- **Secundario** (`BotonSecundario`): tinte azul con texto azul. Lo que sigue al principal y las acciones de fila: Ver, Corregir, Agregar regla.
+- **Terciario:** contorno con texto normal (Cancelar, Volver), o contorno con texto rojo si lleva a una confirmación de peligro (Dar de baja). Cerrar un panel es un ícono sin relleno.
+- **Shape y foco:** esquinas de control (8px), 36 px de alto; al pasar el mouse el relleno se oscurece y el foco con teclado se ve como contorno.
 
 ### Chips
 - **Style:** los contadores de la franja son también filtros: superficie con borde, punto de color de estado, número en semibold y etiqueta en secundario.
@@ -243,6 +256,9 @@ Esquinas apenas redondeadas y una escala corta según el tamaño del elemento: 8
 ### Inputs / Fields
 - **Style:** el Input de Tamagui en tamaño $4, con el tema del panel; los códigos y placas en monoespaciada.
 - **Error / Disabled:** el mensaje de campo va debajo, en texto de alerta, con `role="alert"`.
+
+### Gráficos
+Cada serie con su color fijo (emergencias azul, traslados violeta) y la misma leyenda en la cifra de arriba. Las partes de un total van en una barra apilada con el color de estado de cada parte. Nunca se pintan en negro o gris las series: el gris significa "no hizo falta".
 
 ### Navigation
 - **Style:** columna lateral con ícono y nombre, 40 px de alto por ítem. El activo con tinte de alerta y texto de alerta en semibold. Plegada por debajo de 1280 px: solo íconos, centrados.
@@ -260,8 +276,9 @@ La pieza que define el sistema. Arriba, el titular de la situación y los contad
 - **Do** probar cada pantalla a 1024 y 1280 px, en claro y en oscuro.
 
 ### Don't:
-- **Don't** usar los comandos `bolder`, `delight`, `overdrive`, `animate` ni `colorize` de Impeccable: es un sistema para emergencias.
+- **Don't** animar por adorno. Solo se anima lo que explica cómo funciona algo (el reparto de emergencias), en bucle corto y quieto con movimiento reducido.
 - **Don't** poner enlaces ni teléfonos en rojo: van en texto normal o secundario, subrayados.
 - **Don't** usar `textoTenue` para algo que haya que leer: no llega a 4,5:1.
 - **Don't** agregar sombras a paneles o tarjetas, ni gradientes, ni bordes de color de más de 1 px a un costado.
+- **Don't** poner dos botones rellenos en la misma pantalla o panel.
 - **Don't** dejar que una tabla corte celdas: scroll lateral o columna escondida a propósito.
