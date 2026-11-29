@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { Button, H2, Paragraph, Spinner, Text, XStack, YStack } from 'tamagui'
 import { nombreDeAmbulancia } from '../../shared/formato/ambulancia'
 import { comoDia, fechaHora, tiempoDeSegundos } from '../../shared/formato/fechas'
-import { Cifra } from '../../shared/ui/Cifra'
+import { Cifra, type ColorDeDato } from '../../shared/ui/Cifra'
 import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar, MensajeDeCampo } from '../../shared/ui/EstadosDeCarga'
 import { Segmentado } from '../../shared/ui/Segmentado'
@@ -11,6 +11,8 @@ import { FilaTabla, Tabla, TablaVacia, type ColumnaTabla } from '../../shared/ui
 import { Rejilla } from '../../shared/ui/Rejilla'
 import { TEXTO_ESTADO_INCIDENTE } from '../incidentes/textos'
 import { TEXTO_ESTADO_TRASLADO } from '../traslados/textos'
+import type { EstadoIncidente } from '../incidentes/api'
+import type { EstadoTraslado } from '../traslados/api'
 import type { ReporteDeOperacion } from './api'
 import { descargarCsv } from './csv'
 import { reporteDeOperacionQuery } from './queries'
@@ -21,6 +23,27 @@ const COLUMNAS_UNIDAD: ColumnaTabla[] = [
   { titulo: 'Traslados', ancho: 110, alinearDerecha: true },
   { titulo: 'De la toma a la llegada (mediana)', ancho: 230, alinearDerecha: true },
 ]
+
+/** Cada estado final con el color que ya tiene en la app: verde se resolvió, ámbar sigue abierto, gris no hizo falta. */
+const COLOR_INCIDENTE: Record<EstadoIncidente, ColorDeDato> = {
+  ACTIVO: '$enAtencion',
+  EN_ATENCION: '$enAtencion',
+  ATENDIDO: '$disponible',
+  ATENDIDO_EXTERNAMENTE: '$accion',
+  FALSA_ALARMA: '$fueraServicio',
+  CANCELADO: '$fueraServicio',
+}
+
+/** Rojo solo para el traslado que se quedó sin ambulancia: es lo que hay que revisar. */
+const COLOR_TRASLADO: Record<EstadoTraslado, ColorDeDato> = {
+  PROGRAMADO: '$accion',
+  BUSCANDO_UNIDAD: '$enAtencion',
+  ASIGNADO: '$enAtencion',
+  COMPLETADO: '$disponible',
+  NO_REALIZADO: '$fueraServicio',
+  NO_CUBIERTO: '$primario',
+  CANCELADO: '$fueraServicio',
+}
 
 /** El backend rechaza un período de 366 días o más entre las dos fechas. */
 const DIAS_MAXIMOS = 366
@@ -145,6 +168,7 @@ function Contenido({ reporte }: { reporte: ReporteDeOperacion }) {
       <Rejilla anchoMinimo={180}>
         <Cifra
           etiqueta="Emergencias"
+          color="$accion"
           valor={String(reporte.emergencias.total)}
           detalle={`${porEstado.ATENDIDO} atendidas · ${porEstado.FALSA_ALARMA} falsas alarmas`}
         />
@@ -159,11 +183,13 @@ function Contenido({ reporte }: { reporte: ReporteDeOperacion }) {
         />
         <Cifra
           etiqueta="Traslados"
+          color="$serieDos"
           valor={String(reporte.traslados.total)}
           detalle={`${p.aTiempo} a tiempo · ${p.tarde} tarde · ${p.sinDato} sin dato`}
         />
         <Cifra
           etiqueta="Emergencias sin ambulancia"
+          color={t.sinUnidad > 0 ? '$primario' : '$disponible'}
           valor={String(t.sinUnidad)}
           detalle={`Ninguna la tomó. Otras ${t.sinLlegada} sin llegada registrada.`}
         />
@@ -178,16 +204,26 @@ function Contenido({ reporte }: { reporte: ReporteDeOperacion }) {
           <BarrasDeEstados
             total={reporte.emergencias.total}
             filas={Object.entries(reporte.emergencias.porEstado).map(([estado, n]) => ({
-              etiqueta: TEXTO_ESTADO_INCIDENTE[estado as keyof typeof TEXTO_ESTADO_INCIDENTE],
+              etiqueta: TEXTO_ESTADO_INCIDENTE[estado as EstadoIncidente],
+              color: COLOR_INCIDENTE[estado as EstadoIncidente],
               n,
             }))}
           />
         </Seccion>
         <Seccion titulo="Cómo terminaron los traslados" enFila>
+          <BarraApilada
+            etiqueta="Puntualidad"
+            partes={[
+              { etiqueta: 'A tiempo', n: p.aTiempo, color: '$disponible' },
+              { etiqueta: 'Tarde', n: p.tarde, color: '$enAtencion' },
+              { etiqueta: 'Sin dato', n: p.sinDato, color: '$fueraServicio' },
+            ]}
+          />
           <BarrasDeEstados
             total={reporte.traslados.total}
             filas={Object.entries(reporte.traslados.porEstado).map(([estado, n]) => ({
-              etiqueta: TEXTO_ESTADO_TRASLADO[estado as keyof typeof TEXTO_ESTADO_TRASLADO],
+              etiqueta: TEXTO_ESTADO_TRASLADO[estado as EstadoTraslado],
+              color: COLOR_TRASLADO[estado as EstadoTraslado],
               n,
             }))}
           />
@@ -241,8 +277,8 @@ function BarrasPorDia({ dias }: { dias: ReporteDeOperacion['porDia'] }) {
   return (
     <YStack gap={10}>
       <XStack gap={16} flexWrap="wrap">
-        <Leyenda color="$texto" texto="Emergencias" />
-        <Leyenda color="$textoTenue" texto="Traslados" />
+        <Leyenda color="$accion" texto="Emergencias" />
+        <Leyenda color="$serieDos" texto="Traslados" />
       </XStack>
       <YStack style={{ overflowX: 'auto', overflowY: 'hidden' }}>
         <XStack gap={6} items="flex-end" minW={dias.length * 30}>
@@ -256,8 +292,8 @@ function BarrasPorDia({ dias }: { dias: ReporteDeOperacion['porDia'] }) {
               aria-label={`${diaCorto(dia.dia)}: ${dia.emergencias} emergencias, ${dia.traslados} traslados`}
             >
               <XStack height={ALTO} items="flex-end" gap={2}>
-                <Barra alto={(dia.emergencias / maximo) * ALTO} color="$texto" />
-                <Barra alto={(dia.traslados / maximo) * ALTO} color="$textoTenue" />
+                <Barra alto={(dia.emergencias / maximo) * ALTO} color="$accion" />
+                <Barra alto={(dia.traslados / maximo) * ALTO} color="$serieDos" />
               </XStack>
               <Text fontSize={11} lineHeight={14} color="$textoSecundario" opacity={i % cadaCuantos === 0 ? 1 : 0}>
                 {diaCorto(dia.dia)}
@@ -270,11 +306,11 @@ function BarrasPorDia({ dias }: { dias: ReporteDeOperacion['porDia'] }) {
   )
 }
 
-function Barra({ alto, color }: { alto: number; color: '$texto' | '$textoTenue' }) {
+function Barra({ alto, color }: { alto: number; color: ColorDeDato }) {
   return <YStack width={9} height={Math.max(alto, 1)} bg={color} rounded={2} />
 }
 
-function Leyenda({ color, texto }: { color: '$texto' | '$textoTenue'; texto: string }) {
+function Leyenda({ color, texto }: { color: ColorDeDato; texto: string }) {
   return (
     <XStack items="center" gap={6}>
       <XStack width={10} height={10} rounded={2} bg={color} />
@@ -286,24 +322,57 @@ function Leyenda({ color, texto }: { color: '$texto' | '$textoTenue'; texto: str
 }
 
 /** Cada estado final como una barra del largo de su parte del total, con el número al lado. */
-function BarrasDeEstados({ total, filas }: { total: number; filas: { etiqueta: string; n: number }[] }) {
+function BarrasDeEstados({ total, filas }: { total: number; filas: { etiqueta: string; n: number; color: ColorDeDato }[] }) {
   return (
     <YStack gap={10}>
-      {filas.map(({ etiqueta, n }) => (
+      {filas.map(({ etiqueta, n, color }) => (
         <YStack key={etiqueta} gap={4}>
           <XStack justify="space-between" gap={12}>
-            <Text fontSize={13} color="$texto">
-              {etiqueta}
-            </Text>
+            <XStack items="center" gap={8}>
+              <XStack width={8} height={8} rounded={999} bg={color} />
+              <Text fontSize={13} color="$texto">
+                {etiqueta}
+              </Text>
+            </XStack>
             <Text fontFamily="$mono" fontSize={13} fontWeight="500" color="$texto">
               {n}
             </Text>
           </XStack>
           <XStack height={6} rounded={999} bg="$fondo">
-            <XStack height={6} rounded={999} bg="$texto" width={`${total === 0 ? 0 : (n / total) * 100}%`} />
+            <XStack height={6} rounded={999} bg={color} width={`${total === 0 ? 0 : (n / total) * 100}%`} />
           </XStack>
         </YStack>
       ))}
+    </YStack>
+  )
+}
+
+/** Partes de un total en una sola barra, con la leyenda y los números debajo. */
+function BarraApilada({ etiqueta, partes }: { etiqueta: string; partes: { etiqueta: string; n: number; color: ColorDeDato }[] }) {
+  const total = partes.reduce((suma, parte) => suma + parte.n, 0)
+  return (
+    <YStack gap={8} pb={4}>
+      <Text fontSize={12} fontWeight="600" color="$textoSecundario">
+        {etiqueta}
+      </Text>
+      <XStack height={10} rounded={999} overflow="hidden" bg="$fondo" gap={total === 0 ? 0 : 2}>
+        {partes.map((parte) =>
+          parte.n > 0 ? <XStack key={parte.etiqueta} height={10} bg={parte.color} flexGrow={parte.n} flexBasis={0} /> : null,
+        )}
+      </XStack>
+      <XStack gap={16} flexWrap="wrap">
+        {partes.map((parte) => (
+          <XStack key={parte.etiqueta} items="center" gap={6}>
+            <XStack width={8} height={8} rounded={999} bg={parte.color} />
+            <Text fontSize={12} color="$fueraServicioTexto">
+              {`${parte.etiqueta} `}
+              <Text fontFamily="$mono" fontSize={12} fontWeight="500" color="$texto">
+                {parte.n}
+              </Text>
+            </Text>
+          </XStack>
+        ))}
+      </XStack>
     </YStack>
   )
 }

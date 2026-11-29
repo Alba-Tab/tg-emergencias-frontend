@@ -24,6 +24,8 @@ export const coloresClaro = {
   accionTexto: '#1D4ED8',
   /** Texto sobre el relleno azul. */
   accionSobre: '#FFFFFF',
+  /** Segunda serie de los gráficos (traslados, al lado de las emergencias en azul). Solo en gráficos. */
+  serieDos: '#7C3AED',
 
   fondo: '#F7F7F8',
   superficie: '#FFFFFF',
@@ -58,6 +60,7 @@ export const coloresOscuro: typeof coloresClaro = {
   // El relleno sigue en el 600: con blanco encima da 5,2:1; el 500 se queda en 3,7.
   accionTinte: '#172554',
   accionTexto: '#93C5FD',
+  serieDos: '#A78BFA',
 
   fondo: '#111114',
   superficie: '#1A1A1F',
