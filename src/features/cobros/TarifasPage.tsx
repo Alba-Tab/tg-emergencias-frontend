@@ -16,6 +16,7 @@ import { VolverAAjustes } from '../ajustes/VolverAAjustes'
 import type { Tarifa, TipoServicio } from './api'
 import { registrarTarifaMutation, tarifasQuery } from './queries'
 import { bolivianos, TEXTO_TIPO_SERVICIO } from './textos'
+import { VentanaEmergente } from '../../shared/ui/VentanaEmergente'
 
 const COLUMNAS: ColumnaTabla[] = [
   { titulo: 'Servicio', ancho: 130 },
@@ -171,9 +172,13 @@ function PanelNuevaTarifa({ onCerrar }: { onCerrar: () => void }) {
     })
   }
 
-  if (pedido) {
+  // La confirmación flota encima del formulario, que queda atrás con lo cargado.
+  function confirmacion() {
+    if (!pedido) {
+      return null
+    }
     return (
-      <PanelLateral titulo="Confirmar la nueva tarifa" onCerrar={onCerrar}>
+      <VentanaEmergente titulo="Confirmar la nueva tarifa" onCerrar={() => setPedido(null)} bloqueada={registrar.isPending}>
         <YStack gap={4}>
           <Text fontSize={13} color="$textoSecundario">
             {TEXTO_TIPO_SERVICIO[pedido.tipoServicio]}
@@ -209,93 +214,96 @@ function PanelNuevaTarifa({ onCerrar }: { onCerrar: () => void }) {
             <Button.Text color="$texto">Volver</Button.Text>
           </Button>
         </XStack>
-      </PanelLateral>
+      </VentanaEmergente>
     )
   }
 
   return (
-    <PanelLateral titulo="Nueva tarifa" descripcion="No reemplaza a la anterior: rige desde el día que elijas." onCerrar={onCerrar}>
-      <form.Field name="tipoServicio">
-        {(campo) => (
-          <YStack gap={6}>
-            <Text fontSize={13} fontWeight="500" color="$texto">
-              Servicio
-            </Text>
-            <YStack role="radiogroup" aria-label="Servicio" gap={8}>
-              {(['EMERGENCIA', 'TRASLADO'] as const).map((tipo) => (
-                <OpcionElegible
-                  key={tipo}
-                  titulo={TEXTO_TIPO_SERVICIO[tipo]}
-                  elegida={campo.state.value === tipo}
-                  onElegir={() => campo.handleChange(tipo)}
-                />
-              ))}
+    <>
+      <PanelLateral titulo="Nueva tarifa" descripcion="No reemplaza a la anterior: rige desde el día que elijas." onCerrar={onCerrar}>
+        <form.Field name="tipoServicio">
+          {(campo) => (
+            <YStack gap={6}>
+              <Text fontSize={13} fontWeight="500" color="$texto">
+                Servicio
+              </Text>
+              <YStack role="radiogroup" aria-label="Servicio" gap={8}>
+                {(['EMERGENCIA', 'TRASLADO'] as const).map((tipo) => (
+                  <OpcionElegible
+                    key={tipo}
+                    titulo={TEXTO_TIPO_SERVICIO[tipo]}
+                    elegida={campo.state.value === tipo}
+                    onElegir={() => campo.handleChange(tipo)}
+                  />
+                ))}
+              </YStack>
+              <MensajeDeCampo texto={textoDeErrores(campo.state.meta.errors)} />
             </YStack>
-            <MensajeDeCampo texto={textoDeErrores(campo.state.meta.errors)} />
-          </YStack>
-        )}
-      </form.Field>
+          )}
+        </form.Field>
 
-      <form.Field name="monto">
-        {(campo) => (
-          <YStack gap={6}>
-            <Label htmlFor="monto-tarifa" color="$texto" fontSize={13} fontWeight="500">
-              Monto en bolivianos
-            </Label>
-            <Input
-              id="monto-tarifa"
-              size="$4"
-              fontFamily="$mono"
-              inputMode="decimal"
-              placeholder="350,00"
-              value={campo.state.value}
-              onChange={(e) => campo.handleChange(e.currentTarget.value)}
-              onBlur={campo.handleBlur}
-              borderColor={campo.state.meta.isValid ? '$bordeFuerte' : '$primario'}
-            />
-            <MensajeDeCampo texto={textoDeErrores(campo.state.meta.errors)} />
-          </YStack>
-        )}
-      </form.Field>
+        <form.Field name="monto">
+          {(campo) => (
+            <YStack gap={6}>
+              <Label htmlFor="monto-tarifa" color="$texto" fontSize={13} fontWeight="500">
+                Monto en bolivianos
+              </Label>
+              <Input
+                id="monto-tarifa"
+                size="$4"
+                fontFamily="$mono"
+                inputMode="decimal"
+                placeholder="350,00"
+                value={campo.state.value}
+                onChange={(e) => campo.handleChange(e.currentTarget.value)}
+                onBlur={campo.handleBlur}
+                borderColor={campo.state.meta.isValid ? '$bordeFuerte' : '$primario'}
+              />
+              <MensajeDeCampo texto={textoDeErrores(campo.state.meta.errors)} />
+            </YStack>
+          )}
+        </form.Field>
 
-      <form.Field name="vigenteDesde">
-        {(campo) => (
-          <YStack gap={6}>
-            <Label htmlFor="vigente-desde" color="$texto" fontSize={13} fontWeight="500">
-              Rige desde
-            </Label>
-            <input
-              id="vigente-desde"
-              type="date"
-              value={campo.state.value}
-              onChange={(e) => campo.handleChange(e.currentTarget.value)}
-              style={{
-                height: 44,
-                padding: '0 10px',
-                borderRadius: 8,
-                border: '1px solid var(--bordeFuerte)',
-                background: 'var(--superficie)',
-                color: 'var(--texto)',
-                font: 'inherit',
-                fontSize: 14,
-              }}
-            />
-            <Text fontSize={12} lineHeight={16} color="$textoSecundario">
-              Puede ser hoy, una fecha futura o una pasada.
-            </Text>
-            <MensajeDeCampo texto={textoDeErrores(campo.state.meta.errors)} />
-          </YStack>
-        )}
-      </form.Field>
+        <form.Field name="vigenteDesde">
+          {(campo) => (
+            <YStack gap={6}>
+              <Label htmlFor="vigente-desde" color="$texto" fontSize={13} fontWeight="500">
+                Rige desde
+              </Label>
+              <input
+                id="vigente-desde"
+                type="date"
+                value={campo.state.value}
+                onChange={(e) => campo.handleChange(e.currentTarget.value)}
+                style={{
+                  height: 44,
+                  padding: '0 10px',
+                  borderRadius: 8,
+                  border: '1px solid var(--bordeFuerte)',
+                  background: 'var(--superficie)',
+                  color: 'var(--texto)',
+                  font: 'inherit',
+                  fontSize: 14,
+                }}
+              />
+              <Text fontSize={12} lineHeight={16} color="$textoSecundario">
+                Puede ser hoy, una fecha futura o una pasada.
+              </Text>
+              <MensajeDeCampo texto={textoDeErrores(campo.state.meta.errors)} />
+            </YStack>
+          )}
+        </form.Field>
 
-      <XStack gap={8} flexWrap="wrap">
-        <BotonPrincipal size="$4" onPress={() => form.handleSubmit().catch(() => {})}>
-          <Button.Text color="$accionSobre">Revisar</Button.Text>
-        </BotonPrincipal>
-        <Button size="$4" variant="outlined" onPress={onCerrar}>
-          <Button.Text color="$texto">Cancelar</Button.Text>
-        </Button>
-      </XStack>
-    </PanelLateral>
+        <XStack gap={8} flexWrap="wrap">
+          <BotonPrincipal size="$4" onPress={() => form.handleSubmit().catch(() => {})}>
+            <Button.Text color="$accionSobre">Revisar</Button.Text>
+          </BotonPrincipal>
+          <Button size="$4" variant="outlined" onPress={onCerrar}>
+            <Button.Text color="$texto">Cancelar</Button.Text>
+          </Button>
+        </XStack>
+      </PanelLateral>
+      {confirmacion()}
+    </>
   )
 }

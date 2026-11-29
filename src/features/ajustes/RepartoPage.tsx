@@ -6,12 +6,13 @@ import { fechaHoraCorta } from '../../shared/formato/fechas'
 import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
 import { OpcionElegible } from '../../shared/ui/OpcionElegible'
-import { ConPanelLateral, PanelLateral } from '../../shared/ui/PanelLateral'
+import { ConPanelLateral } from '../../shared/ui/PanelLateral'
 import type { AjusteDeDespacho, ModoDeDespacho } from '../coordinacion/api'
 import { ajusteDeDespachoQuery, cambiarAjusteDeDespachoMutation } from '../coordinacion/queries'
 import { BotonPrincipal } from '../../shared/ui/botones'
 import { AnimacionDeReparto } from './AnimacionDeReparto'
 import { VolverAAjustes } from './VolverAAjustes'
+import { VentanaEmergente } from '../../shared/ui/VentanaEmergente'
 
 const MINIMO = 10
 const MAXIMO = 300
@@ -95,7 +96,7 @@ function FormularioDeReparto({ ajuste }: { ajuste: AjusteDeDespacho }) {
   }
 
   const panel = confirmando ? (
-    <PanelLateral
+    <VentanaEmergente
       titulo="Confirmar el cambio"
       descripcion="Cambia cómo trabaja toda la central."
       onCerrar={() => setConfirmando(false)}
@@ -125,7 +126,7 @@ function FormularioDeReparto({ ajuste }: { ajuste: AjusteDeDespacho }) {
           <Button.Text color="$texto">Volver</Button.Text>
         </Button>
       </XStack>
-    </PanelLateral>
+    </VentanaEmergente>
   ) : null
 
   return (

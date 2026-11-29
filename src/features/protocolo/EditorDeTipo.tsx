@@ -4,6 +4,7 @@ import { BotonPrimario, BotonPrincipal } from '../../shared/ui/botones'
 import type { TipoDeSuceso } from './api'
 import { Campo, Desplegable, TextoBotonPrincipal } from './piezas'
 import { codigoDesde, LIMITES, validarTipo, type ErroresDeTipo } from './reglas'
+import { VentanaEmergente } from '../../shared/ui/VentanaEmergente'
 
 type Props = {
   /** Null para un tipo nuevo. */
@@ -34,35 +35,6 @@ export function EditorDeTipo({ tipo, codigosOtros, estaVigente, onAplicar, onQui
     }
   }
 
-  if (quitando && tipo) {
-    const reglas = tipo.condiciones.length
-    return (
-      <YStack gap={12}>
-        <Text fontSize={15} fontWeight="600" color="$texto">
-          {`¿Quitar «${tipo.nombre}»?`}
-        </Text>
-        <Paragraph fontSize={14} lineHeight={20} color="$texto">
-          {`Se quita del borrador con ${reglas === 1 ? 'su regla' : `sus ${reglas} reglas`}.`}
-        </Paragraph>
-        <Paragraph fontSize={14} lineHeight={20} color="$fueraServicioTexto">
-          {estaVigente
-            ? 'Cuando publiques, la app deja de ofrecerlo a quien pide ayuda. Una alerta que llegue con este tipo sigue sin tipo, y los casos abiertos se quedan con su versión.'
-            : 'Todavía no está publicado: no afecta a nadie.'}
-        </Paragraph>
-        <Paragraph fontSize={13} lineHeight={18} color="$textoSecundario">
-          Hasta que guardes el borrador, lo puedes deshacer.
-        </Paragraph>
-        <XStack gap={8} flexWrap="wrap">
-          <BotonPrimario size="$3" onPress={onQuitar}>
-            <Button.Text color="$primarioTexto">Quitar el tipo</Button.Text>
-          </BotonPrimario>
-          <Button size="$3" onPress={() => setQuitando(false)}>
-            <Button.Text color="$texto">No, volver</Button.Text>
-          </Button>
-        </XStack>
-      </YStack>
-    )
-  }
 
   return (
     <YStack gap={16}>
@@ -120,15 +92,38 @@ export function EditorDeTipo({ tipo, codigosOtros, estaVigente, onAplicar, onQui
         <BotonPrincipal size="$3" onPress={aplicar}>
           <TextoBotonPrincipal>{tipo ? 'Aplicar al borrador' : 'Agregar al borrador'}</TextoBotonPrincipal>
         </BotonPrincipal>
-        <Button size="$3" onPress={onCancelar}>
+        <Button size="$3" variant="outlined" onPress={onCancelar}>
           <Button.Text color="$texto">Cancelar</Button.Text>
         </Button>
         {tipo ? (
-          <Button size="$3" onPress={() => setQuitando(true)}>
-            <Button.Text color="$texto">Quitar este tipo</Button.Text>
+          <Button size="$3" variant="outlined" onPress={() => setQuitando(true)}>
+            <Button.Text color="$primarioTinteTexto">Quitar este tipo</Button.Text>
           </Button>
         ) : null}
       </XStack>
+      {quitando && tipo ? (
+        <VentanaEmergente titulo={`¿Quitar «${tipo.nombre}»?`} onCerrar={() => setQuitando(false)}>
+          <Paragraph fontSize={14} lineHeight={20} color="$texto">
+            {`Se quita del borrador con ${tipo.condiciones.length === 1 ? 'su regla' : `sus ${tipo.condiciones.length} reglas`}.`}
+          </Paragraph>
+          <Paragraph fontSize={14} lineHeight={20} color="$fueraServicioTexto">
+            {estaVigente
+              ? 'Cuando publiques, la app deja de ofrecerlo a quien pide ayuda. Una alerta que llegue con este tipo sigue sin tipo, y los casos abiertos se quedan con su versión.'
+              : 'Todavía no está publicado: no afecta a nadie.'}
+          </Paragraph>
+          <Paragraph fontSize={13} lineHeight={18} color="$textoSecundario">
+            Hasta que guardes el borrador, lo puedes deshacer.
+          </Paragraph>
+          <XStack gap={8} flexWrap="wrap" justify="flex-end">
+            <Button size="$4" variant="outlined" onPress={() => setQuitando(false)}>
+              <Button.Text color="$texto">No, volver</Button.Text>
+            </Button>
+            <BotonPrimario size="$4" onPress={onQuitar}>
+              <Button.Text color="$primarioTexto">Quitar el tipo</Button.Text>
+            </BotonPrimario>
+          </XStack>
+        </VentanaEmergente>
+      ) : null}
     </YStack>
   )
 }

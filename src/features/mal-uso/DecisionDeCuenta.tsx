@@ -30,7 +30,11 @@ export function DecisionDeCuenta({ ciudadano, onListo, onVolver }: Props) {
   const [falta, setFalta] = useState(false)
   const [confirmando, setConfirmando] = useState(false)
 
-  if (confirmando) {
+  // La confirmación flota encima del panel, que queda atrás con lo que se estaba cargando.
+  function confirmacion() {
+    if (!(confirmando)) {
+      return null
+    }
     return (
       <PanelConfirmacion
         titulo={desactivando ? `¿Desactivar la cuenta de ${ciudadano.nombre}?` : `¿Reactivar la cuenta de ${ciudadano.nombre}?`}
@@ -73,42 +77,45 @@ export function DecisionDeCuenta({ ciudadano, onListo, onVolver }: Props) {
   }
 
   return (
-    <PanelLateral
-      titulo={desactivando ? 'Desactivar la cuenta' : 'Reactivar la cuenta'}
-      descripcion={ciudadano.nombre}
-      onCerrar={onVolver}
-    >
-      <YStack gap={6}>
-        <Label htmlFor="motivo-cuenta" color="$texto" fontSize={13} fontWeight="500">
-          Motivo
-        </Label>
-        <TextArea
-          id="motivo-cuenta"
-          size="$4"
-          rows={4}
-          autoFocus
-          maxLength={1000}
-          placeholder={desactivando ? 'Ej.: tres falsas alarmas verificadas en una semana' : 'Ej.: el celular lo usaba otra persona'}
-          value={motivo}
-          onChangeText={(texto: string) => {
-            setMotivo(texto)
-            setFalta(false)
-          }}
-          borderColor={falta ? '$primario' : '$bordeFuerte'}
-        />
-        <Paragraph fontSize={12} lineHeight={16} color="$textoSecundario">
-          Queda registrado en la cuenta, con la fecha y quién lo hizo.
-        </Paragraph>
-        <MensajeDeCampo texto={falta ? 'Escribe el motivo para seguir.' : null} />
-      </YStack>
-      <XStack gap={8} flexWrap="wrap">
-        <BotonPrincipal size="$4" onPress={seguir}>
-          <Button.Text color="$accionSobre">Seguir</Button.Text>
-        </BotonPrincipal>
-        <Button size="$4" variant="outlined" onPress={onVolver}>
-          <Button.Text color="$texto">Volver</Button.Text>
-        </Button>
-      </XStack>
-    </PanelLateral>
+    <>
+      <PanelLateral
+        titulo={desactivando ? 'Desactivar la cuenta' : 'Reactivar la cuenta'}
+        descripcion={ciudadano.nombre}
+        onCerrar={onVolver}
+      >
+        <YStack gap={6}>
+          <Label htmlFor="motivo-cuenta" color="$texto" fontSize={13} fontWeight="500">
+            Motivo
+          </Label>
+          <TextArea
+            id="motivo-cuenta"
+            size="$4"
+            rows={4}
+            autoFocus
+            maxLength={1000}
+            placeholder={desactivando ? 'Ej.: tres falsas alarmas verificadas en una semana' : 'Ej.: el celular lo usaba otra persona'}
+            value={motivo}
+            onChangeText={(texto: string) => {
+              setMotivo(texto)
+              setFalta(false)
+            }}
+            borderColor={falta ? '$primario' : '$bordeFuerte'}
+          />
+          <Paragraph fontSize={12} lineHeight={16} color="$textoSecundario">
+            Queda registrado en la cuenta, con la fecha y quién lo hizo.
+          </Paragraph>
+          <MensajeDeCampo texto={falta ? 'Escribe el motivo para seguir.' : null} />
+        </YStack>
+        <XStack gap={8} flexWrap="wrap">
+          <BotonPrincipal size="$4" onPress={seguir}>
+            <Button.Text color="$accionSobre">Seguir</Button.Text>
+          </BotonPrincipal>
+          <Button size="$4" variant="outlined" onPress={onVolver}>
+            <Button.Text color="$texto">Volver</Button.Text>
+          </Button>
+        </XStack>
+      </PanelLateral>
+      {confirmacion()}
+    </>
   )
 }

@@ -118,34 +118,8 @@ export function FlotaPage() {
       return null
     }
     const volver = () => setPanel({ tipo: 'ver', id: elegida.id })
-    if (panel.tipo === 'editar') {
-      return <FormularioAmbulancia key={elegida.id} ambulancia={elegida} onListo={volver} onCerrar={volver} />
-    }
-    if (panel.tipo === 'confirmar') {
-      const textos = textosDe(panel.accion, nombreDeAmbulancia(elegida.placa))
-      const mutacion = mutaciones[panel.accion]
-      return (
-        <PanelConfirmacion
-          titulo={textos.titulo}
-          descripcion={textos.descripcion}
-          despues={textos.despues}
-          textoConfirmar={textos.confirmar}
-          peligro={textos.peligro}
-          pendiente={mutacion.isPending}
-          onVolver={volver}
-          onConfirmar={() =>
-            mutacion.mutate(elegida.id, {
-              onSuccess: () => {
-                toast.show(textos.exito, { message: nombreDeAmbulancia(elegida.placa) })
-                volver()
-              },
-              onError: (error) => toast.show('No se pudo completar', { message: mensajeDeError(error) }),
-            })
-          }
-        />
-      )
-    }
-    return (
+    // La confirmación es una ventana emergente: el detalle de la ambulancia queda atrás.
+    const detalle = (
       <DetalleDeAmbulancia
         ambulancia={elegida}
         tripulacion={tripulacionDe(elegida.id)}
@@ -154,6 +128,37 @@ export function FlotaPage() {
         onCerrar={() => setPanel(null)}
       />
     )
+    if (panel.tipo === 'editar') {
+      return <FormularioAmbulancia key={elegida.id} ambulancia={elegida} onListo={volver} onCerrar={volver} />
+    }
+    if (panel.tipo === 'confirmar') {
+      const textos = textosDe(panel.accion, nombreDeAmbulancia(elegida.placa))
+      const mutacion = mutaciones[panel.accion]
+      return (
+        <>
+          {detalle}
+          <PanelConfirmacion
+            titulo={textos.titulo}
+            descripcion={textos.descripcion}
+            despues={textos.despues}
+            textoConfirmar={textos.confirmar}
+            peligro={textos.peligro}
+            pendiente={mutacion.isPending}
+            onVolver={volver}
+            onConfirmar={() =>
+              mutacion.mutate(elegida.id, {
+                onSuccess: () => {
+                  toast.show(textos.exito, { message: nombreDeAmbulancia(elegida.placa) })
+                  volver()
+                },
+                onError: (error) => toast.show('No se pudo completar', { message: mensajeDeError(error) }),
+              })
+            }
+          />
+        </>
+      )
+    }
+    return detalle
   }
 
   const visibles = lista.filter(FILTROS.find((f) => f.valor === filtro)!.cumple)

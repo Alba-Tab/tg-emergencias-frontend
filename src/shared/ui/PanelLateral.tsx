@@ -36,6 +36,9 @@ export function PanelLateral({ titulo, descripcion, onCerrar, children, enElMarc
       bg="$superficie"
       borderLeftWidth={1}
       borderColor="$borde"
+      // El aire con el contenido lo pone el panel y no la columna: así una ventana emergente, que se monta en el mismo
+      // lugar pero flota encima, no corre la pantalla.
+      ml={enElMarco ? 0 : 20}
     >
       <XStack position="sticky" t={0} z={1} items="flex-start" justify="space-between" gap={12} px={20} pt={20} pb={12} bg="$superficie">
         <YStack flex={1} minW={0} gap={2}>
@@ -80,7 +83,7 @@ export function BotonCerrar({ onPress }: { onPress: () => void }) {
 export function ConPanelLateral({ panel, children }: { panel: ReactNode; children: ReactNode }) {
   return (
     <XStack flexWrap="wrap" items="stretch">
-      <YStack flexGrow={999} flexShrink={1} flexBasis={480} minW={0} gap={24} pr={panel ? 20 : 0}>
+      <YStack flexGrow={999} flexShrink={1} flexBasis={480} minW={0} gap={24}>
         {children}
       </YStack>
       {panel}

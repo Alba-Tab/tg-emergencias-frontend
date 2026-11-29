@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react'
 import { Button, Paragraph, Spinner, Text, XStack, YStack } from 'tamagui'
-import { BotonPrimario } from '../../shared/ui/botones'
-import { PanelLateral } from '../../shared/ui/PanelLateral'
-import { BotonPrincipal } from '../../shared/ui/botones'
+import { BotonPrimario, BotonPrincipal } from '../../shared/ui/botones'
+import { VentanaEmergente } from '../../shared/ui/VentanaEmergente'
 
 type Props = {
   titulo: string
@@ -18,7 +17,10 @@ type Props = {
   children?: ReactNode
 }
 
-/** La confirmación de una acción que cambia la operación, al costado de la pantalla en vez de un diálogo encima. */
+/**
+ * La confirmación de una acción que cambia la operación: una ventana emergente encima de lo que se estaba mirando, que
+ * queda atrás para no perder el contexto. Se cierra con Volver, con Esc o tocando afuera, salvo mientras se guarda.
+ */
 export function PanelConfirmacion({
   titulo,
   descripcion,
@@ -32,7 +34,7 @@ export function PanelConfirmacion({
 }: Props) {
   const icono = pendiente ? <Spinner size="small" color={peligro ? '$primarioTexto' : '$accionSobre'} /> : undefined
   return (
-    <PanelLateral titulo={titulo} onCerrar={onVolver}>
+    <VentanaEmergente titulo={titulo} onCerrar={onVolver} bloqueada={pendiente}>
       <Paragraph fontSize={14} lineHeight={21} color="$texto">
         {descripcion}
       </Paragraph>
@@ -49,7 +51,10 @@ export function PanelConfirmacion({
           ))}
         </YStack>
       ) : null}
-      <XStack gap={8} flexWrap="wrap">
+      <XStack gap={8} flexWrap="wrap" justify="flex-end">
+        <Button size="$4" variant="outlined" disabled={pendiente} onPress={onVolver}>
+          <Button.Text color="$texto">Volver</Button.Text>
+        </Button>
         {peligro ? (
           <BotonPrimario size="$4" disabled={pendiente} icon={icono} onPress={onConfirmar}>
             <Button.Text color="$primarioTexto">{textoConfirmar}</Button.Text>
@@ -59,10 +64,7 @@ export function PanelConfirmacion({
             <Button.Text color="$accionSobre">{textoConfirmar}</Button.Text>
           </BotonPrincipal>
         )}
-        <Button size="$4" variant="outlined" disabled={pendiente} onPress={onVolver}>
-          <Button.Text color="$texto">Volver</Button.Text>
-        </Button>
       </XStack>
-    </PanelLateral>
+    </VentanaEmergente>
   )
 }

@@ -6,10 +6,10 @@ import { codigoDeError, mensajeDeError } from '../../shared/api/cliente'
 import { BotonPrimario } from '../../shared/ui/botones'
 import { MensajeDeCampo, textoDeErrores } from '../../shared/ui/EstadosDeCarga'
 import { OpcionElegible } from '../../shared/ui/OpcionElegible'
-import { PanelLateral } from '../../shared/ui/PanelLateral'
 import { MOTIVOS_CIERRE_INCIDENTE, type MotivoCierreIncidente } from './api'
 import { cerrarIncidenteMutation } from './queries'
 import { OPCION_MOTIVO_CIERRE } from './textos'
+import { VentanaEmergente } from '../../shared/ui/VentanaEmergente'
 
 const esquema = z
   .object({
@@ -63,7 +63,7 @@ export function PanelCerrarIncidente({ incidenteId, onCerrar }: Props) {
   })
 
   return (
-    <PanelLateral
+    <VentanaEmergente
       titulo="Cerrar el caso"
       descripcion="Para cuando no se va a atender. Queda cerrado con el motivo que elijas y sale del mapa."
       onCerrar={onCerrar}
@@ -154,6 +154,6 @@ export function PanelCerrarIncidente({ incidenteId, onCerrar }: Props) {
               </XStack>
             )}
           </form.Subscribe>
-    </PanelLateral>
+    </VentanaEmergente>
   )
 }

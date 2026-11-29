@@ -125,16 +125,18 @@ export function PersonalPage() {
       return null
     }
     const volver = () => setPanel({ tipo: 'ver', id: elegido.id })
+    // Las confirmaciones y el código son ventanas emergentes: el detalle del paramédico queda atrás.
+    const ambulancia = ambulancias.data?.find((a) => a.id === elegido.asignacionVigente?.ambulanciaId)
+    const detalle = (
+      <DetalleDeParamedico
+        paramedico={elegido}
+        ambulanciaAtendiendo={ambulancia?.estado === 'EN_ATENCION'}
+        onAccion={(accion) => setPanel({ tipo: 'accion', id: elegido.id, accion })}
+        onCerrar={() => setPanel(null)}
+      />
+    )
     if (panel.tipo === 'ver') {
-      const ambulancia = ambulancias.data?.find((a) => a.id === elegido.asignacionVigente?.ambulanciaId)
-      return (
-        <DetalleDeParamedico
-          paramedico={elegido}
-          ambulanciaAtendiendo={ambulancia?.estado === 'EN_ATENCION'}
-          onAccion={(accion) => setPanel({ tipo: 'accion', id: elegido.id, accion })}
-          onCerrar={() => setPanel(null)}
-        />
-      )
+      return detalle
     }
     switch (panel.accion) {
       case 'editar':
@@ -142,30 +144,38 @@ export function PersonalPage() {
       case 'asignar':
         return <AsignarAmbulancia paramedico={elegido} onListo={volver} onCerrar={volver} />
       case 'codigo':
-        return <CodigoDeActivacion paramedico={elegido} onCerrar={volver} />
+        return (
+          <>
+            {detalle}
+            <CodigoDeActivacion paramedico={elegido} onCerrar={volver} />
+          </>
+        )
       default: {
         const accion = panel.accion
         const textos = textosDe(accion, elegido)
         const mutacion = mutaciones[accion]
         return (
-          <PanelConfirmacion
-            titulo={textos.titulo}
-            descripcion={textos.descripcion}
-            despues={textos.despues}
-            textoConfirmar={textos.confirmar}
-            peligro={textos.peligro}
-            pendiente={mutacion.isPending}
-            onVolver={volver}
-            onConfirmar={() =>
-              mutacion.mutate(elegido.id, {
-                onSuccess: () => {
-                  toast.show(textos.exito, { message: elegido.nombreCompleto })
-                  volver()
-                },
-                onError: (error) => toast.show('No se pudo completar', { message: mensajeDeError(error) }),
-              })
-            }
-          />
+          <>
+            {detalle}
+            <PanelConfirmacion
+              titulo={textos.titulo}
+              descripcion={textos.descripcion}
+              despues={textos.despues}
+              textoConfirmar={textos.confirmar}
+              peligro={textos.peligro}
+              pendiente={mutacion.isPending}
+              onVolver={volver}
+              onConfirmar={() =>
+                mutacion.mutate(elegido.id, {
+                  onSuccess: () => {
+                    toast.show(textos.exito, { message: elegido.nombreCompleto })
+                    volver()
+                  },
+                  onError: (error) => toast.show('No se pudo completar', { message: mensajeDeError(error) }),
+                })
+              }
+            />
+          </>
         )
       }
     }
