@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { getRouteApi, Link, Navigate } from '@tanstack/react-router'
-import { Button, Spinner, Text, ToggleGroup, XStack, YStack } from 'tamagui'
-import type { Pagina } from '../../shared/api/cliente'
+import { Button, Spinner, Text, YStack } from 'tamagui'
 import { fechaHoraCorta, tiempoTranscurrido } from '../../shared/formato/fechas'
 import { useAhora } from '../../shared/reloj/useAhora'
+import { Paginacion } from '../../shared/paginacion/Paginacion'
 import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
-import { IconoActualizar, IconoAnterior, IconoSiguiente } from '../../shared/ui/iconos'
+import { IconoActualizar } from '../../shared/ui/iconos'
+import { Segmentado } from '../../shared/ui/Segmentado'
 import { FilaTabla, Tabla, TablaVacia, type ColumnaTabla } from '../../shared/ui/Tabla'
 import { useResumenesPublicados } from '../resumen-ia/avisos'
 import { MarcaResumenIa } from '../resumen-ia/MarcaResumenIa'
@@ -20,23 +21,23 @@ import { TEXTO_FILTRO } from './textos'
 // El id lleva el prefijo de la ruta protegida, que es de la que cuelgan todas las pantallas del panel.
 const rutaApi = getRouteApi('/protegida/incidentes')
 
-// El número va primero porque el resto del panel nombra a cada incidente por él: "Incidente #12".
+// Sin número: la central no nombra los casos por id. La prioridad va primero porque es lo que ordena la atención.
 const COLUMNAS: ColumnaTabla[] = [
-  { titulo: '#', ancho: 72 },
-  { titulo: 'Estado', ancho: 200 },
+  { titulo: 'Prioridad', ancho: 150 },
+  { titulo: 'Estado', ancho: 190 },
   // Debajo de 1280 px se esconde: "Transcurrido o cierre" ya dice cuánto lleva, y la hora exacta está en el detalle.
-  { titulo: 'Creación', ancho: 150, ocultarEnPantallaChica: true },
+  { titulo: 'Empezó', ancho: 150, ocultarEnPantallaChica: true },
   { titulo: 'Transcurrido o cierre', ancho: 170 },
   { titulo: 'Afectados', ancho: 120 },
-  { titulo: 'Alertas', ancho: 120 },
+  { titulo: 'Avisos', ancho: 110 },
   // Con 88 px entra una placa; el resto se corta con "…". Más ancho, la tabla scrollearía de costado a 1280 px.
-  { titulo: 'Unidades', anchoMinimo: 88 },
+  { titulo: 'Ambulancias', anchoMinimo: 100 },
 ]
 
 const SIN_INCIDENTES: Record<FiltroEstadoIncidente, string> = {
-  ABIERTOS: 'No hay incidentes abiertos.',
-  CERRADOS: 'No hay incidentes cerrados.',
-  TODOS: 'Aún no hay incidentes.',
+  ABIERTOS: 'No hay emergencias en curso.',
+  CERRADOS: 'No hay emergencias cerradas.',
+  TODOS: 'Aún no hay emergencias.',
 }
 
 /** Cada cuánto se recalcula el tiempo transcurrido de los incidentes abiertos. */
@@ -84,8 +85,8 @@ export function IncidentesPage() {
       ) : null}
 
       <EncabezadoPagina
-        titulo="Incidentes"
-        descripcion="Incidentes generados a partir de las alertas, del más reciente al más antiguo."
+        titulo="Emergencias"
+        descripcion="Las que armó el sistema con los avisos, de la más reciente a la más antigua."
         accion={
           <Button
             size="$4"
@@ -100,54 +101,15 @@ export function IncidentesPage() {
       />
 
       <YStack gap={16}>
-        <ToggleGroup
-          type="single"
-          disableDeactivation
-          value={filtro}
-          onValueChange={cambiarFiltro}
-          aria-label="Filtrar por estado"
-          self="flex-start"
-          flexDirection="row"
-          gap={2}
-          p={3}
-          rounded={10}
-          bg="$superficie"
-          borderWidth={1}
-          borderColor="$borde"
-        >
-          {FILTROS.map((opcion) => {
-            const elegido = opcion === filtro
-            return (
-              <ToggleGroup.Item
-                key={opcion}
-                value={opcion}
-                width="auto"
-                height={32}
-                px={14}
-                py={0}
-                m={0}
-                rounded={7}
-                borderWidth={0}
-                bg="transparent"
-                cursor="pointer"
-                hoverStyle={{ bg: '$fondo' }}
-                pressStyle={{ bg: '$fondo' }}
-                activeStyle={{ backgroundColor: '$primarioTinte' }}
-              >
-                <Text
-                  fontSize={13}
-                  fontWeight={elegido ? '600' : '500'}
-                  color={elegido ? '$primarioPresionado' : '$textoSecundario'}
-                >
-                  {TEXTO_FILTRO[opcion]}
-                </Text>
-              </ToggleGroup.Item>
-            )
-          })}
-        </ToggleGroup>
+        <Segmentado
+          etiqueta="Qué emergencias ver"
+          valor={filtro}
+          onCambiar={cambiarFiltro}
+          opciones={FILTROS.map((opcion) => ({ valor: opcion, etiqueta: TEXTO_FILTRO[opcion] }))}
+        />
 
         {incidentes.isPending ? (
-          <Cargando texto="Cargando incidentes…" />
+          <Cargando texto="Cargando las emergencias…" />
         ) : incidentes.isError ? (
           <ErrorAlCargar error={incidentes.error} onReintentar={() => incidentes.refetch()} />
         ) : (
@@ -168,7 +130,16 @@ export function IncidentesPage() {
               )}
             </Tabla>
             {incidentes.data.totalElementos > 0 ? (
-              <Paginacion datos={incidentes.data} bloqueada={incidentes.isPlaceholderData} onIrA={irAPagina} />
+              <Paginacion
+                pagina={incidentes.data.pagina}
+                totalPaginas={incidentes.data.totalPaginas}
+                totalElementos={incidentes.data.totalElementos}
+                enEstaPagina={incidentes.data.contenido.length}
+                desde={incidentes.data.pagina * incidentes.data.tamano + 1}
+                nombre={['emergencia', 'emergencias']}
+                bloqueada={incidentes.isPlaceholderData}
+                onIrA={irAPagina}
+              />
             ) : null}
           </YStack>
         )}
@@ -197,13 +168,14 @@ function FilaIncidente({ incidente, conResumen, busqueda, ahora }: PropsFila) {
       style={{ textDecoration: 'none' }}
     >
       <FilaTabla columnas={COLUMNAS} alto={64} interactiva>
-        <Text fontFamily="$mono" fontSize={13} fontWeight="500" color="$texto">
-          {incidente.id}
-        </Text>
-        <YStack gap={4} items="flex-start">
-          <InsigniaEstadoIncidente estado={incidente.estado} />
-          {abierto && incidente.prioridad ? <InsigniaPrioridad prioridad={incidente.prioridad} /> : null}
-        </YStack>
+        {incidente.prioridad ? (
+          <InsigniaPrioridad prioridad={incidente.prioridad} />
+        ) : (
+          <Text fontSize={14} color="$textoTenue">
+            Sin prioridad
+          </Text>
+        )}
+        <InsigniaEstadoIncidente estado={incidente.estado} />
         <Text fontSize={14} color="$texto">
           {fechaHoraCorta(incidente.fechaHoraCreacion)}
         </Text>
@@ -216,7 +188,7 @@ function FilaIncidente({ incidente, conResumen, busqueda, ahora }: PropsFila) {
                 : '—'}
           </Text>
           <Text fontSize={12} lineHeight={16} color="$textoSecundario">
-            {abierto ? 'abierto' : 'cerrado'}
+            {abierto ? 'abierta' : 'cerrada'}
           </Text>
         </YStack>
         {incidente.cantidadAfectados === null ? (
@@ -239,59 +211,11 @@ function FilaIncidente({ incidente, conResumen, busqueda, ahora }: PropsFila) {
             Ninguna
           </Text>
         ) : (
-          <Text fontFamily="$mono" fontSize={13} fontWeight="500" color="$texto" numberOfLines={1}>
+          <Text fontFamily="$mono" fontSize={13} fontWeight="500" color="$texto" numberOfLines={2}>
             {incidente.unidades.join(', ')}
           </Text>
         )}
       </FilaTabla>
     </Link>
-  )
-}
-
-type PropsPaginacion = {
-  datos: Pagina<IncidenteResumen>
-  /** Mientras llega otra página no se puede seguir avanzando. */
-  bloqueada: boolean
-  onIrA: (pagina: number) => void
-}
-
-function Paginacion({ datos, bloqueada, onIrA }: PropsPaginacion) {
-  const desde = datos.pagina * datos.tamano + 1
-  const hasta = datos.pagina * datos.tamano + datos.contenido.length
-  const total = `${datos.totalElementos} ${datos.totalElementos === 1 ? 'incidente' : 'incidentes'}`
-  const sinAnterior = bloqueada || datos.pagina === 0
-  const sinSiguiente = bloqueada || datos.pagina + 1 >= datos.totalPaginas
-
-  return (
-    <XStack items="center" justify="space-between" gap={16} flexWrap="wrap">
-      <Text fontSize={13} color="$textoSecundario">
-        {datos.contenido.length > 0 ? `${desde}–${hasta} de ${total}` : total}
-      </Text>
-      <XStack items="center" gap={8}>
-        <Text fontSize={13} color="$textoSecundario" mr={4}>
-          Página {datos.pagina + 1} de {Math.max(datos.totalPaginas, 1)}
-        </Text>
-        <Button
-          size="$3"
-          variant="outlined"
-          icon={<IconoAnterior size={15} />}
-          disabled={sinAnterior}
-          opacity={sinAnterior ? 0.5 : 1}
-          onPress={() => onIrA(datos.pagina - 1)}
-        >
-          Anterior
-        </Button>
-        <Button
-          size="$3"
-          variant="outlined"
-          iconAfter={<IconoSiguiente size={15} />}
-          disabled={sinSiguiente}
-          opacity={sinSiguiente ? 0.5 : 1}
-          onPress={() => onIrA(datos.pagina + 1)}
-        >
-          Siguiente
-        </Button>
-      </XStack>
-    </XStack>
   )
 }

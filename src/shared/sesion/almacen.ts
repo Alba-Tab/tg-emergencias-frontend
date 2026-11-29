@@ -35,6 +35,28 @@ export function borrarSesion() {
   }
 }
 
+const CLAVE_VENCIDA = 'sga.sesionVencida'
+
+/** El servidor dejó de reconocer una sesión abierta (token vencido): el login lo dice al volver. */
+export function marcarSesionVencida() {
+  try {
+    sessionStorage.setItem(CLAVE_VENCIDA, '1')
+  } catch {
+    // Sin almacenamiento el login no puede avisarlo; no es grave.
+  }
+}
+
+/** Si la sesión terminó por vencer, lo dice una sola vez y borra la marca. */
+export function tomarSesionVencida(): boolean {
+  try {
+    const vencida = sessionStorage.getItem(CLAVE_VENCIDA) !== null
+    sessionStorage.removeItem(CLAVE_VENCIDA)
+    return vencida
+  } catch {
+    return false
+  }
+}
+
 /** Token de la sesión abierta. Lo lee el cliente HTTP en cada petición. */
 export function tokenActual(): string | null {
   return leerSesion()?.token ?? null

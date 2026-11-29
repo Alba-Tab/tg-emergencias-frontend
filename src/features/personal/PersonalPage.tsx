@@ -1,337 +1,251 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
-import { Button, Text, XStack, YStack, useToastController } from 'tamagui'
+import { useState, type ReactNode } from 'react'
+import { Button, Text, useToastController } from 'tamagui'
 import { mensajeDeError } from '../../shared/api/cliente'
-import { fechaHoraCorta } from '../../shared/formato/fechas'
-import { BotonPrimario } from '../../shared/ui/botones'
-import { DialogoConfirmacion } from '../../shared/ui/DialogoConfirmacion'
+import { nombreDeAmbulancia } from '../../shared/formato/ambulancia'
 import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
-import {
-  IconoAcceso,
-  IconoApagar,
-  IconoAsignar,
-  IconoEditar,
-  IconoFinDeTurno,
-  IconoHistorial,
-  IconoMas,
-  IconoQuitar,
-  IconoReactivar,
-  IconoReasignar,
-} from '../../shared/ui/iconos'
-import { Insignia } from '../../shared/ui/Insignia'
-import { MenuAcciones, type AccionDeMenu } from '../../shared/ui/MenuAcciones'
+import { ConPanelLateral } from '../../shared/ui/PanelLateral'
+import { Segmentado } from '../../shared/ui/Segmentado'
 import { FilaTabla, Tabla, TablaVacia, type ColumnaTabla } from '../../shared/ui/Tabla'
-import { AsignarAmbulanciaDialog } from '../asignaciones/AsignarAmbulanciaDialog'
-import { HistorialAsignacionesDialog, type SujetoHistorial } from '../asignaciones/HistorialAsignacionesDialog'
+import { AsignarAmbulancia } from '../asignaciones/AsignarAmbulancia'
 import { quitarDeLaUnidadMutation } from '../asignaciones/queries'
+import { BotonPrincipal, BotonSecundario } from '../../shared/ui/botones'
+import { Insignia } from '../../shared/ui/Insignia'
+import { PanelConfirmacion } from '../flota/PanelConfirmacion'
+import { PestanasDeRecursos } from '../flota/PestanasDeRecursos'
+import { ambulanciasQuery } from '../flota/queries'
 import type { Paramedico } from './api'
-import { DialogoCerrarTurno, type TurnoPorCerrar } from './DialogoCerrarTurno'
-import { DialogoCodigoActivacion } from './DialogoCodigoActivacion'
-import { EditarParamedicoDialog } from './EditarParamedicoDialog'
-import { activarParamedicoMutation, desactivarParamedicoMutation, paramedicosQuery } from './queries'
-import { RegistrarParamedicoDialog } from './RegistrarParamedicoDialog'
+import { CodigoDeActivacion } from './CodigoDeActivacion'
+import { DetalleDeParamedico, type AccionDeParamedico } from './DetalleDeParamedico'
+import { EstadoDeLaApp } from './EstadoDeLaApp'
+import { FormularioParamedico } from './FormularioParamedico'
+import { activarParamedicoMutation, cerrarTurnoMutation, desactivarParamedicoMutation, paramedicosQuery } from './queries'
+import { Paginacion } from '../../shared/paginacion/Paginacion'
+import { usePaginaLocal } from '../../shared/paginacion/usePaginaLocal'
 
-const COLUMNAS: ColumnaTabla[] = [
-  { titulo: 'Nombre' },
-  { titulo: 'Teléfono', ancho: 130 },
-  { titulo: 'Acceso', ancho: 140 },
-  { titulo: 'Ambulancia asignada', ancho: 210 },
-  { titulo: 'Registro', ancho: 110 },
-  { titulo: 'Acciones', ancho: 96, alinearDerecha: true },
+type Filtro = 'todos' | 'deTurno' | 'sinAmbulancia' | 'sinApp' | 'baja'
+
+const FILTROS: { valor: Filtro; etiqueta: string; cumple: (p: Paramedico) => boolean }[] = [
+  { valor: 'todos', etiqueta: 'Todos', cumple: () => true },
+  { valor: 'deTurno', etiqueta: 'De turno', cumple: (p) => p.activo && p.enTurno },
+  { valor: 'sinAmbulancia', etiqueta: 'Sin ambulancia', cumple: (p) => p.activo && !p.asignacionVigente },
+  { valor: 'sinApp', etiqueta: 'No pueden entrar a su app', cumple: (p) => p.activo && (!p.activado || p.bloqueado) },
+  { valor: 'baja', etiqueta: 'Dados de baja', cumple: (p) => !p.activo },
 ]
 
-/** Las tres acciones que se confirman antes de correr, porque cambian de golpe lo que la persona puede hacer. */
-type Confirmacion = { tipo: 'desactivar' | 'quitar' | 'activar'; paramedico: Paramedico }
+const COLUMNAS: ColumnaTabla[] = [
+  { titulo: 'Nombre', anchoMinimo: 180 },
+  { titulo: 'Celular', ancho: 130 },
+  { titulo: 'Ambulancia', anchoMinimo: 170 },
+  { titulo: 'Turno', ancho: 150 },
+  { titulo: 'App', ancho: 130 },
+  { titulo: '', ancho: 72, alinearDerecha: true },
+]
 
-function iniciales(nombreCompleto: string) {
-  return nombreCompleto
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((parte) => parte[0]?.toUpperCase())
-    .join('')
-}
+type Confirmable = 'cerrarTurno' | 'quitar' | 'baja' | 'alta'
 
-/**
- * Si puede entrar a su app. El bloqueo va primero: quien lo tiene ya había activado su app, pero no entra hasta que
- * se le genere un código nuevo.
- */
-function InsigniaDeAcceso({ paramedico }: { paramedico: Paramedico }) {
-  if (paramedico.bloqueado) {
-    return <Insignia tono="rojo">PIN bloqueado</Insignia>
-  }
-  if (paramedico.activado) {
-    return <Insignia tono="verde">Activado</Insignia>
-  }
-  return <Insignia tono="ambar">Sin activar</Insignia>
-}
+type Panel =
+  | { tipo: 'agregar' }
+  | { tipo: 'ver'; id: number }
+  | { tipo: 'accion'; id: number; accion: AccionDeParamedico }
 
-function textosDe(confirmacion: Confirmacion) {
-  const { nombreCompleto, asignacionVigente } = confirmacion.paramedico
-  switch (confirmacion.tipo) {
-    case 'desactivar':
+function textosDe(accion: Confirmable, p: Paramedico) {
+  const ambulancia = p.asignacionVigente ? nombreDeAmbulancia(p.asignacionVigente.placa) : 'su ambulancia'
+  switch (accion) {
+    case 'cerrarTurno':
       return {
-        titulo: `¿Desactivar a ${nombreCompleto}?`,
-        descripcion: 'No estará disponible para la operación. Sus asignaciones se conservan.',
-        textoConfirmar: 'Desactivar',
-        tono: 'peligro' as const,
-        exito: 'Paramédico desactivado',
-        fallo: 'No se pudo desactivar',
-        detalle: `${nombreCompleto} ya no está disponible para la operación.`,
+        titulo: `¿Cerrarle el turno a ${p.nombreCompleto}?`,
+        descripcion: 'Para quien se fue sin cerrarlo desde su app: si no, su ambulancia sigue figurando con él adentro.',
+        despues: [
+          'Deja de recibir avisos.',
+          `Si era el único de turno, la ${ambulancia} queda sin turno.`,
+          'Para volver a trabajar, abre turno otra vez desde su app.',
+        ],
+        confirmar: 'Cerrar el turno',
+        exito: 'Turno cerrado',
+        peligro: false,
       }
     case 'quitar':
       return {
-        titulo: `¿Quitar a ${nombreCompleto} de la ambulancia ${asignacionVigente?.placa ?? ''}?`,
-        descripcion: 'Se queda sin ambulancia y no podrá abrir turno hasta que se le asigne otra.',
-        textoConfirmar: 'Quitar',
-        tono: 'aviso' as const,
+        titulo: `¿Quitar a ${p.nombreCompleto} de la ${ambulancia}?`,
+        descripcion: 'Se queda sin ambulancia.',
+        despues: ['Sin ambulancia no puede abrir turno ni recibir avisos hasta que se le asigne otra.'],
+        confirmar: 'Quitar de la ambulancia',
         exito: 'Paramédico sin ambulancia',
-        fallo: 'No se pudo quitar de la unidad',
-        detalle: `${nombreCompleto} ya no opera ninguna unidad.`,
+        peligro: false,
       }
-    case 'activar':
+    case 'baja':
       return {
-        titulo: `¿Activar a ${nombreCompleto}?`,
-        descripcion: 'Vuelve a estar disponible para la operación y a entrar a su app.',
-        textoConfirmar: 'Activar',
-        tono: 'aviso' as const,
-        exito: 'Paramédico activado',
-        fallo: 'No se pudo activar',
-        detalle: `${nombreCompleto} vuelve a estar disponible para la operación.`,
+        titulo: `¿Dar de baja a ${p.nombreCompleto}?`,
+        descripcion: 'No puede entrar a su app ni abrir turno.',
+        despues: ['Su ambulancia asignada y su historial se conservan.', 'Se lo puede volver a dar de alta más adelante.'],
+        confirmar: 'Dar de baja',
+        exito: 'Paramédico dado de baja',
+        peligro: true,
+      }
+    case 'alta':
+      return {
+        titulo: `¿Volver a dar de alta a ${p.nombreCompleto}?`,
+        descripcion: 'Vuelve a poder entrar a su app y a abrir turno.',
+        despues: ['Si otro paramédico activo tomó su celular mientras estuvo de baja, no se va a poder: corrige el número primero.'],
+        confirmar: 'Dar de alta',
+        exito: 'Paramédico dado de alta',
+        peligro: false,
       }
   }
 }
 
-/** PB-01: personal de la flota y la ambulancia que opera cada uno. No existe borrado: solo baja lógica (R4). */
+/** PB-01: el personal, la ambulancia de cada uno y si puede entrar a su app. Sin borrado: baja lógica. */
 export function PersonalPage() {
   const queryClient = useQueryClient()
   const toast = useToastController()
   const paramedicos = useQuery(paramedicosQuery())
-  const desactivar = useMutation(desactivarParamedicoMutation(queryClient))
-  const activar = useMutation(activarParamedicoMutation(queryClient))
-  const quitarDeLaUnidad = useMutation(quitarDeLaUnidadMutation(queryClient))
+  const ambulancias = useQuery(ambulanciasQuery())
+  const mutaciones = {
+    cerrarTurno: useMutation(cerrarTurnoMutation(queryClient)),
+    quitar: useMutation(quitarDeLaUnidadMutation(queryClient)),
+    baja: useMutation(desactivarParamedicoMutation(queryClient)),
+    alta: useMutation(activarParamedicoMutation(queryClient)),
+  }
+  const [filtro, setFiltro] = useState<Filtro>('todos')
+  const [panel, setPanel] = useState<Panel | null>(null)
 
-  const [registrarAbierto, setRegistrarAbierto] = useState(false)
-  const [porAsignar, setPorAsignar] = useState<Paramedico | null>(null)
-  const [porEditar, setPorEditar] = useState<Paramedico | null>(null)
-  const [confirmacion, setConfirmacion] = useState<Confirmacion | null>(null)
-  const [turnoPorCerrar, setTurnoPorCerrar] = useState<TurnoPorCerrar | null>(null)
-  const [codigoPara, setCodigoPara] = useState<Paramedico | null>(null)
-  const [historial, setHistorial] = useState<SujetoHistorial | null>(null)
+  const lista = paramedicos.data ?? []
+  const elegido = panel && panel.tipo !== 'agregar' ? lista.find((p) => p.id === panel.id) : undefined
 
-  const textos = confirmacion ? textosDe(confirmacion) : null
-  const confirmando = desactivar.isPending || activar.isPending || quitarDeLaUnidad.isPending
-
-  function confirmar() {
-    if (!confirmacion || !textos) {
-      return
+  function contenidoDelPanel(): ReactNode {
+    if (!panel) {
+      return null
     }
-    const { tipo, paramedico } = confirmacion
-    const accion = tipo === 'desactivar' ? desactivar : tipo === 'activar' ? activar : quitarDeLaUnidad
-    accion.mutate(paramedico.id, {
-      onSuccess: () => {
-        setConfirmacion(null)
-        toast.show(textos.exito, { message: textos.detalle })
-      },
-      onError: (error) => {
-        // El backend explica en el mensaje qué hacer (salir de turno, liberar el teléfono): se muestra tal cual.
-        setConfirmacion(null)
-        toast.show(textos.fallo, { message: mensajeDeError(error) })
-      },
-    })
+    if (panel.tipo === 'agregar') {
+      return <FormularioParamedico onListo={(nuevo) => setPanel({ tipo: 'ver', id: nuevo.id })} onCerrar={() => setPanel(null)} />
+    }
+    if (!elegido) {
+      return null
+    }
+    const volver = () => setPanel({ tipo: 'ver', id: elegido.id })
+    // Las confirmaciones y el código son ventanas emergentes: el detalle del paramédico queda atrás.
+    const ambulancia = ambulancias.data?.find((a) => a.id === elegido.asignacionVigente?.ambulanciaId)
+    const detalle = (
+      <DetalleDeParamedico
+        paramedico={elegido}
+        ambulanciaAtendiendo={ambulancia?.estado === 'EN_ATENCION'}
+        onAccion={(accion) => setPanel({ tipo: 'accion', id: elegido.id, accion })}
+        onCerrar={() => setPanel(null)}
+      />
+    )
+    if (panel.tipo === 'ver') {
+      return detalle
+    }
+    switch (panel.accion) {
+      case 'editar':
+        return <FormularioParamedico key={elegido.id} paramedico={elegido} onListo={volver} onCerrar={volver} />
+      case 'asignar':
+        return <AsignarAmbulancia paramedico={elegido} onListo={volver} onCerrar={volver} />
+      case 'codigo':
+        return (
+          <>
+            {detalle}
+            <CodigoDeActivacion paramedico={elegido} onCerrar={volver} />
+          </>
+        )
+      default: {
+        const accion = panel.accion
+        const textos = textosDe(accion, elegido)
+        const mutacion = mutaciones[accion]
+        return (
+          <>
+            {detalle}
+            <PanelConfirmacion
+              titulo={textos.titulo}
+              descripcion={textos.descripcion}
+              despues={textos.despues}
+              textoConfirmar={textos.confirmar}
+              peligro={textos.peligro}
+              pendiente={mutacion.isPending}
+              onVolver={volver}
+              onConfirmar={() =>
+                mutacion.mutate(elegido.id, {
+                  onSuccess: () => {
+                    toast.show(textos.exito, { message: elegido.nombreCompleto })
+                    volver()
+                  },
+                  onError: (error) => toast.show('No se pudo completar', { message: mensajeDeError(error) }),
+                })
+              }
+            />
+          </>
+        )
+      }
+    }
   }
 
-  /**
-   * El menú de cada fila lleva lo que esa persona puede hacer hoy, y apagado lo que va a poder más adelante: al salir
-   * de turno o, si está dada de baja, al activarla.
-   */
-  function accionesDe(paramedico: Paramedico): AccionDeMenu[] {
-    const historialDeAsignaciones: AccionDeMenu = {
-      etiqueta: 'Historial',
-      icono: <IconoHistorial size={16} />,
-      onElegir: () => setHistorial({ tipo: 'paramedico', id: paramedico.id, nombre: paramedico.nombreCompleto }),
-    }
-
-    // Dado de baja no puede entrar a su app, así que un código recién le sirve después de activarlo. En turno tampoco
-    // se genera: el código le cierra la app, y su unidad seguiría figurando con él adentro.
-    const codigoDeActivacion: AccionDeMenu = {
-      etiqueta: 'Generar código de activación',
-      icono: <IconoAcceso size={16} />,
-      motivo: !paramedico.activo
-        ? 'Está desactivado: actívalo primero'
-        : paramedico.enTurno
-          ? 'Está en turno: ciérrale el turno primero'
-          : undefined,
-      onElegir: () => setCodigoPara(paramedico),
-    }
-
-    if (!paramedico.activo) {
-      return [
-        {
-          etiqueta: 'Activar',
-          icono: <IconoReactivar size={16} />,
-          onElegir: () => setConfirmacion({ tipo: 'activar', paramedico }),
-        },
-        codigoDeActivacion,
-        historialDeAsignaciones,
-      ]
-    }
-
-    // Con el turno abierto no se lo puede dar de baja ni cambiar o bajar de su unidad: se quedaría trabajando en algo
-    // que el sistema ya no le reconoce. Se ven apagadas, con el motivo, hasta que se le cierre el turno.
-    const motivoEnTurno = paramedico.enTurno ? 'Está en turno: ciérrale el turno primero' : undefined
-
-    return [
-      paramedico.asignacionVigente
-        ? {
-            etiqueta: 'Reasignar',
-            icono: <IconoReasignar size={16} />,
-            motivo: motivoEnTurno,
-            onElegir: () => setPorAsignar(paramedico),
-          }
-        : {
-            etiqueta: 'Asignar',
-            icono: <IconoAsignar size={16} />,
-            motivo: motivoEnTurno,
-            onElegir: () => setPorAsignar(paramedico),
-          },
-      { etiqueta: 'Editar', icono: <IconoEditar size={16} />, onElegir: () => setPorEditar(paramedico) },
-      codigoDeActivacion,
-      // Para quien se fue sin cerrarlo. Solo aparece con el turno abierto: a los demás no hay nada que cerrarles.
-      ...(paramedico.enTurno
-        ? [
-            {
-              etiqueta: 'Cerrar turno',
-              icono: <IconoFinDeTurno size={16} />,
-              onElegir: () =>
-                setTurnoPorCerrar({
-                  paramedicoId: paramedico.id,
-                  nombre: paramedico.nombreCompleto,
-                  placa: paramedico.asignacionVigente?.placa ?? null,
-                }),
-            },
-          ]
-        : []),
-      ...(paramedico.asignacionVigente
-        ? [
-            {
-              etiqueta: 'Quitar de la unidad',
-              icono: <IconoQuitar size={16} />,
-              motivo: motivoEnTurno,
-              onElegir: () => setConfirmacion({ tipo: 'quitar', paramedico }),
-            },
-          ]
-        : []),
-      {
-        etiqueta: 'Desactivar',
-        icono: <IconoApagar size={16} color="var(--primarioPresionado)" />,
-        tono: 'peligro',
-        motivo: motivoEnTurno,
-        onElegir: () => setConfirmacion({ tipo: 'desactivar', paramedico }),
-      },
-      historialDeAsignaciones,
-    ]
-  }
+  const visibles = lista.filter(FILTROS.find((f) => f.valor === filtro)!.cumple)
+  const paginado = usePaginaLocal(visibles, 10, filtro)
 
   return (
-    <>
+    <ConPanelLateral panel={contenidoDelPanel()}>
       <EncabezadoPagina
-        titulo="Personal"
-        descripcion="Paramédicos y la ambulancia que opera cada uno."
+        titulo="Ambulancias y personal"
+        descripcion="Quién está de turno, en qué ambulancia y si puede entrar a su app."
         accion={
-          <BotonPrimario size="$4" icon={<IconoMas size={16} color="#FFFFFF" />} onPress={() => setRegistrarAbierto(true)}>
-            <Button.Text color="$primarioTexto">Registrar paramédico</Button.Text>
-          </BotonPrimario>
+          <BotonPrincipal size="$4" onPress={() => setPanel({ tipo: 'agregar' })}>
+            <Button.Text color="$superficie">Agregar paramédico</Button.Text>
+          </BotonPrincipal>
         }
       />
+      <PestanasDeRecursos actual="/personal" />
 
       {paramedicos.isPending ? (
         <Cargando texto="Cargando el personal…" />
       ) : paramedicos.isError ? (
         <ErrorAlCargar error={paramedicos.error} onReintentar={() => paramedicos.refetch()} />
       ) : (
-        <Tabla columnas={COLUMNAS}>
-          {paramedicos.data.length === 0 ? (
-            <TablaVacia>Aún no hay paramédicos registrados.</TablaVacia>
-          ) : (
-            paramedicos.data.map((paramedico) => (
-              <FilaTabla key={paramedico.id} columnas={COLUMNAS} atenuada={!paramedico.activo} alto={64}>
-                <XStack items="center" gap={12} minW={0}>
-                  <XStack width={32} height={32} shrink={0} rounded={999} bg="$fondo" items="center" justify="center">
-                    <Text fontSize={12} fontWeight="600" color={paramedico.activo ? '$textoSecundario' : '$textoTenue'}>
-                      {iniciales(paramedico.nombreCompleto)}
-                    </Text>
-                  </XStack>
-                  <Text fontSize={14} fontWeight="500" color={paramedico.activo ? '$texto' : '$textoSecundario'} numberOfLines={1}>
-                    {paramedico.nombreCompleto}
+        <>
+          <Segmentado
+            etiqueta="Filtrar personal"
+            valor={filtro}
+            onCambiar={setFiltro}
+            opciones={FILTROS.map((f) => ({ valor: f.valor, etiqueta: `${f.etiqueta} (${lista.filter(f.cumple).length})` }))}
+          />
+          <Tabla columnas={COLUMNAS}>
+            {visibles.length === 0 ? (
+              <TablaVacia>{lista.length === 0 ? 'Todavía no hay paramédicos registrados.' : 'Nadie en este grupo.'}</TablaVacia>
+            ) : (
+              paginado.visibles.map((p) => (
+                <FilaTabla key={p.id} columnas={COLUMNAS} atenuada={!p.activo}>
+                  <Text fontSize={14} fontWeight="500" color={p.activo ? '$texto' : '$textoSecundario'}>
+                    {p.nombreCompleto}
                   </Text>
-                </XStack>
-                <Text fontSize={14} color={paramedico.activo ? '$texto' : '$textoTenue'}>
-                  {paramedico.telefono}
-                </Text>
-                {/* Dado de baja no entra a su app aunque la haya activado: su acceso se apaga con el resto de la fila. */}
-                <XStack opacity={paramedico.activo ? 1 : 0.55}>
-                  <InsigniaDeAcceso paramedico={paramedico} />
-                </XStack>
-                {paramedico.asignacionVigente ? (
-                  <YStack>
-                    {/* El turno se abre en la unidad asignada: la marca va al lado de su placa. */}
-                    <XStack items="center" gap={8}>
-                      <Text fontFamily="$mono" fontSize={13} fontWeight="500" color={paramedico.activo ? '$texto' : '$textoSecundario'}>
-                        {paramedico.asignacionVigente.placa}
-                      </Text>
-                      {paramedico.enTurno ? (
-                        <Insignia tono="verde" conPunto>
-                          En turno
-                        </Insignia>
-                      ) : null}
-                    </XStack>
-                    <Text fontSize={12} lineHeight={16} color="$textoSecundario">
-                      desde {fechaHoraCorta(paramedico.asignacionVigente.fechaInicio)}
-                    </Text>
-                  </YStack>
-                ) : (
-                  <Text fontSize={13} color="$textoTenue">
-                    Sin asignar
+                  <Text fontFamily="$mono" fontSize={13} color="$texto">
+                    {p.telefono}
                   </Text>
-                )}
-                {paramedico.activo ? (
-                  <Text fontSize={14} color="$texto">
-                    Activo
+                  <Text fontSize={14} color={p.asignacionVigente ? '$texto' : '$textoSecundario'}>
+                    {p.asignacionVigente ? nombreDeAmbulancia(p.asignacionVigente.placa) : 'Sin ambulancia'}
                   </Text>
-                ) : (
-                  <Insignia tono="contorno">Inactivo</Insignia>
-                )}
-                <MenuAcciones etiqueta={`Acciones de ${paramedico.nombreCompleto}`} acciones={accionesDe(paramedico)} />
-              </FilaTabla>
-            ))
-          )}
-        </Tabla>
+                  <Insignia tono={p.enTurno ? 'verde' : 'gris'} conPunto>
+                    {p.enTurno ? 'De turno' : 'Fuera de turno'}
+                  </Insignia>
+                  <EstadoDeLaApp paramedico={p} />
+                  <BotonSecundario size="$3" aria-label={`Ver a ${p.nombreCompleto}`} onPress={() => setPanel({ tipo: 'ver', id: p.id })}>
+                    <Button.Text color="$texto">Ver</Button.Text>
+                  </BotonSecundario>
+                </FilaTabla>
+              ))
+            )}
+          </Tabla>
+          <Paginacion
+            pagina={paginado.pagina}
+            totalPaginas={paginado.totalPaginas}
+            totalElementos={paginado.totalElementos}
+            enEstaPagina={paginado.visibles.length}
+            desde={paginado.desde}
+            nombre={['paramédico', 'paramédicos']}
+            onIrA={paginado.irA}
+          />
+        </>
       )}
-
-      <RegistrarParamedicoDialog abierto={registrarAbierto} onCambiarAbierto={setRegistrarAbierto} />
-
-      <AsignarAmbulanciaDialog paramedico={porAsignar} onCerrar={() => setPorAsignar(null)} />
-
-      {porEditar ? <EditarParamedicoDialog paramedico={porEditar} onCerrar={() => setPorEditar(null)} /> : null}
-
-      {codigoPara ? <DialogoCodigoActivacion paramedico={codigoPara} onCerrar={() => setCodigoPara(null)} /> : null}
-
-      <DialogoConfirmacion
-        abierto={confirmacion !== null}
-        onCambiarAbierto={(abierto) => (abierto ? undefined : setConfirmacion(null))}
-        titulo={textos?.titulo ?? ''}
-        descripcion={textos?.descripcion ?? ''}
-        textoConfirmar={textos?.textoConfirmar ?? ''}
-        tono={textos?.tono}
-        pendiente={confirmando}
-        onConfirmar={confirmar}
-      />
-
-      <DialogoCerrarTurno turno={turnoPorCerrar} onCerrar={() => setTurnoPorCerrar(null)} />
-
-      <HistorialAsignacionesDialog sujeto={historial} onCerrar={() => setHistorial(null)} />
-    </>
+    </ConPanelLateral>
   )
 }

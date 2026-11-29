@@ -79,6 +79,21 @@ export type PedirMedicion = {
   objetivoDeCobertura: number
 }
 
+/** `IndiceDeLaNorma.Estado`: cuántos extractos de la norma hay y cuántos se pueden buscar por parecido. */
+export type EstadoDeLaNorma = {
+  extractos: number
+  indexados: number
+  modelos: string[]
+  busquedaEncendida: boolean
+}
+
+/** `MemoriaDeCasos.Estado`: cuántas emergencias cerradas hay en la memoria y cuántas se pueden encontrar. */
+export type EstadoDeLaMemoria = {
+  casos: number
+  indexados: number
+  busquedaEncendida: boolean
+}
+
 export const medicionApi = {
   resumenDelBanco: (signal?: AbortSignal) => api.get<ResumenDelBanco>('/banco-de-casos/resumen', signal),
   /** 409 si no hay un protocolo publicado con condiciones. */
@@ -89,4 +104,8 @@ export const medicionApi = {
   mediciones: (signal?: AbortSignal) => api.get<Medicion[]>('/mediciones', signal),
   /** 409 `SIN_CASOS_DE_PRUEBA` si el banco está vacío. */
   medir: (datos: PedirMedicion) => api.post<Medicion>('/mediciones', datos),
+  norma: (signal?: AbortSignal) => api.get<EstadoDeLaNorma>('/norma', signal),
+  /** 409 `EMBEDDINGS_NO_DISPONIBLES` si la búsqueda está apagada o el servicio de IA no responde. */
+  indexarLaNorma: () => api.post<EstadoDeLaNorma>('/norma/indexacion'),
+  memoriaDeCasos: (signal?: AbortSignal) => api.get<EstadoDeLaMemoria>('/memoria-de-casos', signal),
 }

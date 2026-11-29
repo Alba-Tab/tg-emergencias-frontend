@@ -1,6 +1,8 @@
 import { TEXTO_DE_LA_OPCION, TITULO_DEL_MOTIVO } from '../coordinacion/textos'
 import type { MotivoDeDerivacion, OpcionDeDerivacion } from '../coordinacion/api'
 import { NOMBRE_DE_PRIORIDAD, type Prioridad } from '../../shared/prioridad/prioridad'
+import { nombreDeAmbulancia } from '../../shared/formato/ambulancia'
+import { legible } from '../../shared/formato/codigo'
 import type { EventoDelCaso, OrigenDelEvento, TipoDeEvento } from './api'
 
 export const TITULO_DEL_EVENTO: Record<TipoDeEvento, string> = {
@@ -41,7 +43,7 @@ const RESPUESTA: Record<string, string> = { SI: 'sí', NO: 'no', NO_SE: 'no sabe
 const QUIEN_DECIDE: Record<string, string> = {
   TESTIGO: 'el testigo',
   REGLA: 'una regla del protocolo',
-  MODELO: 'el modelo',
+  MODELO: 'el análisis',
   CENTRAL: 'la central',
   ANTE_LA_DUDA: 'el criterio ante la duda',
   AGENTE: 'el agente',
@@ -70,35 +72,35 @@ export function detalleDelEvento({ tipo, datos }: EventoDelCaso): string | null 
     return null
   }
   const placa = texto(datos, 'placa')
-  const condicion = texto(datos, 'condicion')
+  const condicion = legible(texto(datos, 'condicion'))
   switch (tipo) {
     case 'ALERTA_RECIBIDA': {
       const afectados = texto(datos, 'cantidadAfectados')
-      return [datos.incidenteNuevo === true ? 'Abrió el incidente' : 'Se sumó al incidente', afectados ? `${afectados} afectados` : null]
+      return [datos.incidenteNuevo === true ? 'Abrió el incidente' : 'Se sumó al incidente', afectados ? `${afectados} ${afectados === '1' ? 'afectado' : 'afectados'}` : null]
         .filter(Boolean)
         .join(' · ')
     }
     case 'TIPO_DE_SUCESO_DECLARADO':
-      return [texto(datos, 'codigo'), datos.aceptado === false ? 'no está en el protocolo' : null].filter(Boolean).join(' · ') || null
+      return [legible(texto(datos, 'codigo')), datos.aceptado === false ? 'no está en el protocolo' : null].filter(Boolean).join(' · ') || null
     case 'RESPUESTA_DEL_TESTIGO':
       return condicion ? `${condicion}: ${RESPUESTA[texto(datos, 'valor') ?? ''] ?? '—'}` : null
     case 'UNIDAD_ASIGNADA':
       return placa
-        ? [`Unidad ${placa}`, texto(datos, 'tipoUnidad') ? `tipo ${texto(datos, 'tipoUnidad')}` : null, texto(datos, 'ronda') ? `ronda ${texto(datos, 'ronda')}` : null]
+        ? [nombreDeAmbulancia(placa), texto(datos, 'tipoUnidad') ? `tipo ${texto(datos, 'tipoUnidad')}` : null, texto(datos, 'ronda') ? `ronda ${texto(datos, 'ronda')}` : null]
             .filter(Boolean)
             .join(' · ')
         : null
     case 'ASIGNACION_CONFIRMADA':
       return placa
-        ? [`Unidad ${placa}`, texto(datos, 'segundosEnResponder') ? `contestó en ${texto(datos, 'segundosEnResponder')} s` : null]
+        ? [nombreDeAmbulancia(placa), texto(datos, 'segundosEnResponder') ? `contestó en ${texto(datos, 'segundosEnResponder')} s` : null]
             .filter(Boolean)
             .join(' · ')
         : null
     case 'ASIGNACION_RECHAZADA':
-      return placa ? [`Unidad ${placa}`, texto(datos, 'motivo')].filter(Boolean).join(' · ') : null
+      return placa ? [nombreDeAmbulancia(placa), texto(datos, 'motivo')].filter(Boolean).join(' · ') : null
     case 'ASIGNACION_VENCIDA':
     case 'ASIGNACION_RETIRADA':
-      return placa ? `Unidad ${placa}` : null
+      return placa ? nombreDeAmbulancia(placa) : null
     case 'SIN_UNIDAD_PARA_ASIGNAR': {
       const faltan = texto(datos, 'unidadesQueFaltan')
       const tipoQueFalta = texto(datos, 'tipoQueFalta')
@@ -108,11 +110,10 @@ export function detalleDelEvento({ tipo, datos }: EventoDelCaso): string | null 
     }
     case 'CONDICIONES_EVALUADAS': {
       const cuantas = lista(datos, 'veredictos').length
-      const modelo = texto(datos, 'modelo')
       return [
         cuantas === 1 ? '1 condición' : `${cuantas} condiciones`,
-        texto(datos, 'metodo') === 'MODELO' ? `con el modelo${modelo ? ` ${modelo}` : ''}` : 'con las reglas',
-        texto(datos, 'error') ? 'el modelo no respondió' : null,
+        texto(datos, 'metodo') === 'MODELO' ? 'con el análisis' : 'con las reglas',
+        texto(datos, 'error') ? 'el análisis no respondió' : null,
       ]
         .filter(Boolean)
         .join(' · ')
@@ -133,7 +134,7 @@ export function detalleDelEvento({ tipo, datos }: EventoDelCaso): string | null 
         .join(' · ') || null
     }
     case 'PREGUNTA_AL_TESTIGO':
-      return lista(datos, 'condiciones').filter((codigo) => typeof codigo === 'string').join(', ') || null
+      return lista(datos, 'condiciones').filter((codigo): codigo is string => typeof codigo === 'string').map(legible).join(', ') || null
     case 'DERIVADO_A_PERSONA':
       return [TITULO_DEL_MOTIVO[texto(datos, 'motivo') as MotivoDeDerivacion], condicion].filter(Boolean).join(' · ') || null
     case 'DERIVACION_RESUELTA':
@@ -149,10 +150,9 @@ export function detalleDelEvento({ tipo, datos }: EventoDelCaso): string | null 
       return `${condicion}: ${datos.cumple ? 'se cumple' : 'no se cumple'}${por ? `, según ${por}` : ''}`
     }
     case 'RAZONAMIENTO_DEL_AGENTE': {
-      const herramientas = lista(datos, 'herramientas').filter((nombre) => typeof nombre === 'string')
-      return [texto(datos, 'modelo'), herramientas.length > 0 ? `consultó ${herramientas.join(', ')}` : 'sin consultar herramientas']
-        .filter(Boolean)
-        .join(' · ')
+      // El modelo y el nombre de cada herramienta son datos técnicos: basta con saber cuánto consultó.
+      const consultas = lista(datos, 'herramientas').length
+      return consultas === 0 ? 'Decidió con lo que ya sabía' : consultas === 1 ? 'Consultó 1 fuente' : `Consultó ${consultas} fuentes`
     }
     default:
       return null

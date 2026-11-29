@@ -13,6 +13,9 @@ export const coloresClaro = {
    */
   primarioTinteTexto: '#B42318',
 
+  /** Segunda serie de los gráficos (traslados, al lado de las emergencias en oscuro). Solo en gráficos. */
+  serieDos: '#7C3AED',
+
   fondo: '#F7F7F8',
   superficie: '#FFFFFF',
   borde: '#E7E7EA',
@@ -42,6 +45,8 @@ export const coloresOscuro: typeof coloresClaro = {
   ...coloresClaro,
   primarioTinte: '#3A1614',
   primarioTinteTexto: '#F97066',
+
+  serieDos: '#A78BFA',
 
   fondo: '#111114',
   superficie: '#1A1A1F',

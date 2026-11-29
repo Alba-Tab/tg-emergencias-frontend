@@ -226,8 +226,7 @@ function ItemDeLeyenda({ texto, children }: { texto: string; children: ReactNode
 }
 
 function tituloDelIncidente(incidente: IncidenteAbierto) {
-  const referencia = incidente.descripciones[0]
-  return referencia ? `Incidente #${incidente.id} · ${referencia}` : `Incidente #${incidente.id}`
+  return incidente.descripciones[0] ?? 'Emergencia sin describir'
 }
 
 type PropsRecuadro = {

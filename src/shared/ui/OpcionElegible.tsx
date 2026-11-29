@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Text, XStack, YStack } from 'tamagui'
 
 type Props = {
@@ -6,6 +7,8 @@ type Props = {
   detalle?: string | null
   elegida: boolean
   onElegir: () => void
+  /** Algo que muestra la opción, debajo del texto: por ejemplo, cómo funciona en movimiento. */
+  children?: ReactNode
 }
 
 /**
@@ -15,7 +18,7 @@ type Props = {
  * Tamagui trae `RadioGroup`, pero pinta el círculo y la etiqueta en una línea: como en el selector de tipo de unidad,
  * cada opción se arma con sus componentes base y se conservan los roles de accesibilidad.
  */
-export function OpcionElegible({ titulo, detalle, elegida, onElegir }: Props) {
+export function OpcionElegible({ titulo, detalle, elegida, onElegir, children }: Props) {
   return (
     <XStack
       role="radio"
@@ -42,6 +45,7 @@ export function OpcionElegible({ titulo, detalle, elegida, onElegir }: Props) {
             {detalle}
           </Text>
         ) : null}
+        {children}
       </YStack>
     </XStack>
   )
