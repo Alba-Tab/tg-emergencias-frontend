@@ -3,7 +3,7 @@ import { useBlocker, useNavigate, useSearch } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Button, H2, Paragraph, Spinner, Text, XStack, YStack, useToastController } from 'tamagui'
 import { ErrorApi, mensajeDeError } from '../../shared/api/cliente'
-import { BotonPrimario } from '../../shared/ui/botones'
+import { BotonPrimario, BotonSecundario } from '../../shared/ui/botones'
 import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
 import { ConPanelLateral, PanelLateral } from '../../shared/ui/PanelLateral'
@@ -273,9 +273,9 @@ function EditorDelBorrador({ borrador, vigente }: { borrador: Protocolo; vigente
             <BotonPrincipal size="$3" disabled={!sinGuardar || guardar.isPending} icon={guardar.isPending ? <Spinner color="$accionSobre" /> : undefined} onPress={guardarAhora}>
               <TextoBotonPrincipal>Guardar borrador</TextoBotonPrincipal>
             </BotonPrincipal>
-            <Button size="$3" disabled={sinGuardar} onPress={() => void navigate({ to: '/protocolo/publicar' })}>
-              <Button.Text color="$texto">Revisar y publicar</Button.Text>
-            </Button>
+            <BotonSecundario size="$3" disabled={sinGuardar} onPress={() => void navigate({ to: '/protocolo/publicar' })}>
+              <Button.Text color="$accionTexto">Revisar y publicar</Button.Text>
+            </BotonSecundario>
           </XStack>
         </XStack>
         <Paragraph fontSize={12} lineHeight={17} color="$textoSecundario">
@@ -342,9 +342,9 @@ function EditorDelBorrador({ borrador, vigente }: { borrador: Protocolo; vigente
               </XStack>
             )}
           />
-          <Button size="$3" self="flex-start" onPress={() => setPanel({ clase: 'tipo', codigo: null })}>
-            <Button.Text color="$texto">Agregar tipo de suceso</Button.Text>
-          </Button>
+          <BotonSecundario size="$3" self="flex-start" onPress={() => setPanel({ clase: 'tipo', codigo: null })}>
+            <Button.Text color="$accionTexto">Agregar tipo de suceso</Button.Text>
+          </BotonSecundario>
           {quitados.length > 0 ? (
             <YStack gap={6} pt={12} mt={4} borderTopWidth={1} borderColor="$borde">
               <Text fontSize={12} fontWeight="500" color="$textoSecundario">
@@ -376,10 +376,10 @@ function EditorDelBorrador({ borrador, vigente }: { borrador: Protocolo; vigente
                     {`${tipo.condiciones.length} ${tipo.condiciones.length === 1 ? 'regla' : 'reglas'} · ${tipo.condiciones.filter((una) => una.pregunta).length} preguntas a quien avisa`}
                   </Text>
                 </YStack>
-                <Button size="$3" onPress={() => setPanel({ clase: 'tipo', codigo: tipo.codigo })}>
-                  <Button.Text color="$texto">Editar tipo</Button.Text>
-                </Button>
-                <Button
+                <BotonSecundario size="$3" onPress={() => setPanel({ clase: 'tipo', codigo: tipo.codigo })}>
+                  <Button.Text color="$accionTexto">Editar tipo</Button.Text>
+                </BotonSecundario>
+                <BotonSecundario
                   size="$3"
                   onPress={() =>
                     setPanel({
@@ -390,8 +390,8 @@ function EditorDelBorrador({ borrador, vigente }: { borrador: Protocolo; vigente
                     })
                   }
                 >
-                  <Button.Text color="$texto">Agregar regla</Button.Text>
-                </Button>
+                  <Button.Text color="$accionTexto">Agregar regla</Button.Text>
+                </BotonSecundario>
               </XStack>
               {tipo.condiciones.length === 0 ? (
                 <Paragraph fontSize={14} color="$textoSecundario">

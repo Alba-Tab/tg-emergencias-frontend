@@ -10,7 +10,8 @@ import { Segmentado } from '../../shared/ui/Segmentado'
 import { FilaTabla, Tabla, TablaVacia, type ColumnaTabla } from '../../shared/ui/Tabla'
 import { AsignarAmbulancia } from '../asignaciones/AsignarAmbulancia'
 import { quitarDeLaUnidadMutation } from '../asignaciones/queries'
-import { BotonPrincipal } from '../../shared/ui/botones'
+import { BotonPrincipal, BotonSecundario } from '../../shared/ui/botones'
+import { Insignia } from '../../shared/ui/Insignia'
 import { PanelConfirmacion } from '../flota/PanelConfirmacion'
 import { PestanasDeRecursos } from '../flota/PestanasDeRecursos'
 import { ambulanciasQuery } from '../flota/queries'
@@ -210,13 +211,13 @@ export function PersonalPage() {
                   <Text fontSize={14} color={p.asignacionVigente ? '$texto' : '$textoSecundario'}>
                     {p.asignacionVigente ? nombreDeAmbulancia(p.asignacionVigente.placa) : 'Sin ambulancia'}
                   </Text>
-                  <Text fontSize={13} color={p.enTurno ? '$texto' : '$textoSecundario'}>
+                  <Insignia tono={p.enTurno ? 'verde' : 'gris'} conPunto>
                     {p.enTurno ? 'De turno' : 'Fuera de turno'}
-                  </Text>
+                  </Insignia>
                   <EstadoDeLaApp paramedico={p} />
-                  <Button size="$3" variant="outlined" aria-label={`Ver a ${p.nombreCompleto}`} onPress={() => setPanel({ tipo: 'ver', id: p.id })}>
-                    <Button.Text color="$texto">Ver</Button.Text>
-                  </Button>
+                  <BotonSecundario size="$3" aria-label={`Ver a ${p.nombreCompleto}`} onPress={() => setPanel({ tipo: 'ver', id: p.id })}>
+                    <Button.Text color="$accionTexto">Ver</Button.Text>
+                  </BotonSecundario>
                 </FilaTabla>
               ))
             )}

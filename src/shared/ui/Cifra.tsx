@@ -11,7 +11,7 @@ type Props = {
 /** Un número clave de la pantalla: lo que se mira de reojo antes que la lista. */
 export function Cifra({ etiqueta, valor, detalle, pideDecision = false }: Props) {
   return (
-    <YStack flex={1} minW={180} gap={4} px={18} py={16} rounded={12} borderWidth={1} borderColor="$borde" bg="$superficie">
+    <YStack minW={0} gap={4} px={18} py={16} rounded={12} borderWidth={1} borderColor="$borde" bg="$superficie">
       <Text fontSize={13} lineHeight={18} color="$textoSecundario">
         {etiqueta}
       </Text>

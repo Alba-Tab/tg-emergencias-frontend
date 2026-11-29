@@ -8,6 +8,7 @@ import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar, MensajeDeCampo } from '../../shared/ui/EstadosDeCarga'
 import { Segmentado } from '../../shared/ui/Segmentado'
 import { FilaTabla, Tabla, TablaVacia, type ColumnaTabla } from '../../shared/ui/Tabla'
+import { Rejilla } from '../../shared/ui/Rejilla'
 import { TEXTO_ESTADO_INCIDENTE } from '../incidentes/textos'
 import { TEXTO_ESTADO_TRASLADO } from '../traslados/textos'
 import type { ReporteDeOperacion } from './api'
@@ -141,7 +142,7 @@ function Contenido({ reporte }: { reporte: ReporteDeOperacion }) {
         {`Del ${reporte.desde} al ${reporte.hasta} · generado el ${fechaHora(reporte.generadoEn)}`}
       </Text>
 
-      <XStack gap={12} flexWrap="wrap">
+      <Rejilla anchoMinimo={180}>
         <Cifra
           etiqueta="Emergencias"
           valor={String(reporte.emergencias.total)}
@@ -166,7 +167,7 @@ function Contenido({ reporte }: { reporte: ReporteDeOperacion }) {
           valor={String(t.sinUnidad)}
           detalle={`Ninguna la tomó. Otras ${t.sinLlegada} sin llegada registrada.`}
         />
-      </XStack>
+      </Rejilla>
 
       <Seccion titulo="Por día">
         <BarrasPorDia dias={reporte.porDia} />

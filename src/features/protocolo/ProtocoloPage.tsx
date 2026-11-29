@@ -10,6 +10,7 @@ import { TextoBotonPrincipal, Volver } from './piezas'
 import { abrirBorradorMutation, borradorDeProtocoloQuery, protocoloVigenteQuery } from './queries'
 import { cambiosEntre } from './reglas'
 import { VistaDelProtocolo } from './VistaDelProtocolo'
+import { BotonSecundario } from '../../shared/ui/botones'
 
 /**
  * El protocolo que rige hoy, para leer. Cambiarlo se hace siempre en un borrador: el vigente no se toca hasta que el
@@ -157,9 +158,9 @@ export function SinBorrador({ texto }: { texto: string }) {
         <BotonPrincipal size="$3" disabled={abrir.isPending} onPress={abrir.abrir}>
           <TextoBotonPrincipal>Abrir un borrador</TextoBotonPrincipal>
         </BotonPrincipal>
-        <Button size="$3" onPress={() => void navigate({ to: '/protocolo' })}>
-          <Button.Text color="$texto">Ver el protocolo vigente</Button.Text>
-        </Button>
+        <BotonSecundario size="$3" onPress={() => void navigate({ to: '/protocolo' })}>
+          <Button.Text color="$accionTexto">Ver el protocolo vigente</Button.Text>
+        </BotonSecundario>
       </XStack>
     </YStack>
   )

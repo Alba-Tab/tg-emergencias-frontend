@@ -7,6 +7,7 @@ import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
 import { Insignia } from '../../shared/ui/Insignia'
 import { ConPanelLateral } from '../../shared/ui/PanelLateral'
+import { Rejilla } from '../../shared/ui/Rejilla'
 import { Segmentado } from '../../shared/ui/Segmentado'
 import type { Paramedico } from '../personal/api'
 import { paramedicosQuery } from '../personal/queries'
@@ -185,7 +186,7 @@ export function FlotaPage() {
               {lista.length === 0 ? 'Todavía no hay ambulancias registradas.' : 'Ninguna ambulancia en este grupo.'}
             </Text>
           ) : (
-            <XStack gap={12} flexWrap="wrap">
+            <Rejilla>
               {visibles.map((ambulancia) => (
                 <TarjetaDeAmbulancia
                   key={ambulancia.id}
@@ -195,7 +196,7 @@ export function FlotaPage() {
                   onAbrir={() => setPanel({ tipo: 'ver', id: ambulancia.id })}
                 />
               ))}
-            </XStack>
+            </Rejilla>
           )}
         </YStack>
       )}
@@ -222,19 +223,16 @@ function TarjetaDeAmbulancia({
       aria-pressed={elegida}
       onPress={onAbrir}
       cursor="pointer"
-      flexGrow={1}
-      flexBasis={240}
       minW={0}
-      maxW={420}
       gap={12}
       px={18}
       py={16}
       rounded={12}
       borderWidth={1}
-      borderColor={elegida ? '$texto' : '$borde'}
+      borderColor={elegida ? '$accion' : '$borde'}
       bg={ambulancia.activa ? '$superficie' : '$fondo'}
       opacity={ambulancia.activa ? 1 : 0.7}
-      hoverStyle={{ borderColor: elegida ? '$texto' : '$bordeFuerte' }}
+      hoverStyle={{ borderColor: elegida ? '$accion' : '$bordeFuerte' }}
       focusVisibleStyle={{ outlineWidth: 2, outlineStyle: 'solid', outlineColor: '$texto' }}
       style={{ textAlign: 'left', font: 'inherit' }}
     >

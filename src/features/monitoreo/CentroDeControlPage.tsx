@@ -14,6 +14,7 @@ import { IconoAviso } from '../../shared/ui/iconos'
 import { Insignia, type TonoInsignia } from '../../shared/ui/Insignia'
 import { ConPanelLateral } from '../../shared/ui/PanelLateral'
 import { Pasos } from '../../shared/ui/Pasos'
+import { Rejilla } from '../../shared/ui/Rejilla'
 import { TEXTO_ESTADO_ATENCION } from '../../shared/atencion/textos'
 import { derivacionesPorAtenderQuery } from '../coordinacion/queries'
 import { usePanelDeDecisiones } from '../decisiones/contexto'
@@ -119,7 +120,7 @@ export function CentroDeControlPage() {
         <EstadoDeActualizacion actualizadoEn={operacion.dataUpdatedAt} fallo={operacion.isRefetchError} ahora={ahora} />
       </Encabezado>
 
-      <XStack gap={12} flexWrap="wrap">
+      <Rejilla anchoMinimo={180}>
         <Cifra
           etiqueta="Emergencias abiertas"
           valor={String(casos.length)}
@@ -141,7 +142,7 @@ export function CentroDeControlPage() {
           valor={String(traslados.length)}
           detalle={traslados.length > 0 ? 'Revísalos en Traslados' : 'Ninguno'}
         />
-      </XStack>
+      </Rejilla>
 
       {traslados.length > 0 ? (
         <Link to="/traslados" style={{ textDecoration: 'none', alignSelf: 'flex-start' }}>
