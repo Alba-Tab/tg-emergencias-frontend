@@ -1,11 +1,12 @@
 import { useForm } from '@tanstack/react-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Button, Dialog, Form, Input, Label, Spinner, XStack, YStack, useToastController } from 'tamagui'
+import { Button, Form, Input, Label, Spinner, XStack, YStack, useToastController } from 'tamagui'
 import { z } from 'zod'
 import { mensajeDeError } from '../../shared/api/cliente'
-import { BotonPrimario } from '../../shared/ui/botones'
 import { MensajeDeCampo, textoDeErrores } from '../../shared/ui/EstadosDeCarga'
+import { PanelLateral } from '../../shared/ui/PanelLateral'
 import { SelectorDePunto } from '../../shared/ui/SelectorDePunto'
+import { BotonOscuro } from '../ajustes/BotonOscuro'
 import type { CentroSalud } from './api'
 import { corregirCentroSaludMutation, registrarCentroSaludMutation } from './queries'
 
@@ -33,10 +34,10 @@ type Props = {
 }
 
 /**
- * PB-24: registrar o corregir un centro de salud. Se monta solo mientras está abierto, así el formulario siempre
- * arranca con los datos del centro elegido (o vacío).
+ * PB-24: registrar o corregir un centro de salud en el panel lateral. Se monta solo mientras está abierto, así el
+ * formulario siempre arranca con los datos del centro elegido (o vacío). El punto es obligatorio: sin él no se guarda.
  */
-export function GuardarCentroDialog({ centro, onCerrar }: Props) {
+export function GuardarCentroPanel({ centro, onCerrar }: Props) {
   const queryClient = useQueryClient()
   const toast = useToastController()
   const registrar = useMutation(registrarCentroSaludMutation(queryClient))
@@ -75,35 +76,15 @@ export function GuardarCentroDialog({ centro, onCerrar }: Props) {
   })
 
   return (
-    <Dialog modal open onOpenChange={(abierto) => (abierto ? undefined : onCerrar())}>
-      <Dialog.Portal>
-        <Dialog.Overlay key="overlay" bg="$velo" transition="quick" enterStyle={{ opacity: 0 }} exitStyle={{ opacity: 0 }} />
-        <Dialog.Content
-          key="content"
-          width={540}
-          maxW="94%"
-          p={24}
-          gap={20}
-          rounded={14}
-          bg="$superficie"
-          borderWidth={1}
-          borderColor="$borde"
-          elevate
-          transition="quick"
-          enterStyle={{ opacity: 0, y: -12, scale: 0.97 }}
-          exitStyle={{ opacity: 0, y: 8, scale: 0.97 }}
-        >
-          <YStack gap={6}>
-            <Dialog.Title color="$texto" fontSize={18} lineHeight={26} fontWeight="600">
-              {centro ? 'Editar centro de salud' : 'Registrar centro de salud'}
-            </Dialog.Title>
-            <Dialog.Description color="$textoSecundario" fontSize={14} lineHeight={20}>
-              {centro
-                ? 'Lo que ya se entregó en este centro sigue apuntándolo con los datos nuevos.'
-                : 'Queda activo: el paramédico y el ciudadano lo ven como destino desde ya.'}
-            </Dialog.Description>
-          </YStack>
-
+    <PanelLateral
+      titulo={centro ? 'Corregir centro de salud' : 'Agregar centro de salud'}
+      descripcion={
+        centro
+          ? 'Lo que ya se entregó en este centro sigue apuntándolo con los datos nuevos.'
+          : 'Queda activo: el paramédico y el ciudadano lo ven como destino desde ya.'
+      }
+      onCerrar={onCerrar}
+    >
           <Form gap={20} onSubmit={() => form.handleSubmit().catch(() => {})}>
             <YStack gap={16}>
               <form.Field name="nombre">
@@ -200,25 +181,23 @@ export function GuardarCentroDialog({ centro, onCerrar }: Props) {
 
             <form.Subscribe selector={(estado) => [estado.isSubmitting] as const}>
               {([enviando]) => (
-                <XStack gap={8} justify="flex-end">
+                <XStack gap={8} flexWrap="wrap">
                   <Button size="$4" variant="outlined" disabled={enviando} onPress={onCerrar}>
                     Cancelar
                   </Button>
-                  <BotonPrimario
+                  <BotonOscuro
                     size="$4"
                     type="submit"
                     disabled={enviando}
                     opacity={enviando ? 0.6 : 1}
-                    icon={enviando ? <Spinner size="small" color="$primarioTexto" /> : undefined}
+                    icon={enviando ? <Spinner size="small" color="$superficie" /> : undefined}
                   >
-                    <Button.Text color="$primarioTexto">{centro ? 'Guardar' : 'Registrar'}</Button.Text>
-                  </BotonPrimario>
+                    <Button.Text color="$superficie">{centro ? 'Guardar' : 'Agregar'}</Button.Text>
+                  </BotonOscuro>
                 </XStack>
               )}
             </form.Subscribe>
           </Form>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog>
+    </PanelLateral>
   )
 }
