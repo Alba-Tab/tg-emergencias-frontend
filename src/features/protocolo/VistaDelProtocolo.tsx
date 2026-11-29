@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { H2, Paragraph, Text, XStack, YStack } from 'tamagui'
+import { H2, Paragraph, Text, XStack, YStack, useMedia } from 'tamagui'
 import type { Protocolo } from './api'
 import { ComoLoVeElTestigo, ListaDeTipos, TarjetaDeRegla } from './piezas'
 
@@ -10,6 +10,7 @@ const ALTO_DEL_ENCABEZADO = 96
 export function VistaDelProtocolo({ protocolo }: { protocolo: Protocolo }) {
   const [elegido, setElegido] = useState<string | null>(protocolo.tipos[0]?.codigo ?? null)
   const tipo = protocolo.tipos.find((uno) => uno.codigo === elegido) ?? protocolo.tipos[0]
+  const apilada = useMedia()['max-lg']
 
   if (!tipo) {
     return (
@@ -21,17 +22,34 @@ export function VistaDelProtocolo({ protocolo }: { protocolo: Protocolo }) {
 
   return (
     <XStack gap={24} flexWrap="wrap" items="flex-start">
-      <YStack flexGrow={1} flexBasis={260} minW={260} maxW={360} gap={8}>
-        <H2 color="$texto" fontSize={16} lineHeight={24} fontWeight="600">
-          Tipos de suceso
-        </H2>
-        <Paragraph fontSize={13} lineHeight={18} color="$textoSecundario">
-          En este orden se los muestra la app a quien pide ayuda.
-        </Paragraph>
-        <ListaDeTipos tipos={protocolo.tipos} elegido={tipo.codigo} onElegir={setElegido} />
+      {/* Los tipos y lo que ve el testigo juntos en una columna fija: se elige un tipo y se ve su pregunta sin
+          bajar. Si la columna no entra en la ventana, scrollea sola. */}
+      <YStack
+        flexGrow={1}
+        flexBasis={280}
+        flexShrink={1}
+        minW={0}
+        gap={16}
+        // Fija solo cuando va al costado de las reglas: apilada (tablet, celular) taparía lo que pasa por debajo.
+        position={apilada ? 'relative' : 'sticky'}
+        t={apilada ? undefined : ALTO_DEL_ENCABEZADO}
+        overflowY={apilada ? undefined : 'auto'}
+        maxW={apilada ? '100%' : 360}
+        style={apilada ? undefined : { maxHeight: `calc(100cqh - ${ALTO_DEL_ENCABEZADO + 32}px)` }}
+      >
+        <YStack gap={8}>
+          <H2 color="$texto" fontSize={16} lineHeight={24} fontWeight="600">
+            Tipos de suceso
+          </H2>
+          <Paragraph fontSize={13} lineHeight={18} color="$textoSecundario">
+            En este orden se los muestra la app a quien pide ayuda.
+          </Paragraph>
+          <ListaDeTipos tipos={protocolo.tipos} elegido={tipo.codigo} onElegir={setElegido} />
+        </YStack>
+        <ComoLoVeElTestigo tipo={tipo} />
       </YStack>
 
-      <YStack flexGrow={3} flexBasis={420} minW={0} gap={12}>
+      <YStack flexGrow={3} flexShrink={1} flexBasis={420} minW={0} gap={12}>
         <H2 color="$texto" fontSize={18} lineHeight={26} fontWeight="600">
           {tipo.nombre}
         </H2>
@@ -42,21 +60,6 @@ export function VistaDelProtocolo({ protocolo }: { protocolo: Protocolo }) {
         ) : (
           tipo.condiciones.map((condicion) => <TarjetaDeRegla key={condicion.codigo} condicion={condicion} />)
         )}
-      </YStack>
-
-      {/* Queda a la vista mientras se recorren las reglas: debajo del encabezado fijo y, si no entra, scrollea solo. */}
-      <YStack
-        flexGrow={1}
-        flexBasis={240}
-        minW={220}
-        maxW={340}
-        gap={12}
-        position="sticky"
-        t={ALTO_DEL_ENCABEZADO}
-        overflowY="auto"
-        style={{ maxHeight: `calc(100cqh - ${ALTO_DEL_ENCABEZADO + 32}px)` }}
-      >
-        <ComoLoVeElTestigo tipo={tipo} />
         <ComoSeAplica />
       </YStack>
     </XStack>

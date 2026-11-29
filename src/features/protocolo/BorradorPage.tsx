@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useBlocker, useNavigate, useSearch } from '@tanstack/react-router'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Button, H2, Paragraph, Spinner, Text, XStack, YStack, useToastController } from 'tamagui'
+import { Button, H2, Paragraph, Spinner, Text, XStack, YStack, useMedia, useToastController } from 'tamagui'
 import { ErrorApi, mensajeDeError } from '../../shared/api/cliente'
 import { BotonPrimario, BotonPrincipal, BotonSecundario } from '../../shared/ui/botones'
 import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
@@ -10,7 +10,7 @@ import { ConPanelLateral, PanelLateral } from '../../shared/ui/PanelLateral'
 import type { Condicion, Protocolo, TipoDeSuceso } from './api'
 import { EditorDeCondicion } from './EditorDeCondicion'
 import { EditorDeTipo } from './EditorDeTipo'
-import { Desplegable, ListaDeCambios, ListaDeTipos, TarjetaDeRegla, TextoBotonPrincipal, Volver, type MarcaDeCambio } from './piezas'
+import { ComoLoVeElTestigo, Desplegable, ListaDeCambios, ListaDeTipos, TarjetaDeRegla, TextoBotonPrincipal, Volver, type MarcaDeCambio } from './piezas'
 import { SinBorrador } from './ProtocoloPage'
 import { borradorDeProtocoloQuery, descartarBorradorMutation, guardarBorradorMutation, protocoloVigenteQuery } from './queries'
 import { cambiosEntre, codigoDesde, condicionNueva, erroresDelServidor, validarProtocolo } from './reglas'
@@ -57,6 +57,7 @@ function EditorDelBorrador({ borrador, vigente }: { borrador: Protocolo; vigente
   const queryClient = useQueryClient()
   const toast = useToastController()
   const navigate = useNavigate()
+  const apilada = useMedia()['max-lg']
   const busqueda = useSearch({ from: '/protegida/protocolo/borrador' })
   const guardar = useMutation(guardarBorradorMutation(queryClient))
   const descartar = useMutation(descartarBorradorMutation(queryClient))
@@ -266,7 +267,7 @@ function EditorDelBorrador({ borrador, vigente }: { borrador: Protocolo; vigente
           descripcion="Lo que cambies aquí no afecta a nadie hasta que publiques. Hay un solo borrador a la vez."
           accion={
             // Guardar queda a mano mientras se edita más abajo: el encabezado se pega arriba al scrollear.
-            <XStack gap={12} items="center" flexWrap="wrap">
+            <XStack gap={12} items="center" flexWrap="wrap" maxW="100%">
               <XStack gap={8} items="center" role="status">
                 <XStack width={8} height={8} rounded={999} bg={sinGuardar ? '$enAtencion' : '$disponible'} />
                 <Text fontSize={14} fontWeight={sinGuardar ? '600' : '400'} color="$texto">
@@ -318,7 +319,19 @@ function EditorDelBorrador({ borrador, vigente }: { borrador: Protocolo; vigente
         </YStack>
 
         <XStack gap={24} flexWrap="wrap" items="flex-start">
-          <YStack flexGrow={1} flexBasis={270} minW={270} maxW={360} gap={8}>
+          {/* Los tipos y lo que ve el testigo juntos y fijos mientras se recorren las reglas de la derecha. */}
+          <YStack
+            flexGrow={1}
+            flexBasis={270}
+            flexShrink={1}
+            minW={0}
+            maxW={apilada ? '100%' : 360}
+            gap={8}
+            position={apilada ? 'relative' : 'sticky'}
+            t={apilada ? undefined : 112}
+            overflowY={apilada ? undefined : 'auto'}
+            style={apilada ? undefined : { maxHeight: 'calc(100cqh - 144px)' }}
+          >
             <H2 color="$texto" fontSize={16} lineHeight={24} fontWeight="600">
               Tipos de suceso
             </H2>
@@ -368,9 +381,14 @@ function EditorDelBorrador({ borrador, vigente }: { borrador: Protocolo; vigente
                 ))}
               </YStack>
             ) : null}
+            {tipo ? (
+              <YStack pt={8}>
+                <ComoLoVeElTestigo tipo={tipo} />
+              </YStack>
+            ) : null}
           </YStack>
 
-          <YStack flexGrow={3} flexBasis={380} minW={0} gap={12}>
+          <YStack flexGrow={3} flexShrink={1} flexBasis={380} minW={0} gap={12}>
             {tipo ? (
               <>
                 <XStack gap={8} items="center" flexWrap="wrap">
