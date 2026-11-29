@@ -13,6 +13,18 @@ export const coloresClaro = {
    */
   primarioTinteTexto: '#B42318',
 
+  /**
+   * Azul de acción: la acción principal de una pantalla que no pide una decisión (agregar, guardar, seguir). El rojo
+   * queda para lo que la pide; el azul no es un color de estado de la flota, así que no se confunde con ellos.
+   */
+  accion: '#2563EB',
+  accionPresionado: '#1D4ED8',
+  accionTinte: '#EAF1FE',
+  /** Texto azul sobre la superficie o sobre `accionTinte`: botones secundarios y enlaces de acción. */
+  accionTexto: '#1D4ED8',
+  /** Texto sobre el relleno azul. */
+  accionSobre: '#FFFFFF',
+
   fondo: '#F7F7F8',
   superficie: '#FFFFFF',
   borde: '#E7E7EA',
@@ -42,6 +54,10 @@ export const coloresOscuro: typeof coloresClaro = {
   ...coloresClaro,
   primarioTinte: '#3A1614',
   primarioTinteTexto: '#F97066',
+
+  // El relleno sigue en el 600: con blanco encima da 5,2:1; el 500 se queda en 3,7.
+  accionTinte: '#172554',
+  accionTexto: '#93C5FD',
 
   fondo: '#111114',
   superficie: '#1A1A1F',

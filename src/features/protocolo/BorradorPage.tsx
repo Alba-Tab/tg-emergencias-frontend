@@ -10,8 +10,8 @@ import { ConPanelLateral, PanelLateral } from '../../shared/ui/PanelLateral'
 import type { Condicion, Protocolo, TipoDeSuceso } from './api'
 import { EditorDeCondicion } from './EditorDeCondicion'
 import { EditorDeTipo } from './EditorDeTipo'
-import { BotonOscuro } from './botonOscuro'
-import { Desplegable, ListaDeCambios, ListaDeTipos, TarjetaDeRegla, TextoBotonOscuro, Volver, type MarcaDeCambio } from './piezas'
+import { BotonPrincipal } from './botonOscuro'
+import { Desplegable, ListaDeCambios, ListaDeTipos, TarjetaDeRegla, TextoBotonPrincipal, Volver, type MarcaDeCambio } from './piezas'
 import { SinBorrador } from './ProtocoloPage'
 import { borradorDeProtocoloQuery, descartarBorradorMutation, guardarBorradorMutation, protocoloVigenteQuery } from './queries'
 import { cambiosEntre, codigoDesde, condicionNueva, erroresDelServidor, validarProtocolo } from './reglas'
@@ -270,9 +270,9 @@ function EditorDelBorrador({ borrador, vigente }: { borrador: Protocolo; vigente
             </Text>
           </XStack>
           <XStack gap={8} flexWrap="wrap">
-            <BotonOscuro size="$3" disabled={!sinGuardar || guardar.isPending} icon={guardar.isPending ? <Spinner color="$superficie" /> : undefined} onPress={guardarAhora}>
-              <TextoBotonOscuro>Guardar borrador</TextoBotonOscuro>
-            </BotonOscuro>
+            <BotonPrincipal size="$3" disabled={!sinGuardar || guardar.isPending} icon={guardar.isPending ? <Spinner color="$accionSobre" /> : undefined} onPress={guardarAhora}>
+              <TextoBotonPrincipal>Guardar borrador</TextoBotonPrincipal>
+            </BotonPrincipal>
             <Button size="$3" disabled={sinGuardar} onPress={() => void navigate({ to: '/protocolo/publicar' })}>
               <Button.Text color="$texto">Revisar y publicar</Button.Text>
             </Button>

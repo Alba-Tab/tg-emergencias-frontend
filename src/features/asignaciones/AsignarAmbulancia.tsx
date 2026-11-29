@@ -8,7 +8,7 @@ import { Cargando, ErrorAlCargar, MensajeDeCampo } from '../../shared/ui/Estados
 import { Insignia } from '../../shared/ui/Insignia'
 import { PanelLateral } from '../../shared/ui/PanelLateral'
 import { TIPO_UNIDAD_CORTO } from '../flota/api'
-import { BotonOscuro } from '../../shared/ui/botones'
+import { BotonPrincipal } from '../../shared/ui/botones'
 import { PanelConfirmacion } from '../flota/PanelConfirmacion'
 import { ambulanciasQuery } from '../flota/queries'
 import type { Paramedico } from '../personal/api'
@@ -138,15 +138,15 @@ export function AsignarAmbulancia({ paramedico, onListo, onCerrar }: Props) {
       <MensajeDeCampo texto={error} />
 
       <XStack gap={8} flexWrap="wrap">
-        <BotonOscuro
+        <BotonPrincipal
           size="$4"
           disabled={asignar.isPending || seleccionada === null}
           opacity={seleccionada === null ? 0.6 : 1}
-          icon={asignar.isPending ? <Spinner size="small" color="$superficie" /> : undefined}
+          icon={asignar.isPending ? <Spinner size="small" color="$accionSobre" /> : undefined}
           onPress={() => (seleccionada === null ? undefined : enviar(seleccionada, false))}
         >
-          <Button.Text color="$superficie">Asignar</Button.Text>
-        </BotonOscuro>
+          <Button.Text color="$accionSobre">Asignar</Button.Text>
+        </BotonPrincipal>
         <Button size="$4" variant="outlined" disabled={asignar.isPending} onPress={onCerrar}>
           <Button.Text color="$texto">Cancelar</Button.Text>
         </Button>

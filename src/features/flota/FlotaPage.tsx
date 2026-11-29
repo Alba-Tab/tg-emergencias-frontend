@@ -11,7 +11,7 @@ import { Segmentado } from '../../shared/ui/Segmentado'
 import type { Paramedico } from '../personal/api'
 import { paramedicosQuery } from '../personal/queries'
 import { TEXTO_TIPO_UNIDAD, type Ambulancia } from './api'
-import { BotonOscuro } from '../../shared/ui/botones'
+import { BotonPrincipal } from '../../shared/ui/botones'
 import { DetalleDeAmbulancia, type AccionDeAmbulancia } from './DetalleDeAmbulancia'
 import { EstadoAmbulancia } from './EstadoAmbulancia'
 import { FormularioAmbulancia } from './FormularioAmbulancia'
@@ -161,9 +161,9 @@ export function FlotaPage() {
         titulo="Ambulancias y personal"
         descripcion="Qué ambulancias pueden salir y quién va en cada una."
         accion={
-          <BotonOscuro size="$4" onPress={() => setPanel({ tipo: 'agregar' })}>
-            <Button.Text color="$superficie">Agregar ambulancia</Button.Text>
-          </BotonOscuro>
+          <BotonPrincipal size="$4" onPress={() => setPanel({ tipo: 'agregar' })}>
+            <Button.Text color="$accionSobre">Agregar ambulancia</Button.Text>
+          </BotonPrincipal>
         }
       />
       <PestanasDeRecursos actual="/flota" />

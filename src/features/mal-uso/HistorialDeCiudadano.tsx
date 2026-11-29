@@ -7,7 +7,7 @@ import { BotonPrimario } from '../../shared/ui/botones'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
 import { Insignia } from '../../shared/ui/Insignia'
 import { PanelLateral } from '../../shared/ui/PanelLateral'
-import { BotonOscuro } from '../../shared/ui/botones'
+import { BotonPrincipal } from '../../shared/ui/botones'
 import { TEXTO_ESTADO_ALERTA, TEXTO_ESTADO_INCIDENTE, TEXTO_MOTIVO_CANCELACION_ALERTA } from '../incidentes/textos'
 import type { OtraAlerta } from './api'
 import { historialDeCiudadanoQuery } from './queries'
@@ -46,9 +46,9 @@ export function HistorialDeCiudadano({ ciudadanoId, onDecidir, onCerrar }: Props
           <Button.Text color="$primarioTexto">Desactivar la cuenta</Button.Text>
         </BotonPrimario>
       ) : (
-        <BotonOscuro size="$4" self="flex-start" onPress={onDecidir}>
-          <Button.Text color="$superficie">Reactivar la cuenta</Button.Text>
-        </BotonOscuro>
+        <BotonPrincipal size="$4" self="flex-start" onPress={onDecidir}>
+          <Button.Text color="$accionSobre">Reactivar la cuenta</Button.Text>
+        </BotonPrincipal>
       )}
 
       <Seccion titulo={`Falsas alarmas verificadas (${ciudadano.falsasAlarmas.length})`}>

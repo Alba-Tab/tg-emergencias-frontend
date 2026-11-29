@@ -4,8 +4,8 @@ import { PRIORIDADES } from '../../shared/prioridad/prioridad'
 import { BotonPrimario } from '../../shared/ui/botones'
 import { OpcionElegible } from '../../shared/ui/OpcionElegible'
 import type { Condicion, TipoUnidad } from './api'
-import { BotonOscuro } from './botonOscuro'
-import { Campo, Desplegable, TextoBotonOscuro } from './piezas'
+import { BotonPrincipal } from './botonOscuro'
+import { Campo, Desplegable, TextoBotonPrincipal } from './piezas'
 import {
   codigoDesde,
   comoSeDecide,
@@ -315,9 +315,9 @@ export function EditorDeCondicion({ condicion: inicial, esNueva, codigosHermanos
       ) : null}
 
       <XStack gap={8} flexWrap="wrap">
-        <BotonOscuro size="$3" onPress={aplicar}>
-          <TextoBotonOscuro>{esNueva ? 'Agregar al borrador' : 'Aplicar al borrador'}</TextoBotonOscuro>
-        </BotonOscuro>
+        <BotonPrincipal size="$3" onPress={aplicar}>
+          <TextoBotonPrincipal>{esNueva ? 'Agregar al borrador' : 'Aplicar al borrador'}</TextoBotonPrincipal>
+        </BotonPrincipal>
         <Button size="$3" onPress={onCancelar}>
           <Button.Text color="$texto">Cancelar</Button.Text>
         </Button>

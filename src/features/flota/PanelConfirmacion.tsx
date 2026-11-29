@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Button, Paragraph, Spinner, Text, XStack, YStack } from 'tamagui'
 import { BotonPrimario } from '../../shared/ui/botones'
 import { PanelLateral } from '../../shared/ui/PanelLateral'
-import { BotonOscuro } from '../../shared/ui/botones'
+import { BotonPrincipal } from '../../shared/ui/botones'
 
 type Props = {
   titulo: string
@@ -30,7 +30,7 @@ export function PanelConfirmacion({
   peligro = false,
   children,
 }: Props) {
-  const icono = pendiente ? <Spinner size="small" color={peligro ? '$primarioTexto' : '$superficie'} /> : undefined
+  const icono = pendiente ? <Spinner size="small" color={peligro ? '$primarioTexto' : '$accionSobre'} /> : undefined
   return (
     <PanelLateral titulo={titulo} onCerrar={onVolver}>
       <Paragraph fontSize={14} lineHeight={21} color="$texto">
@@ -55,9 +55,9 @@ export function PanelConfirmacion({
             <Button.Text color="$primarioTexto">{textoConfirmar}</Button.Text>
           </BotonPrimario>
         ) : (
-          <BotonOscuro size="$4" disabled={pendiente} icon={icono} onPress={onConfirmar}>
-            <Button.Text color="$superficie">{textoConfirmar}</Button.Text>
-          </BotonOscuro>
+          <BotonPrincipal size="$4" disabled={pendiente} icon={icono} onPress={onConfirmar}>
+            <Button.Text color="$accionSobre">{textoConfirmar}</Button.Text>
+          </BotonPrincipal>
         )}
         <Button size="$4" variant="outlined" disabled={pendiente} onPress={onVolver}>
           <Button.Text color="$texto">Volver</Button.Text>

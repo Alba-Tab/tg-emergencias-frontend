@@ -5,8 +5,8 @@ import { codigoDeError, mensajeDeError } from '../../shared/api/cliente'
 import { fechaHoraCorta } from '../../shared/formato/fechas'
 import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
-import { BotonOscuro } from './botonOscuro'
-import { TextoBotonOscuro, Volver } from './piezas'
+import { BotonPrincipal } from './botonOscuro'
+import { TextoBotonPrincipal, Volver } from './piezas'
 import { abrirBorradorMutation, borradorDeProtocoloQuery, protocoloVigenteQuery } from './queries'
 import { cambiosEntre } from './reglas'
 import { VistaDelProtocolo } from './VistaDelProtocolo'
@@ -32,13 +32,13 @@ export function ProtocoloPage() {
         descripcion="Qué se le pregunta a quien avisa y qué se manda en cada tipo de emergencia. Lo cambia quien diseña el servicio, no el operador del turno."
         accion={
           cargando || vigente.isError || borrador.isError ? undefined : borrador.data ? (
-            <BotonOscuro size="$4" onPress={() => void navigate({ to: '/protocolo/borrador' })}>
-              <TextoBotonOscuro>Continuar el borrador</TextoBotonOscuro>
-            </BotonOscuro>
+            <BotonPrincipal size="$4" onPress={() => void navigate({ to: '/protocolo/borrador' })}>
+              <TextoBotonPrincipal>Continuar el borrador</TextoBotonPrincipal>
+            </BotonPrincipal>
           ) : (
-            <BotonOscuro size="$4" disabled={abrir.isPending} icon={abrir.isPending ? <Spinner color="$superficie" /> : undefined} onPress={abrir.abrir}>
-              <TextoBotonOscuro>{vigente.data ? 'Cambiar el protocolo' : 'Armar el primer protocolo'}</TextoBotonOscuro>
-            </BotonOscuro>
+            <BotonPrincipal size="$4" disabled={abrir.isPending} icon={abrir.isPending ? <Spinner color="$accionSobre" /> : undefined} onPress={abrir.abrir}>
+              <TextoBotonPrincipal>{vigente.data ? 'Cambiar el protocolo' : 'Armar el primer protocolo'}</TextoBotonPrincipal>
+            </BotonPrincipal>
           )
         }
       />
@@ -154,9 +154,9 @@ export function SinBorrador({ texto }: { texto: string }) {
         {texto}
       </Paragraph>
       <XStack gap={8} flexWrap="wrap">
-        <BotonOscuro size="$3" disabled={abrir.isPending} onPress={abrir.abrir}>
-          <TextoBotonOscuro>Abrir un borrador</TextoBotonOscuro>
-        </BotonOscuro>
+        <BotonPrincipal size="$3" disabled={abrir.isPending} onPress={abrir.abrir}>
+          <TextoBotonPrincipal>Abrir un borrador</TextoBotonPrincipal>
+        </BotonPrincipal>
         <Button size="$3" onPress={() => void navigate({ to: '/protocolo' })}>
           <Button.Text color="$texto">Ver el protocolo vigente</Button.Text>
         </Button>

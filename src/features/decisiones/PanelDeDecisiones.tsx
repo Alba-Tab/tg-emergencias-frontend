@@ -19,6 +19,7 @@ export function PanelDeDecisiones() {
       titulo="Decisiones"
       descripcion="El agente coordina solo. Aquí llega lo que necesita de una persona, primero lo más urgente."
       onCerrar={cerrar}
+      enElMarco
     >
       {derivaciones.isPending ? (
         <Cargando texto="Cargando las decisiones…" />

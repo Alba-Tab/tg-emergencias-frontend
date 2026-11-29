@@ -1,19 +1,22 @@
 import type { ReactNode } from 'react'
 import { Button, H2, Paragraph, XStack, YStack } from 'tamagui'
+import { IconoCerrar } from './iconos'
 
 type Props = {
   titulo: string
   descripcion?: string
   onCerrar: () => void
   children: ReactNode
+  /** El panel de decisiones va en el marco, al lado de la columna que scrollea, y puede usar todo el alto. */
+  enElMarco?: boolean
 }
 
 /**
  * El panel que se abre al costado de una pantalla: formularios, detalles y confirmaciones. Es un hermano del
  * contenido dentro de una fila que envuelve, así que lo corre a un lado en vez de taparlo; si no entra, baja debajo.
- * Reemplaza a los diálogos: nada flota encima de la pantalla.
+ * Su encabezado con Cerrar queda fijo arriba mientras su contenido scrollea.
  */
-export function PanelLateral({ titulo, descripcion, onCerrar, children }: Props) {
+export function PanelLateral({ titulo, descripcion, onCerrar, children, enElMarco = false }: Props) {
   return (
     <YStack
       render="aside"
@@ -22,14 +25,19 @@ export function PanelLateral({ titulo, descripcion, onCerrar, children }: Props)
       flexShrink={1}
       flexBasis={380}
       minW={0}
-      self="stretch"
-      gap={16}
-      p={20}
+      self="flex-start"
+      // Queda pegado arriba mientras la pantalla scrollea y, si es más alto que la ventana, scrollea por dentro.
+      position="sticky"
+      t={0}
+      overflowY="auto"
+      // Dentro de una pantalla le descuenta el margen de abajo de la columna: si no, al final del scroll la fila que
+      // lo contiene lo empuja hacia arriba y se corta el título.
+      style={{ maxHeight: enElMarco ? '100cqh' : 'calc(100cqh - 32px)' }}
       bg="$superficie"
       borderLeftWidth={1}
       borderColor="$borde"
     >
-      <XStack items="flex-start" justify="space-between" gap={12}>
+      <XStack position="sticky" t={0} z={1} items="flex-start" justify="space-between" gap={12} px={20} pt={20} pb={12} bg="$superficie">
         <YStack flex={1} minW={0} gap={2}>
           <H2 color="$texto" fontSize={18} lineHeight={24} fontWeight="600">
             {titulo}
@@ -40,12 +48,28 @@ export function PanelLateral({ titulo, descripcion, onCerrar, children }: Props)
             </Paragraph>
           ) : null}
         </YStack>
-        <Button size="$3" variant="outlined" onPress={onCerrar}>
-          <Button.Text color="$texto">Cerrar</Button.Text>
-        </Button>
+        <BotonCerrar onPress={onCerrar} />
       </XStack>
-      {children}
+      <YStack gap={16} px={20} pb={20}>
+        {children}
+      </YStack>
     </YStack>
+  )
+}
+
+/** Cerrar es la acción más callada de un panel: un ícono sin relleno que se marca al pasar el mouse. */
+export function BotonCerrar({ onPress }: { onPress: () => void }) {
+  return (
+    <Button
+      size="$3"
+      circular
+      chromeless
+      aria-label="Cerrar"
+      icon={<IconoCerrar size={18} />}
+      color="$textoSecundario"
+      hoverStyle={{ bg: '$fueraServicioTinte' }}
+      onPress={onPress}
+    />
   )
 }
 

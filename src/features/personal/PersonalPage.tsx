@@ -10,7 +10,7 @@ import { Segmentado } from '../../shared/ui/Segmentado'
 import { FilaTabla, Tabla, TablaVacia, type ColumnaTabla } from '../../shared/ui/Tabla'
 import { AsignarAmbulancia } from '../asignaciones/AsignarAmbulancia'
 import { quitarDeLaUnidadMutation } from '../asignaciones/queries'
-import { BotonOscuro } from '../../shared/ui/botones'
+import { BotonPrincipal } from '../../shared/ui/botones'
 import { PanelConfirmacion } from '../flota/PanelConfirmacion'
 import { PestanasDeRecursos } from '../flota/PestanasDeRecursos'
 import { ambulanciasQuery } from '../flota/queries'
@@ -176,9 +176,9 @@ export function PersonalPage() {
         titulo="Ambulancias y personal"
         descripcion="Quién está de turno, en qué ambulancia y si puede entrar a su app."
         accion={
-          <BotonOscuro size="$4" onPress={() => setPanel({ tipo: 'agregar' })}>
-            <Button.Text color="$superficie">Agregar paramédico</Button.Text>
-          </BotonOscuro>
+          <BotonPrincipal size="$4" onPress={() => setPanel({ tipo: 'agregar' })}>
+            <Button.Text color="$accionSobre">Agregar paramédico</Button.Text>
+          </BotonPrincipal>
         }
       />
       <PestanasDeRecursos actual="/personal" />

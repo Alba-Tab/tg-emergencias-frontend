@@ -6,8 +6,8 @@ import { ErrorApi, mensajeDeError } from '../../shared/api/cliente'
 import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
 import type { Protocolo } from './api'
-import { BotonOscuro } from './botonOscuro'
-import { Campo, ListaDeCambios, TextoBotonOscuro, Volver } from './piezas'
+import { BotonPrincipal } from './botonOscuro'
+import { Campo, ListaDeCambios, TextoBotonPrincipal, Volver } from './piezas'
 import { SinBorrador } from './ProtocoloPage'
 import { borradorDeProtocoloQuery, guardarBorradorMutation, protocoloVigenteQuery, publicarBorradorMutation } from './queries'
 import { cambiosEntre, erroresDelServidor, LIMITES } from './reglas'
@@ -143,9 +143,9 @@ function Revision({ borrador, vigente, onPublicado }: { borrador: Protocolo; vig
       ) : null}
 
       <XStack gap={12} items="center" flexWrap="wrap">
-        <BotonOscuro size="$4" disabled={vacio || notaLarga || ocupado} icon={ocupado ? <Spinner color="$superficie" /> : undefined} onPress={() => void publicarAhora()}>
-          <TextoBotonOscuro>{`Publicar la versión ${borrador.version}`}</TextoBotonOscuro>
-        </BotonOscuro>
+        <BotonPrincipal size="$4" disabled={vacio || notaLarga || ocupado} icon={ocupado ? <Spinner color="$accionSobre" /> : undefined} onPress={() => void publicarAhora()}>
+          <TextoBotonPrincipal>{`Publicar la versión ${borrador.version}`}</TextoBotonPrincipal>
+        </BotonPrincipal>
         <Link to="/protocolo/borrador">
           <Text fontSize={14} fontWeight="500" color="$texto" textDecorationLine="underline">
             Seguir editando

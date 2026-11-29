@@ -5,7 +5,7 @@ import { mensajeDeError } from '../../shared/api/cliente'
 import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
 import { ConPanelLateral, PanelLateral } from '../../shared/ui/PanelLateral'
-import { BotonOscuro } from '../../shared/ui/botones'
+import { BotonPrincipal } from '../../shared/ui/botones'
 import { VolverAAjustes } from '../ajustes/VolverAAjustes'
 import type { CentroSalud } from './api'
 import { GuardarCentroPanel } from './GuardarCentroPanel'
@@ -32,9 +32,9 @@ export function CentrosSaludPage() {
         titulo="Centros de salud"
         descripcion="Hospitales, clínicas y postas que el paramédico y el ciudadano eligen como destino."
         accion={
-          <BotonOscuro size="$4" onPress={() => setPanel({ tipo: 'guardar', centro: null })}>
-            <Button.Text color="$superficie">Agregar centro</Button.Text>
-          </BotonOscuro>
+          <BotonPrincipal size="$4" onPress={() => setPanel({ tipo: 'guardar', centro: null })}>
+            <Button.Text color="$accionSobre">Agregar centro</Button.Text>
+          </BotonPrincipal>
         }
       />
 
@@ -173,9 +173,9 @@ function ConfirmarCambio({ tipo, centro, onCerrar }: { tipo: 'baja' | 'alta'; ce
         ) : null}
       </YStack>
       <XStack gap={8} flexWrap="wrap">
-        <BotonOscuro size="$4" disabled={accion.isPending} icon={accion.isPending ? <Spinner color="$superficie" /> : undefined} onPress={confirmar}>
-          <Button.Text color="$superficie">{baja ? 'Dar de baja' : 'Volver a activar'}</Button.Text>
-        </BotonOscuro>
+        <BotonPrincipal size="$4" disabled={accion.isPending} icon={accion.isPending ? <Spinner color="$accionSobre" /> : undefined} onPress={confirmar}>
+          <Button.Text color="$accionSobre">{baja ? 'Dar de baja' : 'Volver a activar'}</Button.Text>
+        </BotonPrincipal>
         <Button size="$4" variant="outlined" disabled={accion.isPending} onPress={onCerrar}>
           <Button.Text color="$texto">Cancelar</Button.Text>
         </Button>

@@ -4,7 +4,7 @@ import { Button, Label, Paragraph, TextArea, XStack, YStack, useToastController 
 import { mensajeDeError } from '../../shared/api/cliente'
 import { MensajeDeCampo } from '../../shared/ui/EstadosDeCarga'
 import { PanelLateral } from '../../shared/ui/PanelLateral'
-import { BotonOscuro } from '../../shared/ui/botones'
+import { BotonPrincipal } from '../../shared/ui/botones'
 import { PanelConfirmacion } from '../flota/PanelConfirmacion'
 import type { HistorialDeCiudadano } from './api'
 import { desactivarCuentaMutation, reactivarCuentaMutation } from './queries'
@@ -102,9 +102,9 @@ export function DecisionDeCuenta({ ciudadano, onListo, onVolver }: Props) {
         <MensajeDeCampo texto={falta ? 'Escribe el motivo para seguir.' : null} />
       </YStack>
       <XStack gap={8} flexWrap="wrap">
-        <BotonOscuro size="$4" onPress={seguir}>
-          <Button.Text color="$superficie">Seguir</Button.Text>
-        </BotonOscuro>
+        <BotonPrincipal size="$4" onPress={seguir}>
+          <Button.Text color="$accionSobre">Seguir</Button.Text>
+        </BotonPrincipal>
         <Button size="$4" variant="outlined" onPress={onVolver}>
           <Button.Text color="$texto">Volver</Button.Text>
         </Button>
