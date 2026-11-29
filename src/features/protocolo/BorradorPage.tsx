@@ -258,25 +258,26 @@ function EditorDelBorrador({ borrador, vigente }: { borrador: Protocolo; vigente
       <EncabezadoPagina
         titulo={`Borrador de la versión ${borrador.version}`}
         descripcion="Lo que cambies aquí no afecta a nadie hasta que publiques. Hay un solo borrador a la vez."
-      />
-
-      <YStack gap={12} p={16} rounded={12} borderWidth={1} borderColor="$borde" bg="$superficie">
-        <XStack gap={12} items="center" flexWrap="wrap">
-          <XStack flex={1} minW={220} gap={8} items="center" role="status">
-            <XStack width={8} height={8} rounded={999} bg={sinGuardar ? '$texto' : '$fueraServicio'} />
-            <Text fontSize={14} fontWeight={sinGuardar ? '600' : '400'} color="$texto">
-              {sinGuardar ? 'Hay cambios sin guardar' : 'Todo guardado'}
-            </Text>
-          </XStack>
-          <XStack gap={8} flexWrap="wrap">
-            <BotonPrincipal size="$3" disabled={!sinGuardar || guardar.isPending} icon={guardar.isPending ? <Spinner color="$accionSobre" /> : undefined} onPress={guardarAhora}>
+        accion={
+          // Guardar queda a mano mientras se edita más abajo: el encabezado se pega arriba al scrollear.
+          <XStack gap={12} items="center" flexWrap="wrap">
+            <XStack gap={8} items="center" role="status">
+              <XStack width={8} height={8} rounded={999} bg={sinGuardar ? '$enAtencion' : '$disponible'} />
+              <Text fontSize={14} fontWeight={sinGuardar ? '600' : '400'} color="$texto">
+                {sinGuardar ? 'Hay cambios sin guardar' : 'Todo guardado'}
+              </Text>
+            </XStack>
+            <BotonPrincipal size="$4" disabled={!sinGuardar || guardar.isPending} opacity={!sinGuardar ? 0.5 : 1} icon={guardar.isPending ? <Spinner color="$accionSobre" /> : undefined} onPress={guardarAhora}>
               <TextoBotonPrincipal>Guardar borrador</TextoBotonPrincipal>
             </BotonPrincipal>
-            <BotonSecundario size="$3" disabled={sinGuardar} onPress={() => void navigate({ to: '/protocolo/publicar' })}>
+            <BotonSecundario size="$4" disabled={sinGuardar} opacity={sinGuardar ? 0.5 : 1} onPress={() => void navigate({ to: '/protocolo/publicar' })}>
               <Button.Text color="$accionTexto">Revisar y publicar</Button.Text>
             </BotonSecundario>
           </XStack>
-        </XStack>
+        }
+      />
+
+      <YStack gap={12} p={16} rounded={12} borderWidth={1} borderColor="$borde" bg="$superficie">
         <Paragraph fontSize={12} lineHeight={17} color="$textoSecundario">
           {sinGuardar
             ? 'Guarda antes de publicar. Guardar reemplaza todo el borrador: si otra persona lo guardó mientras tanto, queda lo último que se guarda.'
