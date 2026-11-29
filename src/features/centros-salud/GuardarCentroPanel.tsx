@@ -6,7 +6,7 @@ import { mensajeDeError } from '../../shared/api/cliente'
 import { MensajeDeCampo, textoDeErrores } from '../../shared/ui/EstadosDeCarga'
 import { PanelLateral } from '../../shared/ui/PanelLateral'
 import { SelectorDePunto } from '../../shared/ui/SelectorDePunto'
-import { BotonOscuro } from '../../shared/ui/botones'
+import { BotonPrincipal } from '../../shared/ui/botones'
 import type { CentroSalud } from './api'
 import { corregirCentroSaludMutation, registrarCentroSaludMutation } from './queries'
 
@@ -185,15 +185,15 @@ export function GuardarCentroPanel({ centro, onCerrar }: Props) {
                   <Button size="$4" variant="outlined" disabled={enviando} onPress={onCerrar}>
                     Cancelar
                   </Button>
-                  <BotonOscuro
+                  <BotonPrincipal
                     size="$4"
                     type="submit"
                     disabled={enviando}
                     opacity={enviando ? 0.6 : 1}
-                    icon={enviando ? <Spinner size="small" color="$superficie" /> : undefined}
+                    icon={enviando ? <Spinner size="small" color="$accionSobre" /> : undefined}
                   >
-                    <Button.Text color="$superficie">{centro ? 'Guardar' : 'Agregar'}</Button.Text>
-                  </BotonOscuro>
+                    <Button.Text color="$accionSobre">{centro ? 'Guardar' : 'Agregar'}</Button.Text>
+                  </BotonPrincipal>
                 </XStack>
               )}
             </form.Subscribe>

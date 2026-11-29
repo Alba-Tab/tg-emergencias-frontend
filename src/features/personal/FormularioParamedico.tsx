@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { codigoDeError, mensajeDeError } from '../../shared/api/cliente'
 import { MensajeDeCampo, textoDeErrores } from '../../shared/ui/EstadosDeCarga'
 import { PanelLateral } from '../../shared/ui/PanelLateral'
-import { BotonOscuro } from '../../shared/ui/botones'
+import { BotonPrincipal } from '../../shared/ui/botones'
 import { PanelConfirmacion } from '../flota/PanelConfirmacion'
 import type { EditarParamedico, Paramedico } from './api'
 import { editarParamedicoMutation, registrarParamedicoMutation } from './queries'
@@ -154,9 +154,9 @@ export function FormularioParamedico({ paramedico, onListo, onCerrar }: Props) {
         <form.Subscribe selector={(estado) => [estado.isSubmitting] as const}>
           {([enviando]) => (
             <XStack gap={8} flexWrap="wrap">
-              <BotonOscuro size="$4" type="submit" disabled={enviando} icon={enviando ? <Spinner size="small" color="$superficie" /> : undefined}>
-                <Button.Text color="$superficie">{paramedico ? 'Guardar' : 'Agregar paramédico'}</Button.Text>
-              </BotonOscuro>
+              <BotonPrincipal size="$4" type="submit" disabled={enviando} icon={enviando ? <Spinner size="small" color="$accionSobre" /> : undefined}>
+                <Button.Text color="$accionSobre">{paramedico ? 'Guardar' : 'Agregar paramédico'}</Button.Text>
+              </BotonPrincipal>
               <Button size="$4" variant="outlined" disabled={enviando} onPress={onCerrar}>
                 <Button.Text color="$texto">Cancelar</Button.Text>
               </Button>

@@ -3,15 +3,14 @@ import { useBlocker, useNavigate, useSearch } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Button, H2, Paragraph, Spinner, Text, XStack, YStack, useToastController } from 'tamagui'
 import { ErrorApi, mensajeDeError } from '../../shared/api/cliente'
-import { BotonPrimario } from '../../shared/ui/botones'
+import { BotonPrimario, BotonPrincipal, BotonSecundario } from '../../shared/ui/botones'
 import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
 import { ConPanelLateral, PanelLateral } from '../../shared/ui/PanelLateral'
 import type { Condicion, Protocolo, TipoDeSuceso } from './api'
 import { EditorDeCondicion } from './EditorDeCondicion'
 import { EditorDeTipo } from './EditorDeTipo'
-import { BotonOscuro } from './botonOscuro'
-import { Desplegable, ListaDeCambios, ListaDeTipos, TarjetaDeRegla, TextoBotonOscuro, Volver, type MarcaDeCambio } from './piezas'
+import { Desplegable, ListaDeCambios, ListaDeTipos, TarjetaDeRegla, TextoBotonPrincipal, Volver, type MarcaDeCambio } from './piezas'
 import { SinBorrador } from './ProtocoloPage'
 import { borradorDeProtocoloQuery, descartarBorradorMutation, guardarBorradorMutation, protocoloVigenteQuery } from './queries'
 import { cambiosEntre, codigoDesde, condicionNueva, erroresDelServidor, validarProtocolo } from './reglas'
@@ -259,25 +258,26 @@ function EditorDelBorrador({ borrador, vigente }: { borrador: Protocolo; vigente
       <EncabezadoPagina
         titulo={`Borrador de la versión ${borrador.version}`}
         descripcion="Lo que cambies aquí no afecta a nadie hasta que publiques. Hay un solo borrador a la vez."
+        accion={
+          // Guardar queda a mano mientras se edita más abajo: el encabezado se pega arriba al scrollear.
+          <XStack gap={12} items="center" flexWrap="wrap">
+            <XStack gap={8} items="center" role="status">
+              <XStack width={8} height={8} rounded={999} bg={sinGuardar ? '$enAtencion' : '$disponible'} />
+              <Text fontSize={14} fontWeight={sinGuardar ? '600' : '400'} color="$texto">
+                {sinGuardar ? 'Hay cambios sin guardar' : 'Todo guardado'}
+              </Text>
+            </XStack>
+            <BotonPrincipal size="$4" disabled={!sinGuardar || guardar.isPending} opacity={!sinGuardar ? 0.5 : 1} icon={guardar.isPending ? <Spinner color="$accionSobre" /> : undefined} onPress={guardarAhora}>
+              <TextoBotonPrincipal>Guardar borrador</TextoBotonPrincipal>
+            </BotonPrincipal>
+            <BotonSecundario size="$4" disabled={sinGuardar} opacity={sinGuardar ? 0.5 : 1} onPress={() => void navigate({ to: '/protocolo/publicar' })}>
+              <Button.Text color="$accionTexto">Revisar y publicar</Button.Text>
+            </BotonSecundario>
+          </XStack>
+        }
       />
 
       <YStack gap={12} p={16} rounded={12} borderWidth={1} borderColor="$borde" bg="$superficie">
-        <XStack gap={12} items="center" flexWrap="wrap">
-          <XStack flex={1} minW={220} gap={8} items="center" role="status">
-            <XStack width={8} height={8} rounded={999} bg={sinGuardar ? '$texto' : '$fueraServicio'} />
-            <Text fontSize={14} fontWeight={sinGuardar ? '600' : '400'} color="$texto">
-              {sinGuardar ? 'Hay cambios sin guardar' : 'Todo guardado'}
-            </Text>
-          </XStack>
-          <XStack gap={8} flexWrap="wrap">
-            <BotonOscuro size="$3" disabled={!sinGuardar || guardar.isPending} icon={guardar.isPending ? <Spinner color="$superficie" /> : undefined} onPress={guardarAhora}>
-              <TextoBotonOscuro>Guardar borrador</TextoBotonOscuro>
-            </BotonOscuro>
-            <Button size="$3" disabled={sinGuardar} onPress={() => void navigate({ to: '/protocolo/publicar' })}>
-              <Button.Text color="$texto">Revisar y publicar</Button.Text>
-            </Button>
-          </XStack>
-        </XStack>
         <Paragraph fontSize={12} lineHeight={17} color="$textoSecundario">
           {sinGuardar
             ? 'Guarda antes de publicar. Guardar reemplaza todo el borrador: si otra persona lo guardó mientras tanto, queda lo último que se guarda.'
@@ -342,9 +342,9 @@ function EditorDelBorrador({ borrador, vigente }: { borrador: Protocolo; vigente
               </XStack>
             )}
           />
-          <Button size="$3" self="flex-start" onPress={() => setPanel({ clase: 'tipo', codigo: null })}>
-            <Button.Text color="$texto">Agregar tipo de suceso</Button.Text>
-          </Button>
+          <BotonSecundario size="$3" self="flex-start" onPress={() => setPanel({ clase: 'tipo', codigo: null })}>
+            <Button.Text color="$accionTexto">Agregar tipo de suceso</Button.Text>
+          </BotonSecundario>
           {quitados.length > 0 ? (
             <YStack gap={6} pt={12} mt={4} borderTopWidth={1} borderColor="$borde">
               <Text fontSize={12} fontWeight="500" color="$textoSecundario">
@@ -376,10 +376,10 @@ function EditorDelBorrador({ borrador, vigente }: { borrador: Protocolo; vigente
                     {`${tipo.condiciones.length} ${tipo.condiciones.length === 1 ? 'regla' : 'reglas'} · ${tipo.condiciones.filter((una) => una.pregunta).length} preguntas a quien avisa`}
                   </Text>
                 </YStack>
-                <Button size="$3" onPress={() => setPanel({ clase: 'tipo', codigo: tipo.codigo })}>
-                  <Button.Text color="$texto">Editar tipo</Button.Text>
-                </Button>
-                <Button
+                <BotonSecundario size="$3" onPress={() => setPanel({ clase: 'tipo', codigo: tipo.codigo })}>
+                  <Button.Text color="$accionTexto">Editar tipo</Button.Text>
+                </BotonSecundario>
+                <BotonSecundario
                   size="$3"
                   onPress={() =>
                     setPanel({
@@ -390,8 +390,8 @@ function EditorDelBorrador({ borrador, vigente }: { borrador: Protocolo; vigente
                     })
                   }
                 >
-                  <Button.Text color="$texto">Agregar regla</Button.Text>
-                </Button>
+                  <Button.Text color="$accionTexto">Agregar regla</Button.Text>
+                </BotonSecundario>
               </XStack>
               {tipo.condiciones.length === 0 ? (
                 <Paragraph fontSize={14} color="$textoSecundario">

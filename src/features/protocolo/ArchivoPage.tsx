@@ -6,8 +6,8 @@ import { codigoDeError, ErrorApi, mensajeDeError } from '../../shared/api/client
 import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
 import { protocoloApi, type GuardarProtocolo } from './api'
-import { BotonOscuro } from './botonOscuro'
-import { ListaDeCambios, TextoBotonOscuro, Volver } from './piezas'
+import { BotonPrincipal } from '../../shared/ui/botones'
+import { ListaDeCambios, TextoBotonPrincipal, Volver } from './piezas'
 import { borradorDeProtocoloQuery, guardarBorradorMutation, protocoloKeys, protocoloVigenteQuery } from './queries'
 import { cambiosEntre, erroresDelServidor, leerArchivo } from './reglas'
 
@@ -140,9 +140,9 @@ export function ArchivoPage() {
                 </YStack>
               ) : null}
               <XStack gap={8} flexWrap="wrap">
-                <BotonOscuro size="$3" disabled={ocupado} icon={ocupado ? <Spinner color="$superficie" /> : undefined} onPress={() => void reemplazar(lectura.datos)}>
-                  <TextoBotonOscuro>Reemplazar el borrador</TextoBotonOscuro>
-                </BotonOscuro>
+                <BotonPrincipal size="$3" disabled={ocupado} icon={ocupado ? <Spinner color="$accionSobre" /> : undefined} onPress={() => void reemplazar(lectura.datos)}>
+                  <TextoBotonPrincipal>Reemplazar el borrador</TextoBotonPrincipal>
+                </BotonPrincipal>
                 <Button size="$3" onPress={() => setLectura(null)}>
                   <Button.Text color="$texto">Cancelar</Button.Text>
                 </Button>

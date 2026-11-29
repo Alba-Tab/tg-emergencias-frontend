@@ -7,6 +7,7 @@ import { HistorialDeAsignaciones } from '../asignaciones/HistorialDeAsignaciones
 import type { Paramedico } from '../personal/api'
 import { DETALLE_TIPO_UNIDAD, TEXTO_TIPO_UNIDAD, type Ambulancia } from './api'
 import { EstadoAmbulancia } from './EstadoAmbulancia'
+import { BotonSecundario } from '../../shared/ui/botones'
 
 export type AccionDeAmbulancia = 'fuera' | 'servicio' | 'baja' | 'alta'
 
@@ -87,11 +88,12 @@ export function DetalleDeAmbulancia({ ambulancia, tripulacion, onEditar, onAccio
             ) : (
               <Accion
                 etiqueta="Marcar fuera de servicio"
+                peligro
                 motivo={atendiendo ? 'Está atendiendo: primero tiene que terminar o cancelar esa salida.' : null}
                 onPress={() => onAccion('fuera')}
               />
             )}
-            <Accion etiqueta="Dar de baja" motivo={motivoBaja} onPress={() => onAccion('baja')} />
+            <Accion etiqueta="Dar de baja" peligro motivo={motivoBaja} onPress={() => onAccion('baja')} />
           </YStack>
         ) : (
           <Accion etiqueta="Volver a activar" ayuda="Vuelve con el estado que tenía al darla de baja." onPress={() => onAccion('alta')} />
@@ -121,18 +123,28 @@ export function Accion({
   etiqueta,
   ayuda,
   motivo = null,
+  peligro = false,
   onPress,
 }: {
   etiqueta: string
   ayuda?: string
   motivo?: string | null
+  /** Dar de baja, sacar de servicio: contorno con texto rojo, porque la confirmación que sigue es una decisión. */
+  peligro?: boolean
   onPress: () => void
 }) {
+  const bloqueada = motivo !== null
   return (
     <YStack gap={4}>
-      <Button size="$4" justify="flex-start" variant="outlined" disabled={motivo !== null} opacity={motivo ? 0.55 : 1} onPress={onPress}>
-        <Button.Text color="$texto">{etiqueta}</Button.Text>
-      </Button>
+      {peligro || bloqueada ? (
+        <Button size="$4" justify="flex-start" variant="outlined" disabled={bloqueada} opacity={bloqueada ? 0.55 : 1} onPress={onPress}>
+          <Button.Text color={peligro && !bloqueada ? '$primarioTinteTexto' : '$texto'}>{etiqueta}</Button.Text>
+        </Button>
+      ) : (
+        <BotonSecundario size="$4" justify="flex-start" onPress={onPress}>
+          <Button.Text color="$accionTexto">{etiqueta}</Button.Text>
+        </BotonSecundario>
+      )}
       {motivo || ayuda ? (
         <Paragraph fontSize={12} lineHeight={16} color="$textoSecundario">
           {motivo ?? ayuda}

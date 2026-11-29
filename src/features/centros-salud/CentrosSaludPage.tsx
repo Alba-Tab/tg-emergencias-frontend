@@ -5,11 +5,13 @@ import { mensajeDeError } from '../../shared/api/cliente'
 import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
 import { ConPanelLateral, PanelLateral } from '../../shared/ui/PanelLateral'
-import { BotonOscuro } from '../../shared/ui/botones'
+import { BotonPrincipal } from '../../shared/ui/botones'
 import { VolverAAjustes } from '../ajustes/VolverAAjustes'
 import type { CentroSalud } from './api'
 import { GuardarCentroPanel } from './GuardarCentroPanel'
 import { activarCentroSaludMutation, centrosSaludTodosQuery, desactivarCentroSaludMutation } from './queries'
+import { Paginacion } from '../../shared/paginacion/Paginacion'
+import { usePaginaLocal } from '../../shared/paginacion/usePaginaLocal'
 
 /** Qué muestra el panel lateral: el formulario (null es agregar uno nuevo) o la confirmación de una baja o un alta. */
 type Panel = { tipo: 'guardar'; centro: CentroSalud | null } | { tipo: 'baja' | 'alta'; centro: CentroSalud }
@@ -23,6 +25,7 @@ export function CentrosSaludPage() {
   const centros = useQuery(centrosSaludTodosQuery())
   const [panel, setPanel] = useState<Panel | null>(null)
   const activos = centros.data?.filter((centro) => centro.activo) ?? []
+  const paginado = usePaginaLocal(activos, 15)
   const deBaja = centros.data?.filter((centro) => !centro.activo) ?? []
 
   return (
@@ -32,9 +35,9 @@ export function CentrosSaludPage() {
         titulo="Centros de salud"
         descripcion="Hospitales, clínicas y postas que el paramédico y el ciudadano eligen como destino."
         accion={
-          <BotonOscuro size="$4" onPress={() => setPanel({ tipo: 'guardar', centro: null })}>
-            <Button.Text color="$superficie">Agregar centro</Button.Text>
-          </BotonOscuro>
+          <BotonPrincipal size="$4" onPress={() => setPanel({ tipo: 'guardar', centro: null })}>
+            <Button.Text color="$accionSobre">Agregar centro</Button.Text>
+          </BotonPrincipal>
         }
       />
 
@@ -60,7 +63,7 @@ export function CentrosSaludPage() {
                   Todavía no hay centros activos. Agrega el primero para ofrecerlo como destino.
                 </Paragraph>
               ) : (
-                activos.map((centro, indice) => (
+                paginado.visibles.map((centro, indice) => (
                   <XStack
                     key={centro.id}
                     items="center"
@@ -94,6 +97,15 @@ export function CentrosSaludPage() {
                 ))
               )}
             </YStack>
+            <Paginacion
+              pagina={paginado.pagina}
+              totalPaginas={paginado.totalPaginas}
+              totalElementos={paginado.totalElementos}
+              enEstaPagina={paginado.visibles.length}
+              desde={paginado.desde}
+              nombre={['centro activo', 'centros activos']}
+              onIrA={paginado.irA}
+            />
 
             {deBaja.length > 0 ? (
               <details>
@@ -173,9 +185,9 @@ function ConfirmarCambio({ tipo, centro, onCerrar }: { tipo: 'baja' | 'alta'; ce
         ) : null}
       </YStack>
       <XStack gap={8} flexWrap="wrap">
-        <BotonOscuro size="$4" disabled={accion.isPending} icon={accion.isPending ? <Spinner color="$superficie" /> : undefined} onPress={confirmar}>
-          <Button.Text color="$superficie">{baja ? 'Dar de baja' : 'Volver a activar'}</Button.Text>
-        </BotonOscuro>
+        <BotonPrincipal size="$4" disabled={accion.isPending} icon={accion.isPending ? <Spinner color="$accionSobre" /> : undefined} onPress={confirmar}>
+          <Button.Text color="$accionSobre">{baja ? 'Dar de baja' : 'Volver a activar'}</Button.Text>
+        </BotonPrincipal>
         <Button size="$4" variant="outlined" disabled={accion.isPending} onPress={onCerrar}>
           <Button.Text color="$texto">Cancelar</Button.Text>
         </Button>

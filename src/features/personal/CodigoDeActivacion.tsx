@@ -5,7 +5,7 @@ import { mensajeDeError } from '../../shared/api/cliente'
 import { fechaHoraCorta } from '../../shared/formato/fechas'
 import { IconoCheck, IconoCopiar } from '../../shared/ui/iconos'
 import { PanelLateral } from '../../shared/ui/PanelLateral'
-import { BotonOscuro } from '../../shared/ui/botones'
+import { BotonPrincipal } from '../../shared/ui/botones'
 import { PanelConfirmacion } from '../flota/PanelConfirmacion'
 import type { Paramedico } from './api'
 import { generarCodigoActivacionMutation, personalKeys } from './queries'
@@ -83,9 +83,9 @@ export function CodigoDeActivacion({ paramedico, onCerrar }: Props) {
         Entrégaselo en persona o díctaselo. No se vuelve a mostrar: si lo pierde, genera otro.
       </Text>
       <XStack gap={8} flexWrap="wrap">
-        <BotonOscuro size="$4" onPress={cerrar}>
-          <Button.Text color="$superficie">Listo</Button.Text>
-        </BotonOscuro>
+        <BotonPrincipal size="$4" onPress={cerrar}>
+          <Button.Text color="$accionSobre">Listo</Button.Text>
+        </BotonPrincipal>
         <Button
           size="$4"
           variant="outlined"

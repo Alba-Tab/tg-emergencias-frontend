@@ -267,7 +267,8 @@ function Cabecera({ incidente, onEnviar, onCerrar }: PropsCabecera) {
       borderColor={pendientes.length > 0 ? '$primario' : '$borde'}
       bg="$superficie"
     >
-      <XStack items="flex-start" justify="space-between" gap={16} flexWrap="wrap">
+      {/* Fijo arriba al scrollear: responder y enviar ambulancia quedan a mano mientras se lee el caso. */}
+      <XStack render="header" position="sticky" t={0} z={5} py={12} my={-12} bg="$fondo" items="flex-start" justify="space-between" gap={16} flexWrap="wrap">
         <YStack flex={1} minW={260} gap={8}>
           <XStack gap={8} flexWrap="wrap" items="center">
             {incidente.prioridad ? <InsigniaPrioridad prioridad={incidente.prioridad} /> : null}

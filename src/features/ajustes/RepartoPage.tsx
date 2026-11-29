@@ -9,7 +9,8 @@ import { OpcionElegible } from '../../shared/ui/OpcionElegible'
 import { ConPanelLateral, PanelLateral } from '../../shared/ui/PanelLateral'
 import type { AjusteDeDespacho, ModoDeDespacho } from '../coordinacion/api'
 import { ajusteDeDespachoQuery, cambiarAjusteDeDespachoMutation } from '../coordinacion/queries'
-import { BotonOscuro } from '../../shared/ui/botones'
+import { BotonPrincipal } from '../../shared/ui/botones'
+import { AnimacionDeReparto } from './AnimacionDeReparto'
 import { VolverAAjustes } from './VolverAAjustes'
 
 const MINIMO = 10
@@ -112,14 +113,14 @@ function FormularioDeReparto({ ajuste }: { ajuste: AjusteDeDespacho }) {
         </Paragraph>
       </YStack>
       <XStack gap={8} flexWrap="wrap">
-        <BotonOscuro
+        <BotonPrincipal
           size="$4"
           disabled={cambiar.isPending}
-          icon={cambiar.isPending ? <Spinner color="$superficie" /> : undefined}
+          icon={cambiar.isPending ? <Spinner color="$accionSobre" /> : undefined}
           onPress={guardar}
         >
-          <Button.Text color="$superficie">Guardar el cambio</Button.Text>
-        </BotonOscuro>
+          <Button.Text color="$accionSobre">Guardar el cambio</Button.Text>
+        </BotonPrincipal>
         <Button size="$4" variant="outlined" disabled={cambiar.isPending} onPress={() => setConfirmando(false)}>
           <Button.Text color="$texto">Volver</Button.Text>
         </Button>
@@ -141,7 +142,11 @@ function FormularioDeReparto({ ajuste }: { ajuste: AjusteDeDespacho }) {
                 detalle={MODOS[opcion].detalle}
                 elegida={modo === opcion}
                 onElegir={() => setModo(opcion)}
-              />
+              >
+                <YStack pt={8}>
+                  <AnimacionDeReparto modo={opcion} />
+                </YStack>
+              </OpcionElegible>
             </YStack>
           ))}
         </XStack>
@@ -190,14 +195,14 @@ function FormularioDeReparto({ ajuste }: { ajuste: AjusteDeDespacho }) {
         </YStack>
 
         <XStack items="center" gap={12} flexWrap="wrap">
-          <BotonOscuro
+          <BotonPrincipal
             size="$4"
             disabled={!esperaValida || sinCambios}
             opacity={!esperaValida || sinCambios ? 0.5 : 1}
             onPress={() => setConfirmando(true)}
           >
-            <Button.Text color="$superficie">Guardar</Button.Text>
-          </BotonOscuro>
+            <Button.Text color="$accionSobre">Guardar</Button.Text>
+          </BotonPrincipal>
           <Text fontSize={12} color="$textoSecundario">
             {ajuste.actualizadoEn
               ? `Último cambio: ${fechaHoraCorta(ajuste.actualizadoEn)}${ajuste.actualizadoPor ? ` · ${ajuste.actualizadoPor}` : ''}`

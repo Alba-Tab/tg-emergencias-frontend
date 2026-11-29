@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { Button, Paragraph, Text, XStack, YStack } from 'tamagui'
-import { BotonPrimario } from '../../shared/ui/botones'
+import { BotonPrimario, BotonPrincipal } from '../../shared/ui/botones'
 import type { TipoDeSuceso } from './api'
-import { BotonOscuro } from './botonOscuro'
-import { Campo, Desplegable, TextoBotonOscuro } from './piezas'
+import { Campo, Desplegable, TextoBotonPrincipal } from './piezas'
 import { codigoDesde, LIMITES, validarTipo, type ErroresDeTipo } from './reglas'
 
 type Props = {
@@ -118,9 +117,9 @@ export function EditorDeTipo({ tipo, codigosOtros, estaVigente, onAplicar, onQui
       </Desplegable>
 
       <XStack gap={8} flexWrap="wrap">
-        <BotonOscuro size="$3" onPress={aplicar}>
-          <TextoBotonOscuro>{tipo ? 'Aplicar al borrador' : 'Agregar al borrador'}</TextoBotonOscuro>
-        </BotonOscuro>
+        <BotonPrincipal size="$3" onPress={aplicar}>
+          <TextoBotonPrincipal>{tipo ? 'Aplicar al borrador' : 'Agregar al borrador'}</TextoBotonPrincipal>
+        </BotonPrincipal>
         <Button size="$3" onPress={onCancelar}>
           <Button.Text color="$texto">Cancelar</Button.Text>
         </Button>

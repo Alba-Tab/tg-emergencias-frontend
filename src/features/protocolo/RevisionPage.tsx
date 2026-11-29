@@ -8,8 +8,8 @@ import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
 import { Insignia, type TonoInsignia } from '../../shared/ui/Insignia'
 import type { PropuestaDelAnalista, Protocolo, RevisionDelProtocolo, TipoDePropuesta } from './api'
-import { BotonOscuro } from './botonOscuro'
-import { Desplegable, TextoBotonOscuro, Volver } from './piezas'
+import { BotonPrincipal } from '../../shared/ui/botones'
+import { Desplegable, TextoBotonPrincipal, Volver } from './piezas'
 import { pedirRevisionMutation, protocoloVigenteQuery, revisionesDelProtocoloQuery, revisionSigueCorriendo } from './queries'
 
 const TIPO_DE_PROPUESTA: Record<TipoDePropuesta, string> = {
@@ -62,9 +62,9 @@ export function RevisionPage() {
         titulo="Revisión del analista"
         descripcion="Mira cómo funcionó el protocolo vigente en los casos reales y propone mejoras. Ninguna propuesta cambia el protocolo: la aplica una persona en el borrador."
         accion={
-          <BotonOscuro size="$4" disabled={pedir.isPending || corriendo || !vigente.data} icon={pedir.isPending || corriendo ? <Spinner color="$superficie" /> : undefined} onPress={pedirAhora}>
-            <TextoBotonOscuro>{corriendo ? 'Revisando…' : 'Pedir una revisión'}</TextoBotonOscuro>
-          </BotonOscuro>
+          <BotonPrincipal size="$4" disabled={pedir.isPending || corriendo || !vigente.data} icon={pedir.isPending || corriendo ? <Spinner color="$accionSobre" /> : undefined} onPress={pedirAhora}>
+            <TextoBotonPrincipal>{corriendo ? 'Revisando…' : 'Pedir una revisión'}</TextoBotonPrincipal>
+          </BotonPrincipal>
         }
       />
 

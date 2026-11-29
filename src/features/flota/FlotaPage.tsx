@@ -7,16 +7,19 @@ import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
 import { Insignia } from '../../shared/ui/Insignia'
 import { ConPanelLateral } from '../../shared/ui/PanelLateral'
+import { Rejilla } from '../../shared/ui/Rejilla'
 import { Segmentado } from '../../shared/ui/Segmentado'
 import type { Paramedico } from '../personal/api'
 import { paramedicosQuery } from '../personal/queries'
 import { TEXTO_TIPO_UNIDAD, type Ambulancia } from './api'
-import { BotonOscuro } from '../../shared/ui/botones'
+import { BotonPrincipal } from '../../shared/ui/botones'
 import { DetalleDeAmbulancia, type AccionDeAmbulancia } from './DetalleDeAmbulancia'
 import { EstadoAmbulancia } from './EstadoAmbulancia'
 import { FormularioAmbulancia } from './FormularioAmbulancia'
 import { PanelConfirmacion } from './PanelConfirmacion'
 import { PestanasDeRecursos } from './PestanasDeRecursos'
+import { Paginacion } from '../../shared/paginacion/Paginacion'
+import { usePaginaLocal } from '../../shared/paginacion/usePaginaLocal'
 import {
   activarAmbulanciaMutation,
   ambulanciasQuery,
@@ -154,6 +157,7 @@ export function FlotaPage() {
   }
 
   const visibles = lista.filter(FILTROS.find((f) => f.valor === filtro)!.cumple)
+  const paginado = usePaginaLocal(visibles, 12, filtro)
 
   return (
     <ConPanelLateral panel={contenidoDelPanel()}>
@@ -161,9 +165,9 @@ export function FlotaPage() {
         titulo="Ambulancias y personal"
         descripcion="Qué ambulancias pueden salir y quién va en cada una."
         accion={
-          <BotonOscuro size="$4" onPress={() => setPanel({ tipo: 'agregar' })}>
-            <Button.Text color="$superficie">Agregar ambulancia</Button.Text>
-          </BotonOscuro>
+          <BotonPrincipal size="$4" onPress={() => setPanel({ tipo: 'agregar' })}>
+            <Button.Text color="$accionSobre">Agregar ambulancia</Button.Text>
+          </BotonPrincipal>
         }
       />
       <PestanasDeRecursos actual="/flota" />
@@ -185,8 +189,8 @@ export function FlotaPage() {
               {lista.length === 0 ? 'Todavía no hay ambulancias registradas.' : 'Ninguna ambulancia en este grupo.'}
             </Text>
           ) : (
-            <XStack gap={12} flexWrap="wrap">
-              {visibles.map((ambulancia) => (
+            <Rejilla>
+              {paginado.visibles.map((ambulancia) => (
                 <TarjetaDeAmbulancia
                   key={ambulancia.id}
                   ambulancia={ambulancia}
@@ -195,8 +199,17 @@ export function FlotaPage() {
                   onAbrir={() => setPanel({ tipo: 'ver', id: ambulancia.id })}
                 />
               ))}
-            </XStack>
+            </Rejilla>
           )}
+          <Paginacion
+            pagina={paginado.pagina}
+            totalPaginas={paginado.totalPaginas}
+            totalElementos={paginado.totalElementos}
+            enEstaPagina={paginado.visibles.length}
+            desde={paginado.desde}
+            nombre={['ambulancia', 'ambulancias']}
+            onIrA={paginado.irA}
+          />
         </YStack>
       )}
     </ConPanelLateral>
@@ -222,19 +235,16 @@ function TarjetaDeAmbulancia({
       aria-pressed={elegida}
       onPress={onAbrir}
       cursor="pointer"
-      flexGrow={1}
-      flexBasis={240}
       minW={0}
-      maxW={420}
       gap={12}
       px={18}
       py={16}
       rounded={12}
       borderWidth={1}
-      borderColor={elegida ? '$texto' : '$borde'}
+      borderColor={elegida ? '$accion' : '$borde'}
       bg={ambulancia.activa ? '$superficie' : '$fondo'}
       opacity={ambulancia.activa ? 1 : 0.7}
-      hoverStyle={{ borderColor: elegida ? '$texto' : '$bordeFuerte' }}
+      hoverStyle={{ borderColor: elegida ? '$accion' : '$bordeFuerte' }}
       focusVisibleStyle={{ outlineWidth: 2, outlineStyle: 'solid', outlineColor: '$texto' }}
       style={{ textAlign: 'left', font: 'inherit' }}
     >

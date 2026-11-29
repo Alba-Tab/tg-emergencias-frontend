@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
-import { H2, Paragraph, Text, XStack, YStack } from 'tamagui'
+import { H2, Paragraph, Text, YStack } from 'tamagui'
 import { fechaHoraCorta } from '../../shared/formato/fechas'
 import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
+import { Rejilla } from '../../shared/ui/Rejilla'
 import { centrosSaludTodosQuery } from '../centros-salud/queries'
 import { tarifasQuery } from '../cobros/queries'
 import { bolivianos } from '../cobros/textos'
@@ -54,16 +55,14 @@ function Grupo({ titulo, children }: { titulo: string; children: ReactNode }) {
       <H2 color="$texto" fontSize={16} lineHeight={24} fontWeight="600">
         {titulo}
       </H2>
-      <XStack gap={12} flexWrap="wrap">
-        {children}
-      </XStack>
+      <Rejilla anchoMinimo={280}>{children}</Rejilla>
     </YStack>
   )
 }
 
 function Mosaico({ to, titulo, detalle, children }: { to: Destino; titulo: string; detalle: string; children: ReactNode }) {
   return (
-    <Link to={to} style={{ textDecoration: 'none', flexGrow: 1, flexBasis: 260, minWidth: 0 }}>
+    <Link to={to} style={{ textDecoration: 'none', minWidth: 0 }}>
       <YStack height="100%" gap={6} px={20} py={18} rounded={12} borderWidth={1} borderColor="$borde" bg="$superficie" hoverStyle={{ borderColor: '$bordeFuerte' }}>
         <Text fontSize={15} fontWeight="600" color="$texto">
           {titulo}

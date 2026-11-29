@@ -5,13 +5,14 @@ import { Button, H2, Paragraph, Text, XStack, YStack } from 'tamagui'
 import { nombreDeAmbulancia } from '../../shared/formato/ambulancia'
 import { comoDia, hora } from '../../shared/formato/fechas'
 import { useAhora } from '../../shared/reloj/useAhora'
-import { BotonPrimario } from '../../shared/ui/botones'
+import { BotonPrimario, BotonPrincipal } from '../../shared/ui/botones'
 import { Cifra } from '../../shared/ui/Cifra'
 import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
 import { IconoAnterior, IconoSiguiente } from '../../shared/ui/iconos'
 import { ConPanelLateral } from '../../shared/ui/PanelLateral'
 import { Pasos } from '../../shared/ui/Pasos'
+import { Rejilla } from '../../shared/ui/Rejilla'
 import type { ProblemaDeTraslado, TrasladoDelPanel } from './api'
 import { AvisoDelProblema } from './AvisosDeTraslado'
 import type { BusquedaTraslados } from './busqueda'
@@ -65,9 +66,9 @@ export function TrasladosPage() {
         descripcion="La ambulancia se busca a la hora de salida y se reintenta hasta la última salida posible."
         accion={
           <Link to="/traslados/nuevo" style={{ textDecoration: 'none' }}>
-            <Button size="$4" variant="outlined" tabIndex={-1}>
-              <Button.Text color="$texto">Nuevo traslado por teléfono</Button.Text>
-            </Button>
+            <BotonPrincipal size="$4" tabIndex={-1}>
+              <Button.Text color="$accionSobre">Nuevo traslado por teléfono</Button.Text>
+            </BotonPrincipal>
           </Link>
         }
       />
@@ -135,7 +136,7 @@ function Conteos({ filas }: { filas: TrasladoDelPanel[] }) {
   const contar = (estados: string[]) => filas.filter((fila) => estados.includes(fila.traslado.estado)).length
   const conProblema = filas.filter((fila) => fila.problema).length
   return (
-    <XStack gap={12} flexWrap="wrap">
+    <Rejilla anchoMinimo={180}>
       <Cifra etiqueta="Programados" valor={String(contar(['PROGRAMADO']))} />
       <Cifra etiqueta="En curso" valor={String(contar(['ASIGNADO', 'BUSCANDO_UNIDAD']))} />
       <Cifra etiqueta="Completados" valor={String(contar(['COMPLETADO']))} />
@@ -145,7 +146,7 @@ function Conteos({ filas }: { filas: TrasladoDelPanel[] }) {
         detalle={conProblema > 0 ? 'Están en la bandeja de arriba' : 'Ninguno'}
         pideDecision={conProblema > 0}
       />
-    </XStack>
+    </Rejilla>
   )
 }
 

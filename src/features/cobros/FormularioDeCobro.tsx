@@ -1,5 +1,6 @@
 import { useForm } from '@tanstack/react-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { BotonPrincipal } from '../../shared/ui/botones'
 import { Button, Input, Label, Paragraph, Spinner, Text, TextArea, XStack, YStack, useToastController } from 'tamagui'
 import { z } from 'zod'
 import { mensajeDeError } from '../../shared/api/cliente'
@@ -180,21 +181,18 @@ export function FormularioDeCobro({ servicio, onCerrar }: Props) {
           <form.Subscribe selector={(estado) => [estado.isSubmitting] as const}>
             {([enviando]) => (
               <XStack gap={8} flexWrap="wrap">
-                {/* Oscuro y no rojo: cobrar no es una decisión de la operación. */}
-                <Button
+                {/* Azul y no rojo: cobrar no es una decisión de la operación. */}
+                <BotonPrincipal
                   size="$4"
-                  bg="$texto"
-                  borderColor="$texto"
-                  hoverStyle={{ bg: '$fueraServicioTexto' }}
                   disabled={enviando}
                   opacity={enviando ? 0.6 : 1}
-                  icon={enviando ? <Spinner size="small" color="$superficie" /> : undefined}
+                  icon={enviando ? <Spinner size="small" color="$accionSobre" /> : undefined}
                   onPress={() => {
                     form.handleSubmit().catch(() => {})
                   }}
                 >
-                  <Button.Text color="$superficie">{ajustando ? 'Guardar el ajuste' : 'Registrar cobro'}</Button.Text>
-                </Button>
+                  <Button.Text color="$accionSobre">{ajustando ? 'Guardar el ajuste' : 'Registrar cobro'}</Button.Text>
+                </BotonPrincipal>
                 <Button size="$4" variant="outlined" disabled={enviando} onPress={onCerrar}>
                   Cancelar
                 </Button>

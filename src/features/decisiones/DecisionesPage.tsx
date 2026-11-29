@@ -12,6 +12,8 @@ import { derivacionesPorAtenderQuery, historialDeDerivacionesQuery } from '../co
 import { TEXTO_DE_LA_OPCION } from '../coordinacion/textos'
 import { TarjetaDeDecision } from './TarjetaDeDecision'
 import { asuntoDe } from './textos'
+import { Paginacion } from '../../shared/paginacion/Paginacion'
+import { usePaginaLocal } from '../../shared/paginacion/usePaginaLocal'
 
 type Filtro = 'TODAS' | Exclude<EstadoDerivacion, 'ABIERTA'>
 
@@ -52,6 +54,7 @@ export function DecisionesPage() {
       esDeHoy(derivacion.creadaEn, ahora) &&
       (filtro === 'TODAS' || derivacion.estado === filtro),
   )
+  const paginado = usePaginaLocal(deHoy, 15, filtro)
 
   return (
     <>
@@ -94,7 +97,7 @@ export function DecisionesPage() {
           </Paragraph>
         ) : (
           <YStack render="ul" m={0} p={0} rounded={12} borderWidth={1} borderColor="$borde" bg="$superficie">
-            {deHoy.map((derivacion, indice) => {
+            {paginado.visibles.map((derivacion, indice) => {
               const { resultado, quien } = comoTermino(derivacion)
               return (
                 <XStack
@@ -139,6 +142,15 @@ export function DecisionesPage() {
             })}
           </YStack>
         )}
+        <Paginacion
+          pagina={paginado.pagina}
+          totalPaginas={paginado.totalPaginas}
+          totalElementos={paginado.totalElementos}
+          enEstaPagina={paginado.visibles.length}
+          desde={paginado.desde}
+          nombre={['decisión', 'decisiones']}
+          onIrA={paginado.irA}
+        />
       </YStack>
     </>
   )

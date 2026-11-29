@@ -53,7 +53,7 @@ export function DetalleDeParamedico({ paramedico, ambulanciaAtendiendo, onAccion
         {paramedico.activo ? (
           <>
             <Accion etiqueta={asignacion ? 'Cambiar de ambulancia' : 'Asignar a una ambulancia'} motivo={enTurno} onPress={() => onAccion('asignar')} />
-            {asignacion ? <Accion etiqueta="Quitar de la ambulancia" motivo={enTurno} onPress={() => onAccion('quitar')} /> : null}
+            {asignacion ? <Accion etiqueta="Quitar de la ambulancia" peligro motivo={enTurno} onPress={() => onAccion('quitar')} /> : null}
           </>
         ) : null}
       </Bloque>
@@ -84,7 +84,7 @@ export function DetalleDeParamedico({ paramedico, ambulanciaAtendiendo, onAccion
 
       {paramedico.activo ? (
         <Bloque titulo="Dar de baja">
-          <Accion etiqueta="Dar de baja" motivo={enTurno} onPress={() => onAccion('baja')} />
+          <Accion etiqueta="Dar de baja" peligro motivo={enTurno} onPress={() => onAccion('baja')} />
         </Bloque>
       ) : null}
 

@@ -3,6 +3,9 @@ import { H2, Paragraph, Text, XStack, YStack } from 'tamagui'
 import type { Protocolo } from './api'
 import { ComoLoVeElTestigo, ListaDeTipos, TarjetaDeRegla } from './piezas'
 
+/** Lo que ocupa el encabezado de la página cuando queda fijo arriba, con su acción. */
+const ALTO_DEL_ENCABEZADO = 96
+
 /** Una versión del protocolo para leer: los tipos en el orden de la app, sus reglas y lo que ve el testigo. */
 export function VistaDelProtocolo({ protocolo }: { protocolo: Protocolo }) {
   const [elegido, setElegido] = useState<string | null>(protocolo.tipos[0]?.codigo ?? null)
@@ -41,7 +44,18 @@ export function VistaDelProtocolo({ protocolo }: { protocolo: Protocolo }) {
         )}
       </YStack>
 
-      <YStack flexGrow={1} flexBasis={240} minW={220} maxW={340} gap={12}>
+      {/* Queda a la vista mientras se recorren las reglas: debajo del encabezado fijo y, si no entra, scrollea solo. */}
+      <YStack
+        flexGrow={1}
+        flexBasis={240}
+        minW={220}
+        maxW={340}
+        gap={12}
+        position="sticky"
+        t={ALTO_DEL_ENCABEZADO}
+        overflowY="auto"
+        style={{ maxHeight: `calc(100cqh - ${ALTO_DEL_ENCABEZADO + 32}px)` }}
+      >
         <ComoLoVeElTestigo tipo={tipo} />
         <ComoSeAplica />
       </YStack>

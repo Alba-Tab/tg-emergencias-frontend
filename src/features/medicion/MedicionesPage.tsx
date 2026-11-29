@@ -8,7 +8,7 @@ import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
 import { ConPanelLateral, PanelLateral } from '../../shared/ui/PanelLateral'
 import { FilaTabla, Tabla, type ColumnaTabla } from '../../shared/ui/Tabla'
-import { BotonOscuro } from '../../shared/ui/botones'
+import { BotonPrincipal, BotonSecundario } from '../../shared/ui/botones'
 import { VolverAAjustes } from '../ajustes/VolverAAjustes'
 import type { ConUmbrales, Medicion, OrigenDeLosCasos, ResultadoDeCondicion } from './api'
 import {
@@ -164,7 +164,7 @@ function BancoDeCasos({ onBorrar }: { onBorrar: () => void }) {
             borderColor={cantidadValida ? '$bordeFuerte' : '$primario'}
           />
         </YStack>
-        <Button
+        <BotonSecundario
           size="$3"
           disabled={!cantidadValida || generar.isPending}
           icon={generar.isPending ? <Spinner size="small" /> : undefined}
@@ -175,8 +175,8 @@ function BancoDeCasos({ onBorrar }: { onBorrar: () => void }) {
             })
           }
         >
-          <Button.Text color="$texto">Generar simulados</Button.Text>
-        </Button>
+          <Button.Text color="$accionTexto">Generar simulados</Button.Text>
+        </BotonSecundario>
         <Button size="$3" variant="outlined" onPress={onBorrar}>
           <Button.Text color="$texto">Borrar simulados sin usar</Button.Text>
         </Button>
@@ -203,10 +203,10 @@ function BorrarSimulados({ onCerrar }: { onCerrar: () => void }) {
         </Paragraph>
       </YStack>
       <XStack gap={8} flexWrap="wrap">
-        <BotonOscuro
+        <BotonPrincipal
           size="$4"
           disabled={borrar.isPending}
-          icon={borrar.isPending ? <Spinner color="$superficie" /> : undefined}
+          icon={borrar.isPending ? <Spinner color="$accionSobre" /> : undefined}
           onPress={() =>
             borrar.mutate(undefined, {
               onSuccess: (hecho) => {
@@ -217,8 +217,8 @@ function BorrarSimulados({ onCerrar }: { onCerrar: () => void }) {
             })
           }
         >
-          <Button.Text color="$superficie">Borrar</Button.Text>
-        </BotonOscuro>
+          <Button.Text color="$accionSobre">Borrar</Button.Text>
+        </BotonPrincipal>
         <Button size="$4" variant="outlined" disabled={borrar.isPending} onPress={onCerrar}>
           <Button.Text color="$texto">Cancelar</Button.Text>
         </Button>
@@ -263,10 +263,10 @@ function ProbarAhora({ onPedida }: { onPedida: (id: number) => void }) {
         ))}
       </Opciones>
       <XStack gap={12} items="center" flexWrap="wrap">
-        <BotonOscuro
+        <BotonPrincipal
           size="$4"
           disabled={medir.isPending}
-          icon={medir.isPending ? <Spinner color="$superficie" /> : undefined}
+          icon={medir.isPending ? <Spinner color="$accionSobre" /> : undefined}
           onPress={() =>
             medir.mutate(
               { origen, objetivoDePrecision: acierto, objetivoDeCobertura: cobertura },
@@ -283,8 +283,8 @@ function ProbarAhora({ onPedida }: { onPedida: (id: number) => void }) {
             )
           }
         >
-          <Button.Text color="$superficie">Probar ahora</Button.Text>
-        </BotonOscuro>
+          <Button.Text color="$accionSobre">Probar ahora</Button.Text>
+        </BotonPrincipal>
         <Nota>Corre en segundo plano; puedes seguir trabajando.</Nota>
       </XStack>
     </Tarjeta>
@@ -541,7 +541,7 @@ function LoQueConsultaElAgente() {
               {!norma.data.busquedaEncendida ? <Nota>La búsqueda por parecido está apagada en el servidor.</Nota> : null}
             </>
           )}
-          <Button
+          <BotonSecundario
             size="$3"
             self="flex-start"
             disabled={indexar.isPending || norma.data?.busquedaEncendida === false}
@@ -559,8 +559,8 @@ function LoQueConsultaElAgente() {
               })
             }
           >
-            <Button.Text color="$texto">Preparar la búsqueda en la norma</Button.Text>
-          </Button>
+            <Button.Text color="$accionTexto">Preparar la búsqueda en la norma</Button.Text>
+          </BotonSecundario>
           <Nota>Hace falta una vez, y de nuevo si cambian los textos de la norma.</Nota>
         </YStack>
         <YStack flexGrow={1} flexBasis={260} minW={0} gap={8} p={14} rounded={10} bg="$fondo">

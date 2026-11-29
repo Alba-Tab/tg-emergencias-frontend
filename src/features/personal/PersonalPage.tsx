@@ -10,7 +10,8 @@ import { Segmentado } from '../../shared/ui/Segmentado'
 import { FilaTabla, Tabla, TablaVacia, type ColumnaTabla } from '../../shared/ui/Tabla'
 import { AsignarAmbulancia } from '../asignaciones/AsignarAmbulancia'
 import { quitarDeLaUnidadMutation } from '../asignaciones/queries'
-import { BotonOscuro } from '../../shared/ui/botones'
+import { BotonPrincipal, BotonSecundario } from '../../shared/ui/botones'
+import { Insignia } from '../../shared/ui/Insignia'
 import { PanelConfirmacion } from '../flota/PanelConfirmacion'
 import { PestanasDeRecursos } from '../flota/PestanasDeRecursos'
 import { ambulanciasQuery } from '../flota/queries'
@@ -20,6 +21,8 @@ import { DetalleDeParamedico, type AccionDeParamedico } from './DetalleDeParamed
 import { EstadoDeLaApp } from './EstadoDeLaApp'
 import { FormularioParamedico } from './FormularioParamedico'
 import { activarParamedicoMutation, cerrarTurnoMutation, desactivarParamedicoMutation, paramedicosQuery } from './queries'
+import { Paginacion } from '../../shared/paginacion/Paginacion'
+import { usePaginaLocal } from '../../shared/paginacion/usePaginaLocal'
 
 type Filtro = 'todos' | 'deTurno' | 'sinAmbulancia' | 'sinApp' | 'baja'
 
@@ -169,6 +172,7 @@ export function PersonalPage() {
   }
 
   const visibles = lista.filter(FILTROS.find((f) => f.valor === filtro)!.cumple)
+  const paginado = usePaginaLocal(visibles, 10, filtro)
 
   return (
     <ConPanelLateral panel={contenidoDelPanel()}>
@@ -176,9 +180,9 @@ export function PersonalPage() {
         titulo="Ambulancias y personal"
         descripcion="Quién está de turno, en qué ambulancia y si puede entrar a su app."
         accion={
-          <BotonOscuro size="$4" onPress={() => setPanel({ tipo: 'agregar' })}>
-            <Button.Text color="$superficie">Agregar paramédico</Button.Text>
-          </BotonOscuro>
+          <BotonPrincipal size="$4" onPress={() => setPanel({ tipo: 'agregar' })}>
+            <Button.Text color="$accionSobre">Agregar paramédico</Button.Text>
+          </BotonPrincipal>
         }
       />
       <PestanasDeRecursos actual="/personal" />
@@ -199,7 +203,7 @@ export function PersonalPage() {
             {visibles.length === 0 ? (
               <TablaVacia>{lista.length === 0 ? 'Todavía no hay paramédicos registrados.' : 'Nadie en este grupo.'}</TablaVacia>
             ) : (
-              visibles.map((p) => (
+              paginado.visibles.map((p) => (
                 <FilaTabla key={p.id} columnas={COLUMNAS} atenuada={!p.activo}>
                   <Text fontSize={14} fontWeight="500" color={p.activo ? '$texto' : '$textoSecundario'}>
                     {p.nombreCompleto}
@@ -210,17 +214,26 @@ export function PersonalPage() {
                   <Text fontSize={14} color={p.asignacionVigente ? '$texto' : '$textoSecundario'}>
                     {p.asignacionVigente ? nombreDeAmbulancia(p.asignacionVigente.placa) : 'Sin ambulancia'}
                   </Text>
-                  <Text fontSize={13} color={p.enTurno ? '$texto' : '$textoSecundario'}>
+                  <Insignia tono={p.enTurno ? 'verde' : 'gris'} conPunto>
                     {p.enTurno ? 'De turno' : 'Fuera de turno'}
-                  </Text>
+                  </Insignia>
                   <EstadoDeLaApp paramedico={p} />
-                  <Button size="$3" variant="outlined" aria-label={`Ver a ${p.nombreCompleto}`} onPress={() => setPanel({ tipo: 'ver', id: p.id })}>
-                    <Button.Text color="$texto">Ver</Button.Text>
-                  </Button>
+                  <BotonSecundario size="$3" aria-label={`Ver a ${p.nombreCompleto}`} onPress={() => setPanel({ tipo: 'ver', id: p.id })}>
+                    <Button.Text color="$accionTexto">Ver</Button.Text>
+                  </BotonSecundario>
                 </FilaTabla>
               ))
             )}
           </Tabla>
+          <Paginacion
+            pagina={paginado.pagina}
+            totalPaginas={paginado.totalPaginas}
+            totalElementos={paginado.totalElementos}
+            enEstaPagina={paginado.visibles.length}
+            desde={paginado.desde}
+            nombre={['paramédico', 'paramédicos']}
+            onIrA={paginado.irA}
+          />
         </>
       )}
     </ConPanelLateral>

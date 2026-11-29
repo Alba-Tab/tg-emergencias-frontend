@@ -5,7 +5,7 @@ import { Button, H2, Input, Label, Paragraph, Spinner, Text, TextArea, XStack, Y
 import { z } from 'zod'
 import { codigoDeError, mensajeDeError } from '../../shared/api/cliente'
 import { fechaHora, hora } from '../../shared/formato/fechas'
-import { BotonPrimario } from '../../shared/ui/botones'
+import { BotonPrimario, BotonPrincipal } from '../../shared/ui/botones'
 import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { MensajeDeCampo } from '../../shared/ui/EstadosDeCarga'
 import { IconoAnterior, IconoCheck } from '../../shared/ui/iconos'
@@ -322,19 +322,19 @@ export function NuevoTrasladoPage() {
                   </Link>
                 </>
               ) : (
-                <BotonPrimario
+                <BotonPrincipal
                   size="$4"
                   disabled={registrar.isPending}
-                  icon={registrar.isPending ? <Spinner size="small" color="$primarioTexto" /> : undefined}
+                  icon={registrar.isPending ? <Spinner size="small" color="$accionSobre" /> : undefined}
                   onPress={() => enviar(false)}
                 >
-                  <Button.Text color="$primarioTexto">Registrar traslado</Button.Text>
-                </BotonPrimario>
+                  <Button.Text color="$accionSobre">Registrar traslado</Button.Text>
+                </BotonPrincipal>
               )
             ) : (
-              <Button size="$4" bg="$texto" borderColor="$texto" hoverStyle={{ bg: '$fueraServicioTexto' }} onPress={seguir}>
-                <Button.Text color="$superficie">Seguir</Button.Text>
-              </Button>
+              <BotonPrincipal size="$4" onPress={seguir}>
+                <Button.Text color="$accionSobre">Seguir</Button.Text>
+              </BotonPrincipal>
             )}
             {rechazo?.tipo === 'hora' ? (
               <Button size="$4" variant="outlined" onPress={() => irA(3)}>
@@ -835,9 +835,9 @@ function Registrado({ fila, onCargarOtro }: { fila: TrasladoDelPanel; onCargarOt
       </Paragraph>
       <XStack gap={8} flexWrap="wrap">
         <Link to="/traslados/$trasladoId" params={{ trasladoId: traslado.id }} style={{ textDecoration: 'none' }}>
-          <Button size="$4" bg="$texto" borderColor="$texto" tabIndex={-1}>
-            <Button.Text color="$superficie">Ver el traslado</Button.Text>
-          </Button>
+          <BotonPrincipal size="$4" tabIndex={-1}>
+            <Button.Text color="$accionSobre">Ver el traslado</Button.Text>
+          </BotonPrincipal>
         </Link>
         <Button size="$4" variant="outlined" onPress={onCargarOtro}>
           <Button.Text color="$texto">Cargar otro</Button.Text>
