@@ -13,7 +13,7 @@ import { editarAmbulanciaMutation, registrarAmbulanciaMutation } from './queries
 import { SelectorTipoUnidad } from './SelectorTipoUnidad'
 
 const esquema = z.object({
-  placa: z.string().trim().min(1, 'La placa es obligatoria.'),
+  placa: z.string().trim().min(1, 'La placa es obligatoria.').max(255, 'La placa es demasiado larga.'),
   tipoUnidad: z.enum(TIPOS_UNIDAD, { message: 'Elige el tipo de unidad.' }),
 })
 
