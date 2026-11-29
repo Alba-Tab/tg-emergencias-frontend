@@ -61,6 +61,7 @@ function MarcoDelPanel({ nombre, correo, onSalir }: { nombre: string; correo: st
         borderRightWidth={1}
         borderColor="$borde"
         $max-xl={{ width: 80, px: 12 }}
+        $max-sm={{ width: 60, px: 6, py: 14 }}
       >
         <MarcaSga plegable />
         <Navegacion />
@@ -102,7 +103,7 @@ function ContenidoConDecisiones() {
     // scrollear solos sin pasarse de la ventana.
     <XStack flex={1} minH={0} style={{ containerType: 'size' }}>
       <YStack flexGrow={999} flexShrink={1} flexBasis={480} minW={0} overflowY="auto">
-        <YStack px={40} py={32} gap={24} $max-xxl={{ px: 32 }} $max-xl={{ px: 24, py: 24 }}>
+        <YStack px={40} py={32} gap={24} $max-xxl={{ px: 32 }} $max-xl={{ px: 24, py: 24 }} $max-sm={{ px: 14, py: 16 }}>
           <Outlet />
         </YStack>
       </YStack>

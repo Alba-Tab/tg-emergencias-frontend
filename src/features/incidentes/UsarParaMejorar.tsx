@@ -7,7 +7,7 @@ import { Segmentado } from '../../shared/ui/Segmentado'
 import { protocoloVigenteQuery } from '../protocolo/queries'
 import { evaluacionesQuery, guardarCasoDePruebaMutation, repetirEvaluacionMutation, type Repetida } from './mejora'
 
-const RESULTADO: Record<string, string> = { CUMPLIDA: 'se cumple', EN_DUDA: 'en duda', NO_CUMPLIDA: 'no se cumple' }
+const RESULTADO: Record<string, string> = { CUMPLIDA: 'se cumple', EN_DUDA: 'en duda', NO_CUMPLIDA: 'no se cumple', SIN_EVALUAR: 'sin evaluar' }
 
 /** "PERSONA_ATRAPADA: EN_DUDA → CUMPLIDA" dicho en palabras, con el enunciado de la condición si se conoce. */
 function cambioLegible(cambio: string, enunciado: (codigo: string) => string) {
@@ -31,7 +31,8 @@ export function UsarParaMejorar({ incidenteId }: { incidenteId: number }) {
   const [repetidas, setRepetidas] = useState<Repetida[] | null>(null)
 
   const ultima = [...(evaluaciones.data ?? [])].reverse().find((evaluacion) => evaluacion.estado === 'HECHA')
-  const veredictos = ultima?.veredictos ?? []
+  // Las que nunca se evaluaron no entran al caso de prueba: marcarlas como «no se cumplió» sería inventar la respuesta.
+  const veredictos = (ultima?.veredictos ?? []).filter((veredicto) => veredicto.resultado !== 'SIN_EVALUAR')
   const condiciones = (vigente.data?.tipos ?? []).flatMap((tipo) => tipo.condiciones)
   const enunciado = (codigo: string) =>
     condiciones.find((condicion) => condicion.codigo === codigo)?.enunciado ?? legible(codigo) ?? codigo

@@ -12,8 +12,13 @@ import type { EditarParamedico, Paramedico } from './api'
 import { editarParamedicoMutation, registrarParamedicoMutation } from './queries'
 
 const esquema = z.object({
-  nombreCompleto: z.string().trim().min(1, 'El nombre completo es obligatorio.'),
-  telefono: z.string().trim().min(1, 'El celular es obligatorio.'),
+  nombreCompleto: z.string().trim().min(1, 'El nombre completo es obligatorio.').max(255, 'El nombre es demasiado largo.'),
+  // El backend no valida el formato del celular: se pide el mismo que exige para el teléfono de un traslado.
+  telefono: z
+    .string()
+    .trim()
+    .min(1, 'El celular es obligatorio.')
+    .regex(/^\+?[0-9][0-9 -]{6,28}$/, 'Escribe solo números, por ejemplo 72665897.'),
 })
 
 type Props = {
