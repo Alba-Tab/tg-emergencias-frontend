@@ -176,7 +176,7 @@ function BancoDeCasos({ onBorrar }: { onBorrar: () => void }) {
             })
           }
         >
-          <Button.Text color="$accionTexto">Generar simulados</Button.Text>
+          <Button.Text color="$texto">Generar simulados</Button.Text>
         </BotonSecundario>
         <Button size="$3" variant="outlined" onPress={onBorrar}>
           <Button.Text color="$texto">Borrar simulados sin usar</Button.Text>
@@ -207,7 +207,7 @@ function BorrarSimulados({ onCerrar }: { onCerrar: () => void }) {
         <BotonPrincipal
           size="$4"
           disabled={borrar.isPending}
-          icon={borrar.isPending ? <Spinner color="$accionSobre" /> : undefined}
+          icon={borrar.isPending ? <Spinner color="$superficie" /> : undefined}
           onPress={() =>
             borrar.mutate(undefined, {
               onSuccess: (hecho) => {
@@ -218,7 +218,7 @@ function BorrarSimulados({ onCerrar }: { onCerrar: () => void }) {
             })
           }
         >
-          <Button.Text color="$accionSobre">Borrar</Button.Text>
+          <Button.Text color="$superficie">Borrar</Button.Text>
         </BotonPrincipal>
         <Button size="$4" variant="outlined" disabled={borrar.isPending} onPress={onCerrar}>
           <Button.Text color="$texto">Cancelar</Button.Text>
@@ -267,7 +267,7 @@ function ProbarAhora({ onPedida }: { onPedida: (id: number) => void }) {
         <BotonPrincipal
           size="$4"
           disabled={medir.isPending}
-          icon={medir.isPending ? <Spinner color="$accionSobre" /> : undefined}
+          icon={medir.isPending ? <Spinner color="$superficie" /> : undefined}
           onPress={() =>
             medir.mutate(
               { origen, objetivoDePrecision: acierto, objetivoDeCobertura: cobertura },
@@ -284,7 +284,7 @@ function ProbarAhora({ onPedida }: { onPedida: (id: number) => void }) {
             )
           }
         >
-          <Button.Text color="$accionSobre">Probar ahora</Button.Text>
+          <Button.Text color="$superficie">Probar ahora</Button.Text>
         </BotonPrincipal>
         <Nota>Corre en segundo plano; puedes seguir trabajando.</Nota>
       </XStack>
@@ -560,7 +560,7 @@ function LoQueConsultaElAgente() {
               })
             }
           >
-            <Button.Text color="$accionTexto">Preparar la búsqueda en la norma</Button.Text>
+            <Button.Text color="$texto">Preparar la búsqueda en la norma</Button.Text>
           </BotonSecundario>
           <Nota>Hace falta una vez, y de nuevo si cambian los textos de la norma.</Nota>
         </YStack>

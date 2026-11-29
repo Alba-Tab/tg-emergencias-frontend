@@ -322,18 +322,18 @@ export function NuevoTrasladoPage() {
                   </Link>
                 </>
               ) : (
-                <BotonPrincipal
+                <BotonPrimario
                   size="$4"
                   disabled={registrar.isPending}
-                  icon={registrar.isPending ? <Spinner size="small" color="$accionSobre" /> : undefined}
+                  icon={registrar.isPending ? <Spinner size="small" color="$primarioTexto" /> : undefined}
                   onPress={() => enviar(false)}
                 >
-                  <Button.Text color="$accionSobre">Registrar traslado</Button.Text>
-                </BotonPrincipal>
+                  <Button.Text color="$primarioTexto">Registrar traslado</Button.Text>
+                </BotonPrimario>
               )
             ) : (
               <BotonPrincipal size="$4" onPress={seguir}>
-                <Button.Text color="$accionSobre">Seguir</Button.Text>
+                <Button.Text color="$superficie">Seguir</Button.Text>
               </BotonPrincipal>
             )}
             {rechazo?.tipo === 'hora' ? (
@@ -836,7 +836,7 @@ function Registrado({ fila, onCargarOtro }: { fila: TrasladoDelPanel; onCargarOt
       <XStack gap={8} flexWrap="wrap">
         <Link to="/traslados/$trasladoId" params={{ trasladoId: traslado.id }} style={{ textDecoration: 'none' }}>
           <BotonPrincipal size="$4" tabIndex={-1}>
-            <Button.Text color="$accionSobre">Ver el traslado</Button.Text>
+            <Button.Text color="$superficie">Ver el traslado</Button.Text>
           </BotonPrincipal>
         </Link>
         <Button size="$4" variant="outlined" onPress={onCargarOtro}>

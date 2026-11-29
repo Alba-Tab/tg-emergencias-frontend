@@ -6,7 +6,7 @@ import { Button, Form, Input, Label, Paragraph, Spinner, Text, XStack, YStack } 
 import { z } from 'zod'
 import { mensajeDeError } from '../../shared/api/cliente'
 import { tomarSesionVencida } from '../../shared/sesion/almacen'
-import { BotonPrincipal } from '../../shared/ui/botones'
+import { BotonPrimario } from '../../shared/ui/botones'
 import { MensajeDeCampo, textoDeErrores } from '../../shared/ui/EstadosDeCarga'
 import { MarcaSga } from '../../shared/ui/MarcaSga'
 import { ingresarMutation } from './queries'
@@ -119,15 +119,15 @@ export function LoginPage() {
 
             <form.Subscribe selector={(estado) => [estado.isSubmitting] as const}>
               {([enviando]) => (
-                <BotonPrincipal
+                <BotonPrimario
                   size="$4"
                   type="submit"
                   disabled={enviando}
                   opacity={enviando ? 0.6 : 1}
-                  icon={enviando ? <Spinner size="small" color="$accionSobre" /> : undefined}
+                  icon={enviando ? <Spinner size="small" color="$primarioTexto" /> : undefined}
                 >
-                  <Button.Text color="$accionSobre">Entrar</Button.Text>
-                </BotonPrincipal>
+                  <Button.Text color="$primarioTexto">Entrar</Button.Text>
+                </BotonPrimario>
               )}
             </form.Subscribe>
           </Form>

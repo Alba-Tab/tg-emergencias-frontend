@@ -186,12 +186,12 @@ export function FormularioDeCobro({ servicio, onCerrar }: Props) {
                   size="$4"
                   disabled={enviando}
                   opacity={enviando ? 0.6 : 1}
-                  icon={enviando ? <Spinner size="small" color="$accionSobre" /> : undefined}
+                  icon={enviando ? <Spinner size="small" color="$superficie" /> : undefined}
                   onPress={() => {
                     form.handleSubmit().catch(() => {})
                   }}
                 >
-                  <Button.Text color="$accionSobre">{ajustando ? 'Guardar el ajuste' : 'Registrar cobro'}</Button.Text>
+                  <Button.Text color="$superficie">{ajustando ? 'Guardar el ajuste' : 'Registrar cobro'}</Button.Text>
                 </BotonPrincipal>
                 <Button size="$4" variant="outlined" disabled={enviando} onPress={onCerrar}>
                   Cancelar

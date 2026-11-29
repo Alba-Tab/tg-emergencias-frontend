@@ -24,19 +24,19 @@ const COLUMNAS_UNIDAD: ColumnaTabla[] = [
   { titulo: 'De la toma a la llegada (mediana)', ancho: 230, alinearDerecha: true },
 ]
 
-/** Cada estado final con el color que ya tiene en la app: verde se resolvió, ámbar sigue abierto, gris no hizo falta. */
+/** Cada estado final con el color que ya tiene en la app: verde se resolvió (aquí o afuera), ámbar sigue abierto, gris no hizo falta. */
 const COLOR_INCIDENTE: Record<EstadoIncidente, ColorDeDato> = {
   ACTIVO: '$enAtencion',
   EN_ATENCION: '$enAtencion',
   ATENDIDO: '$disponible',
-  ATENDIDO_EXTERNAMENTE: '$accion',
+  ATENDIDO_EXTERNAMENTE: '$disponible',
   FALSA_ALARMA: '$fueraServicio',
   CANCELADO: '$fueraServicio',
 }
 
 /** Rojo solo para el traslado que se quedó sin ambulancia: es lo que hay que revisar. */
 const COLOR_TRASLADO: Record<EstadoTraslado, ColorDeDato> = {
-  PROGRAMADO: '$accion',
+  PROGRAMADO: '$serieDos',
   BUSCANDO_UNIDAD: '$enAtencion',
   ASIGNADO: '$enAtencion',
   COMPLETADO: '$disponible',
@@ -168,7 +168,7 @@ function Contenido({ reporte }: { reporte: ReporteDeOperacion }) {
       <Rejilla anchoMinimo={180}>
         <Cifra
           etiqueta="Emergencias"
-          color="$accion"
+          color="$texto"
           valor={String(reporte.emergencias.total)}
           detalle={`${porEstado.ATENDIDO} atendidas · ${porEstado.FALSA_ALARMA} falsas alarmas`}
         />
@@ -277,7 +277,7 @@ function BarrasPorDia({ dias }: { dias: ReporteDeOperacion['porDia'] }) {
   return (
     <YStack gap={10}>
       <XStack gap={16} flexWrap="wrap">
-        <Leyenda color="$accion" texto="Emergencias" />
+        <Leyenda color="$texto" texto="Emergencias" />
         <Leyenda color="$serieDos" texto="Traslados" />
       </XStack>
       <YStack style={{ overflowX: 'auto', overflowY: 'hidden' }}>
@@ -292,7 +292,7 @@ function BarrasPorDia({ dias }: { dias: ReporteDeOperacion['porDia'] }) {
               aria-label={`${diaCorto(dia.dia)}: ${dia.emergencias} emergencias, ${dia.traslados} traslados`}
             >
               <XStack height={ALTO} items="flex-end" gap={2}>
-                <Barra alto={(dia.emergencias / maximo) * ALTO} color="$accion" />
+                <Barra alto={(dia.emergencias / maximo) * ALTO} color="$texto" />
                 <Barra alto={(dia.traslados / maximo) * ALTO} color="$serieDos" />
               </XStack>
               <Text fontSize={11} lineHeight={14} color="$textoSecundario" opacity={i % cadaCuantos === 0 ? 1 : 0}>

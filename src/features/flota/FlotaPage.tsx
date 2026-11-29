@@ -171,7 +171,7 @@ export function FlotaPage() {
         descripcion="Qué ambulancias pueden salir y quién va en cada una."
         accion={
           <BotonPrincipal size="$4" onPress={() => setPanel({ tipo: 'agregar' })}>
-            <Button.Text color="$accionSobre">Agregar ambulancia</Button.Text>
+            <Button.Text color="$superficie">Agregar ambulancia</Button.Text>
           </BotonPrincipal>
         }
       />
@@ -246,10 +246,10 @@ function TarjetaDeAmbulancia({
       py={16}
       rounded={12}
       borderWidth={1}
-      borderColor={elegida ? '$accion' : '$borde'}
+      borderColor={elegida ? '$texto' : '$borde'}
       bg={ambulancia.activa ? '$superficie' : '$fondo'}
       opacity={ambulancia.activa ? 1 : 0.7}
-      hoverStyle={{ borderColor: elegida ? '$accion' : '$bordeFuerte' }}
+      hoverStyle={{ borderColor: elegida ? '$texto' : '$bordeFuerte' }}
       focusVisibleStyle={{ outlineWidth: 2, outlineStyle: 'solid', outlineColor: '$texto' }}
       style={{ textAlign: 'left', font: 'inherit' }}
     >

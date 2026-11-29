@@ -47,7 +47,7 @@ export function HistorialDeCiudadano({ ciudadanoId, onDecidir, onCerrar }: Props
         </BotonPrimario>
       ) : (
         <BotonPrincipal size="$4" self="flex-start" onPress={onDecidir}>
-          <Button.Text color="$accionSobre">Reactivar la cuenta</Button.Text>
+          <Button.Text color="$superficie">Reactivar la cuenta</Button.Text>
         </BotonPrincipal>
       )}
 

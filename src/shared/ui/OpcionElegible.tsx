@@ -31,10 +31,9 @@ export function OpcionElegible({ titulo, detalle, elegida, onElegir, children }:
       rounded={10}
       cursor="pointer"
       borderWidth={1}
-      // Azul y no rojo: elegir una opción no es una alerta.
-      borderColor={elegida ? '$accion' : '$borde'}
-      bg={elegida ? '$accionTinte' : 'transparent'}
-      hoverStyle={{ borderColor: elegida ? '$accion' : '$bordeFuerte' }}
+      borderColor={elegida ? '$primario' : '$borde'}
+      bg={elegida ? '$primarioTinte' : 'transparent'}
+      hoverStyle={{ borderColor: elegida ? '$primario' : '$bordeFuerte' }}
       onPress={onElegir}
     >
       <YStack gap={2} flex={1} minW={0}>

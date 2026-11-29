@@ -10,7 +10,7 @@ type Props = {
   color?: ColorDeDato
 }
 
-export type ColorDeDato = '$accion' | '$serieDos' | '$disponible' | '$enAtencion' | '$fueraServicio' | '$primario'
+export type ColorDeDato = '$texto' | '$serieDos' | '$disponible' | '$enAtencion' | '$fueraServicio' | '$primario'
 
 /** Un número clave de la pantalla: lo que se mira de reojo antes que la lista. */
 export function Cifra({ etiqueta, valor, detalle, pideDecision = false, color }: Props) {

@@ -140,7 +140,7 @@ export function ArchivoPage() {
                 </YStack>
               ) : null}
               <XStack gap={8} flexWrap="wrap">
-                <BotonPrincipal size="$3" disabled={ocupado} icon={ocupado ? <Spinner color="$accionSobre" /> : undefined} onPress={() => void reemplazar(lectura.datos)}>
+                <BotonPrincipal size="$3" disabled={ocupado} icon={ocupado ? <Spinner color="$superficie" /> : undefined} onPress={() => void reemplazar(lectura.datos)}>
                   <TextoBotonPrincipal>Reemplazar el borrador</TextoBotonPrincipal>
                 </BotonPrincipal>
                 <Button size="$3" onPress={() => setLectura(null)}>

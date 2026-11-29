@@ -108,7 +108,7 @@ export function DecisionDeCuenta({ ciudadano, onListo, onVolver }: Props) {
         </YStack>
         <XStack gap={8} flexWrap="wrap">
           <BotonPrincipal size="$4" onPress={seguir}>
-            <Button.Text color="$accionSobre">Seguir</Button.Text>
+            <Button.Text color="$superficie">Seguir</Button.Text>
           </BotonPrincipal>
           <Button size="$4" variant="outlined" onPress={onVolver}>
             <Button.Text color="$texto">Volver</Button.Text>

@@ -51,7 +51,7 @@ export function TarifasPage() {
         descripcion="Lo que se cobra de referencia por cada servicio. Cada cobro guarda su propio importe: cambiar la tarifa no toca lo ya cobrado."
         accion={
           <BotonPrincipal size="$4" onPress={() => setNueva(true)}>
-            <Button.Text color="$accionSobre">Nueva tarifa</Button.Text>
+            <Button.Text color="$superficie">Nueva tarifa</Button.Text>
           </BotonPrincipal>
         }
       />
@@ -205,10 +205,10 @@ function PanelNuevaTarifa({ onCerrar }: { onCerrar: () => void }) {
           <BotonPrincipal
             size="$4"
             disabled={registrar.isPending}
-            icon={registrar.isPending ? <Spinner color="$accionSobre" /> : undefined}
+            icon={registrar.isPending ? <Spinner color="$superficie" /> : undefined}
             onPress={() => confirmar(pedido)}
           >
-            <Button.Text color="$accionSobre">Registrar la tarifa</Button.Text>
+            <Button.Text color="$superficie">Registrar la tarifa</Button.Text>
           </BotonPrincipal>
           <Button size="$4" variant="outlined" disabled={registrar.isPending} onPress={() => setPedido(null)}>
             <Button.Text color="$texto">Volver</Button.Text>
@@ -296,7 +296,7 @@ function PanelNuevaTarifa({ onCerrar }: { onCerrar: () => void }) {
 
         <XStack gap={8} flexWrap="wrap">
           <BotonPrincipal size="$4" onPress={() => form.handleSubmit().catch(() => {})}>
-            <Button.Text color="$accionSobre">Revisar</Button.Text>
+            <Button.Text color="$superficie">Revisar</Button.Text>
           </BotonPrincipal>
           <Button size="$4" variant="outlined" onPress={onCerrar}>
             <Button.Text color="$texto">Cancelar</Button.Text>

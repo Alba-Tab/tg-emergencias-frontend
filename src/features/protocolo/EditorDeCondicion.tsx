@@ -502,7 +502,7 @@ function Deslizador({
         value={valor}
         aria-valuetext={`${valor} %`}
         onChange={(evento) => onCambiar(Math.min(maximo, Math.max(minimo, Number(evento.currentTarget.value))))}
-        style={{ width: '100%', accentColor: 'var(--accion)' }}
+        style={{ width: '100%', accentColor: 'var(--texto)' }}
       />
     </YStack>
   )

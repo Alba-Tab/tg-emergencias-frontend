@@ -146,7 +146,7 @@ El panel se mira durante todo un turno, a veces de madrugada, y casi siempre no 
 La densidad es de herramienta de trabajo: tablas con muchas filas, datos en columnas fijas, textos de 12 a 14 px. La personalidad está en la precisión: el tiempo que lleva cada cosa siempre a la vista, las placas y las horas en monoespaciada, palabras del oficio y no de sistema. Es un sistema para emergencias: nada de animaciones de adorno, gradientes ni efectos.
 
 **Key Characteristics:**
-- Neutros fríos de la escala zinc; dos acentos con trabajos distintos: rojo para lo que pide una decisión y azul para la acción principal de cada pantalla.
+- Neutros fríos de la escala zinc; un solo color de acento, el rojo de alerta, reservado para lo que pide una decisión. La acción principal de cada pantalla va en oscuro (el color del texto, invertido en modo oscuro). Sin azul.
 - Tres colores de estado de la flota (verde, ámbar, gris) que nunca se usan para otra cosa.
 - Plano en reposo: superficies con borde de 1 px, sin sombras. Solo lo que flota encima (diálogos, menús) tiene sombra.
 - IBM Plex Sans para todo, IBM Plex Mono para datos que se comparan: placas, horas, teléfonos, tiempos.
@@ -162,10 +162,8 @@ Neutros fríos casi sin color, un rojo de alerta escaso y tres colores de estado
 - **Tinte de alerta** (primarioTinte / primarioTinteOscuro): fondo del encabezado de la franja en alarma, del aviso flotante y del ítem activo del menú.
 - **Texto de alerta** (primarioTinteTexto / primarioTinteTextoOscuro): texto rojo sobre la superficie o sobre el tinte. En oscuro es un rojo claro para llegar a 4,5:1; no se reemplaza por `primarioPresionado`.
 
-### Acción
-- **Azul de acción** (accion, accionPresionado): relleno del botón principal de una pantalla que no pide una decisión (agregar, guardar, seguir), la opción elegida y la tarjeta seleccionada.
-- **Tinte y texto de acción** (accionTinte, accionTexto): botón secundario, el que sigue al principal (Ver, Corregir, Agregar regla).
-- **Segunda serie** (serieDos): solo en gráficos, para la serie que acompaña al azul (traslados al lado de emergencias).
+### Gráficos
+- **Segunda serie** (serieDos, violeta): solo en gráficos, para la serie que acompaña a la oscura (traslados al lado de emergencias).
 
 ### Secondary
 - **Verde disponible** (disponible, disponibleTinte, disponibleTexto, disponibleFuerte): unidad disponible y el visto bueno de "Todo cubierto". El fuerte es para rellenos con texto blanco encima, como los pines.
@@ -183,7 +181,7 @@ Neutros fríos casi sin color, un rojo de alerta escaso y tres colores de estado
 
 **The State Colors Are Vocabulary Rule.** Verde puede trabajar o se resolvió, ámbar está a medio camino o le falta un paso, gris está parado o no hizo falta. Valen para la flota, el personal (De turno, Lista, Falta activar) y los estados finales de los reportes. No se usan como adorno.
 
-**The Blue Acts, Red Decides Rule.** Una pantalla tiene un solo botón relleno: rojo si lo que hace es responder una decisión o algo que no se deshace, azul si no. Elegir una opción tampoco es una alerta: va en azul.
+**The One Filled Button Rule.** Una pantalla tiene un solo botón relleno: rojo si lo que hace es responder una decisión o algo que no se deshace, oscuro si no. La opción elegida se marca con el tinte rojo, como en el diseño original.
 
 ## Typography
 
@@ -237,8 +235,8 @@ Esquinas apenas redondeadas y una escala corta según el tamaño del elemento: 8
 ### Buttons
 Cuatro niveles; de cada uno se ve a simple vista cuál pesa más.
 - **Decisión** (`BotonPrimario`): relleno rojo con texto blanco. Responder una decisión, confirmar algo que no se deshace.
-- **Principal** (`BotonPrincipal`): relleno azul con texto blanco. La acción principal de la pantalla o del panel; una sola.
-- **Secundario** (`BotonSecundario`): tinte azul con texto azul. Lo que sigue al principal y las acciones de fila: Ver, Corregir, Agregar regla.
+- **Principal** (`BotonPrincipal`): relleno oscuro con texto claro (se invierte en modo oscuro). La acción principal de la pantalla o del panel; una sola.
+- **Secundario** (`BotonSecundario`): superficie con borde marcado y texto normal. Lo que sigue al principal y las acciones de fila: Ver, Corregir, Agregar regla.
 - **Terciario:** contorno con texto normal (Cancelar, Volver), o contorno con texto rojo si lleva a una confirmación de peligro (Dar de baja). Cerrar un panel es un ícono sin relleno.
 - **Shape y foco:** esquinas de control (8px), 36 px de alto; al pasar el mouse el relleno se oscurece y el foco con teclado se ve como contorno.
 
@@ -265,7 +263,7 @@ Se elige por cuánto hay que llenar y si hace falta seguir viendo lo de atrás.
 - **Pestaña nueva del navegador:** solo para lo que está fuera del panel (Google Maps, la norma, una descarga). Nunca para un flujo del panel.
 
 ### Gráficos
-Cada serie con su color fijo (emergencias azul, traslados violeta) y la misma leyenda en la cifra de arriba. Las partes de un total van en una barra apilada con el color de estado de cada parte. Nunca se pintan en negro o gris las series: el gris significa "no hizo falta".
+Cada serie con su color fijo (emergencias en oscuro, traslados en violeta) y la misma leyenda en la cifra de arriba. Las partes de un total van en una barra apilada con el color de estado de cada parte. Nunca se pinta en gris una serie: el gris significa "no hizo falta".
 
 ### Navigation
 - **Style:** columna lateral con ícono y nombre, 40 px de alto por ítem. El activo con tinte de alerta y texto de alerta en semibold. Plegada por debajo de 1280 px: solo íconos, centrados.

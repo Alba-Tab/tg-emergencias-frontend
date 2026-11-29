@@ -147,10 +147,10 @@ export function AsignarAmbulancia({ paramedico, onListo, onCerrar }: Props) {
             size="$4"
             disabled={asignar.isPending || seleccionada === null}
             opacity={seleccionada === null ? 0.6 : 1}
-            icon={asignar.isPending ? <Spinner size="small" color="$accionSobre" /> : undefined}
+            icon={asignar.isPending ? <Spinner size="small" color="$superficie" /> : undefined}
             onPress={() => (seleccionada === null ? undefined : enviar(seleccionada, false))}
           >
-            <Button.Text color="$accionSobre">Asignar</Button.Text>
+            <Button.Text color="$superficie">Asignar</Button.Text>
           </BotonPrincipal>
           <Button size="$4" variant="outlined" disabled={asignar.isPending} onPress={onCerrar}>
             <Button.Text color="$texto">Cancelar</Button.Text>

@@ -67,7 +67,7 @@ export function TrasladosPage() {
         accion={
           <Link to="/traslados/nuevo" style={{ textDecoration: 'none' }}>
             <BotonPrincipal size="$4" tabIndex={-1}>
-              <Button.Text color="$accionSobre">Nuevo traslado por teléfono</Button.Text>
+              <Button.Text color="$superficie">Nuevo traslado por teléfono</Button.Text>
             </BotonPrincipal>
           </Link>
         }

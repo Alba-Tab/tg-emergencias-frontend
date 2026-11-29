@@ -191,7 +191,7 @@ export function PersonalPage() {
         descripcion="Quién está de turno, en qué ambulancia y si puede entrar a su app."
         accion={
           <BotonPrincipal size="$4" onPress={() => setPanel({ tipo: 'agregar' })}>
-            <Button.Text color="$accionSobre">Agregar paramédico</Button.Text>
+            <Button.Text color="$superficie">Agregar paramédico</Button.Text>
           </BotonPrincipal>
         }
       />
@@ -229,7 +229,7 @@ export function PersonalPage() {
                   </Insignia>
                   <EstadoDeLaApp paramedico={p} />
                   <BotonSecundario size="$3" aria-label={`Ver a ${p.nombreCompleto}`} onPress={() => setPanel({ tipo: 'ver', id: p.id })}>
-                    <Button.Text color="$accionTexto">Ver</Button.Text>
+                    <Button.Text color="$texto">Ver</Button.Text>
                   </BotonSecundario>
                 </FilaTabla>
               ))
