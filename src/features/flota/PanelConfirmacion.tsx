@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Button, Paragraph, Spinner, Text, XStack, YStack } from 'tamagui'
 import { BotonPrimario } from '../../shared/ui/botones'
 import { PanelLateral } from '../../shared/ui/PanelLateral'
-import { BotonOscuro } from './BotonOscuro'
+import { BotonOscuro } from '../../shared/ui/botones'
 
 type Props = {
   titulo: string

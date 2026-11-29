@@ -6,7 +6,7 @@ import { mensajeDeError } from '../../shared/api/cliente'
 import { MensajeDeCampo, textoDeErrores } from '../../shared/ui/EstadosDeCarga'
 import { PanelLateral } from '../../shared/ui/PanelLateral'
 import { SelectorDePunto } from '../../shared/ui/SelectorDePunto'
-import { BotonOscuro } from '../ajustes/BotonOscuro'
+import { BotonOscuro } from '../../shared/ui/botones'
 import type { CentroSalud } from './api'
 import { corregirCentroSaludMutation, registrarCentroSaludMutation } from './queries'
 

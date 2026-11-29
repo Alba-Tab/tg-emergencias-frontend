@@ -8,7 +8,7 @@ import { EncabezadoPagina } from '../../shared/ui/EncabezadoPagina'
 import { Cargando, ErrorAlCargar } from '../../shared/ui/EstadosDeCarga'
 import { ConPanelLateral, PanelLateral } from '../../shared/ui/PanelLateral'
 import { FilaTabla, Tabla, type ColumnaTabla } from '../../shared/ui/Tabla'
-import { BotonOscuro } from '../ajustes/BotonOscuro'
+import { BotonOscuro } from '../../shared/ui/botones'
 import { VolverAAjustes } from '../ajustes/VolverAAjustes'
 import type { ConUmbrales, Medicion, OrigenDeLosCasos, ResultadoDeCondicion } from './api'
 import {
