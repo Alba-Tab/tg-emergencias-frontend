@@ -106,11 +106,11 @@ export function fraseDeLaRegla(condicion: Condicion): string {
 /** Cómo se sabe si se cumple, en el orden en que lo decide el backend (`JuicioDelProtocolo`). */
 export function comoSeDecide(condicion: Condicion): string {
   if (condicion.afectadosDesde != null) {
-    const base = `Por la cantidad: se cumple cuando quien avisa declara ${condicion.afectadosDesde} ${condicion.afectadosDesde === 1 ? 'afectado' : 'afectados'} o más.`
-    return condicion.pregunta ? `${base} Si el testigo contesta que sí a la pregunta, también se cumple.` : base
+    const base = `Por la cantidad: se cumple cuando quien avisa declara ${condicion.afectadosDesde} ${condicion.afectadosDesde === 1 ? 'afectado' : 'afectados'} o más. El análisis de fotos y audios nunca la decide.`
+    return condicion.pregunta ? `${base} Si contesta que sí a la pregunta, se cumple igual.` : base
   }
   if (condicion.pregunta) {
-    return 'Se le pregunta a quien avisa. Si no contesta o no sabe, decide el análisis de lo que mandó.'
+    return 'Se le pregunta a quien avisa: si dice que sí, se cumple; si dice que no, no (salvo que una foto o un audio lo contradiga). Si no contesta o no sabe, decide el análisis de lo que mandó.'
   }
   return 'Se deduce de lo que mandan quienes avisan: relato, fotos y audios.'
 }

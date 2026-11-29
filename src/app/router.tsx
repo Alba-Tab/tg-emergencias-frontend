@@ -14,7 +14,15 @@ import { rutaMediciones } from './rutas/mediciones'
 import { rutaHistorialCiudadano, rutaMalUso } from './rutas/mal-uso'
 import { rutaPersonal } from './rutas/personal'
 import { rutaProtegida } from './rutas/protegida'
-import { rutaProtocolo } from './rutas/protocolo'
+import {
+  rutaProtocolo,
+  rutaProtocoloArchivo,
+  rutaProtocoloBorrador,
+  rutaProtocoloPublicar,
+  rutaProtocoloRevision,
+  rutaProtocoloVersion,
+  rutaProtocoloVersiones,
+} from './rutas/protocolo'
 import { rutaReportes } from './rutas/reportes'
 import { rutaTarifas } from './rutas/tarifas'
 import { rutaRaiz } from './rutas/raiz'
@@ -38,6 +46,12 @@ const arbolDeRutas = rutaRaiz.addChildren([
     rutaDecisiones,
     rutaAjustes,
     rutaProtocolo,
+    rutaProtocoloBorrador,
+    rutaProtocoloPublicar,
+    rutaProtocoloArchivo,
+    rutaProtocoloVersiones,
+    rutaProtocoloVersion,
+    rutaProtocoloRevision,
     rutaMediciones,
     rutaCentrosSalud,
     rutaMalUso,
