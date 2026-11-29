@@ -5,6 +5,8 @@ export const medicionKeys = {
   todo: ['medicion'] as const,
   banco: () => [...medicionKeys.todo, 'banco'] as const,
   mediciones: () => [...medicionKeys.todo, 'mediciones'] as const,
+  norma: () => [...medicionKeys.todo, 'norma'] as const,
+  memoria: () => [...medicionKeys.todo, 'memoria'] as const,
 }
 
 export function sigueCorriendo(medicion: Medicion) {
@@ -45,4 +47,16 @@ export const medirMutation = (queryClient: QueryClient) =>
   mutationOptions({
     mutationFn: (datos: PedirMedicion) => medicionApi.medir(datos),
     onSettled: () => refrescar(queryClient),
+  })
+
+export const normaQuery = () =>
+  queryOptions({ queryKey: medicionKeys.norma(), queryFn: ({ signal }) => medicionApi.norma(signal) })
+
+export const memoriaDeCasosQuery = () =>
+  queryOptions({ queryKey: medicionKeys.memoria(), queryFn: ({ signal }) => medicionApi.memoriaDeCasos(signal) })
+
+export const indexarLaNormaMutation = (queryClient: QueryClient) =>
+  mutationOptions({
+    mutationFn: () => medicionApi.indexarLaNorma(),
+    onSuccess: (estado) => queryClient.setQueryData(medicionKeys.norma(), estado),
   })
