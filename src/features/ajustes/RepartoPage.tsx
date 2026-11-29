@@ -10,6 +10,7 @@ import { ConPanelLateral, PanelLateral } from '../../shared/ui/PanelLateral'
 import type { AjusteDeDespacho, ModoDeDespacho } from '../coordinacion/api'
 import { ajusteDeDespachoQuery, cambiarAjusteDeDespachoMutation } from '../coordinacion/queries'
 import { BotonPrincipal } from '../../shared/ui/botones'
+import { AnimacionDeReparto } from './AnimacionDeReparto'
 import { VolverAAjustes } from './VolverAAjustes'
 
 const MINIMO = 10
@@ -141,7 +142,11 @@ function FormularioDeReparto({ ajuste }: { ajuste: AjusteDeDespacho }) {
                 detalle={MODOS[opcion].detalle}
                 elegida={modo === opcion}
                 onElegir={() => setModo(opcion)}
-              />
+              >
+                <YStack pt={8}>
+                  <AnimacionDeReparto modo={opcion} />
+                </YStack>
+              </OpcionElegible>
             </YStack>
           ))}
         </XStack>
