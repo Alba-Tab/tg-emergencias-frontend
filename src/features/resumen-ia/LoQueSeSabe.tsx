@@ -3,7 +3,7 @@ import { Paragraph, Text, XStack, YStack } from 'tamagui'
 import { fechaHoraCorta, hora } from '../../shared/formato/fechas'
 import { Insignia, type TonoInsignia } from '../../shared/ui/Insignia'
 import type { AlertaDeIncidente } from '../incidentes/api'
-import { Dato, Nota, Tarjeta, Valor } from '../incidentes/PiezasDelDetalle'
+import { Dato, Nota, Valor } from '../incidentes/PiezasDelDetalle'
 import type {
   Afirmacion,
   EvidenciaDelIncidente,
@@ -63,8 +63,7 @@ export function LoQueSeSabe({ datos, alertas }: Props) {
   const puntosClave = resumen.keyPoints ?? []
 
   return (
-    <Tarjeta>
-      <YStack gap={20}>
+    <YStack gap={20}>
         <YStack gap={12}>
           <Gravedad nivel={resumen.severity.level} razon={resumen.severity.basis[0]} />
           {puntosClave.length > 0 ? <PuntosClave puntos={puntosClave} /> : null}
@@ -135,8 +134,7 @@ export function LoQueSeSabe({ datos, alertas }: Props) {
             el lugar.
           </Nota>
         </YStack>
-      </YStack>
-    </Tarjeta>
+    </YStack>
   )
 }
 
@@ -276,13 +274,13 @@ function LineaAfirmacion({ afirmacion, fuentes }: { afirmacion: Afirmacion; fuen
 function nombrarFuentes(citas: Citas, alertas: AlertaDeIncidente[], evidencias: EvidenciaDelIncidente[]) {
   const quien = (alertaId: number) => {
     const alerta = alertas.find((una) => una.id === alertaId)
-    return alerta ? `${alerta.emisor.nombreCompleto} (${hora(alerta.fechaHora)})` : `la alerta #${alertaId}`
+    return alerta ? `${alerta.emisor.nombreCompleto} (${hora(alerta.fechaHora)})` : 'otra alerta'
   }
   const deEvidencias = citas.evidenceIds.map((evidenciaId) => {
     const evidencia = evidencias.find((una) => una.evidenciaId === evidenciaId)
     return evidencia
       ? `${evidencia.modalidad === 'IMAGEN' ? 'la' : 'el'} ${textoDe(TEXTO_MODALIDAD, evidencia.modalidad).toLowerCase()} de ${quien(evidencia.alertaId)}`
-      : `la evidencia #${evidenciaId}`
+      : 'otra evidencia'
   })
   const deAlertas = citas.alertIds.map((alertaId) => `lo que contó ${quien(alertaId)}`)
   return [...deEvidencias, ...deAlertas]

@@ -2,9 +2,10 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Button, Paragraph, Text, XStack, YStack } from 'tamagui'
 import { mensajeDeError } from '../../shared/api/cliente'
-import { fechaHoraCorta } from '../../shared/formato/fechas'
+import { hora } from '../../shared/formato/fechas'
+import { Cargando } from '../../shared/ui/EstadosDeCarga'
 import { Insignia, type TonoInsignia } from '../../shared/ui/Insignia'
-import { Nota, Seccion, Tarjeta } from '../incidentes/PiezasDelDetalle'
+import { Nota } from '../incidentes/PiezasDelDetalle'
 import type { OrigenDelEvento } from './api'
 import { bitacoraDelIncidenteQuery } from './queries'
 import { detalleDelEvento, TEXTO_DEL_ORIGEN, TITULO_DEL_EVENTO } from './textos'
@@ -30,30 +31,28 @@ export function BitacoraDelIncidente({ incidenteId }: { incidenteId: number }) {
   const [completa, setCompleta] = useState(false)
 
   if (bitacora.isPending) {
-    return null
+    return <Cargando texto="Cargando la historia del caso…" />
   }
-
-  const titulo = bitacora.data ? `Bitácora (${bitacora.data.length})` : 'Bitácora'
 
   if (bitacora.isError) {
     return (
-      <Seccion titulo={titulo}>
-        <Tarjeta>
-          <XStack items="center" justify="space-between" gap={12} flexWrap="wrap">
-            <Paragraph color="$texto" fontSize={14} lineHeight={20}>
-              {`No se pudo cargar la bitácora. ${mensajeDeError(bitacora.error)}`}
-            </Paragraph>
-            <Button size="$3" onPress={() => void bitacora.refetch()}>
-              <Button.Text color="$texto">Reintentar</Button.Text>
-            </Button>
-          </XStack>
-        </Tarjeta>
-      </Seccion>
+      <XStack items="center" justify="space-between" gap={12} flexWrap="wrap">
+        <Paragraph color="$texto" fontSize={14} lineHeight={20}>
+          {`No se pudo cargar la historia del caso. ${mensajeDeError(bitacora.error)}`}
+        </Paragraph>
+        <Button size="$3" onPress={() => void bitacora.refetch()}>
+          <Button.Text color="$texto">Reintentar</Button.Text>
+        </Button>
+      </XStack>
     )
   }
 
   if (bitacora.data.length === 0) {
-    return null
+    return (
+      <Paragraph color="$textoSecundario" fontSize={14}>
+        Todavía no pasó nada que contar.
+      </Paragraph>
+    )
   }
 
   // Lo último primero: lo que la central quiere ver al abrir un incidente en curso es qué acaba de pasar.
@@ -61,8 +60,7 @@ export function BitacoraDelIncidente({ incidenteId }: { incidenteId: number }) {
   const visibles = completa ? eventos : eventos.slice(0, VISIBLES)
 
   return (
-    <Seccion titulo={titulo}>
-      <Tarjeta>
+    <YStack gap={0}>
         <YStack render="ol" gap={0} m={0} p={0}>
           {visibles.map((evento, indice) => {
             const detalle = detalleDelEvento(evento)
@@ -76,8 +74,8 @@ export function BitacoraDelIncidente({ incidenteId }: { incidenteId: number }) {
                 borderTopWidth={indice === 0 ? 0 : 1}
                 borderColor="$borde"
               >
-                <Text width={116} fontSize={13} lineHeight={20} color="$textoSecundario">
-                  {fechaHoraCorta(evento.ocurridoEn)}
+                <Text width={64} shrink={0} fontFamily="$mono" fontSize={13} lineHeight={20} color="$textoSecundario">
+                  {hora(evento.ocurridoEn)}
                 </Text>
                 <YStack flex={1} minW={0} gap={2}>
                   <Text fontSize={14} lineHeight={20} fontWeight="500" color="$texto">
@@ -95,7 +93,6 @@ export function BitacoraDelIncidente({ incidenteId }: { incidenteId: number }) {
             <Button.Text color="$texto">{completa ? 'Ver solo lo último' : `Ver los ${eventos.length} eventos`}</Button.Text>
           </Button>
         ) : null}
-      </Tarjeta>
-    </Seccion>
+    </YStack>
   )
 }
